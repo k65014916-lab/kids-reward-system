@@ -132,11 +132,18 @@ function RewardsManagement() {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
+    const imageFile = formData.get("imageFile") as File;
+    const imageUrl = formData.get("imageUrl") as string;
+
+    if (imageFile && imageFile.size > 0) {
+      toast.info("Image upload: use Image URL field for now");
+    }
+
     const data = {
       title: formData.get("title") as string,
       description: formData.get("description") as string,
       coinPrice: parseInt(formData.get("coinPrice") as string),
-      imageUrl: formData.get("imageUrl") as string,
+      imageUrl: imageUrl || undefined,
       isAvailable: formData.get("isAvailable") === "true",
     };
 
@@ -158,13 +165,13 @@ function RewardsManagement() {
               Add Reward
             </Button>
           </DialogTrigger>
-          <DialogContent className="pixel-border bg-card">
+          <DialogContent className="pixel-border bg-card max-h-[90vh] overflow-y-auto">
             <form onSubmit={handleSubmit}>
               <DialogHeader>
                 <DialogTitle>Add New Reward</DialogTitle>
                 <DialogDescription>Create a new reward for your child to claim.</DialogDescription>
               </DialogHeader>
-              <div className="space-y-4 py-4">
+              <div className="space-y-4 py-4 max-h-[calc(90vh-200px)] overflow-y-auto">
                 <div>
                   <Label htmlFor="title">Title</Label>
                   <Input id="title" name="title" required className="mt-1" />
@@ -179,7 +186,12 @@ function RewardsManagement() {
                 </div>
                 <div>
                   <Label htmlFor="imageUrl">Image URL (optional)</Label>
-                  <Input id="imageUrl" name="imageUrl" type="url" className="mt-1" />
+                  <Input id="imageUrl" name="imageUrl" type="url" placeholder="https://example.com/image.jpg" className="mt-1" />
+                </div>
+                <div>
+                  <Label htmlFor="imageFile">Or Upload Image</Label>
+                  <Input id="imageFile" name="imageFile" type="file" accept="image/*" className="mt-1" />
+                  <p className="text-xs text-muted-foreground mt-1">JPG, PNG, WebP (max 5MB)</p>
                 </div>
                 <div>
                   <Label htmlFor="isAvailable">Availability</Label>
