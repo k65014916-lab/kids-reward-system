@@ -129,16 +129,45 @@ function RewardsManagement() {
     onError: (error) => toast.error(error.message),
   });
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const imageFile = formData.get("imageFile") as File;
-    const imageUrl = formData.get("imageUrl") as string;
+    let imageUrl = formData.get("imageUrl") as string;
 
     if (imageFile && imageFile.size > 0) {
-      toast.info("Image upload: use Image URL field for now");
+      const toastId = toast.loading("Uploading image...");
+      try {
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+          const base64 = (event.target?.result as string).split(',')[1];
+          try {
+            const uploadResult = await trpc.upload.rewardImage.useMutation().mutateAsync({
+              filename: imageFile.name,
+              base64: base64,
+              mimeType: imageFile.type,
+            });
+            imageUrl = uploadResult.url;
+            toast.dismiss(toastId);
+            submitReward(formData, imageUrl);
+          } catch (err) {
+            toast.dismiss(toastId);
+            toast.error("Failed to upload image");
+          }
+        };
+        reader.readAsDataURL(imageFile);
+        return;
+      } catch (error) {
+        toast.dismiss(toastId);
+        toast.error("Failed to read image file");
+        return;
+      }
     }
 
+    submitReward(formData, imageUrl);
+  };
+
+  const submitReward = (formData: FormData, imageUrl: string) => {
     const data = {
       title: formData.get("title") as string,
       description: formData.get("description") as string,
@@ -228,6 +257,15 @@ function RewardsManagement() {
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
+              {reward.imageUrl && (
+                <div className="aspect-video bg-muted rounded overflow-hidden border-2 border-border">
+                  <img
+                    src={reward.imageUrl}
+                    alt={reward.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
               {reward.description && (
                 <p className="text-xs text-muted-foreground">{reward.description}</p>
               )}
