@@ -41,7 +41,7 @@ export default function Home() {
         {/* Welcome Section */}
         <div className="text-center space-y-4 pixel-float">
           <h1 className="text-4xl text-primary">
-            ⬇️ WELCOME TO HANGAR DROP, {firstChild?.name?.toUpperCase() || "PILOT"}!
+            WELCOME PLAYER!
           </h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Complete tasks to earn coins and unlock awesome rewards. 
