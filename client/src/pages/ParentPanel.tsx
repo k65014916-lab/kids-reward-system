@@ -194,13 +194,13 @@ function RewardsManagement() {
               Add Reward
             </Button>
           </DialogTrigger>
-          <DialogContent className="pixel-border bg-card w-[95vw] max-w-md max-h-[85vh] overflow-y-auto flex flex-col">
+          <DialogContent className="pixel-border bg-card fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-lg max-h-[90vh] overflow-hidden flex flex-col z-50">
             <form onSubmit={handleSubmit} className="flex flex-col h-full">
               <DialogHeader className="flex-shrink-0">
                 <DialogTitle>Add New Reward</DialogTitle>
                 <DialogDescription>Create a new reward for your child to claim.</DialogDescription>
               </DialogHeader>
-              <div className="space-y-3 py-2 overflow-y-auto flex-1 px-1">
+              <div className="space-y-3 py-3 overflow-y-auto flex-1 px-2">
                 <div>
                   <Label htmlFor="title">Title</Label>
                   <Input id="title" name="title" required className="mt-1" />
