@@ -332,6 +332,15 @@ function TasksManagement() {
     onError: (error) => toast.error(error.message),
   });
 
+  const quickMandatoryTasks = [
+    { title: "Study", description: "Complete daily studies and homework", coinReward: 50, type: "mandatory" as const },
+    { title: "Wake Up On Time", description: "Wake up before 7 AM", coinReward: 30, type: "mandatory" as const },
+    { title: "Bedtime", description: "Go to bed on time (before 10 PM)", coinReward: 30, type: "mandatory" as const },
+    { title: "No Cursing", description: "Avoid using inappropriate language", coinReward: 40, type: "mandatory" as const },
+    { title: "Healthy Eating", description: "Eat all meals without complaints", coinReward: 25, type: "mandatory" as const },
+    { title: "Exercise", description: "Do 30 minutes of physical activity", coinReward: 35, type: "mandatory" as const },
+  ];
+
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -346,6 +355,16 @@ function TasksManagement() {
     });
   };
 
+  const handleQuickTaskAdd = (task: typeof quickMandatoryTasks[0]) => {
+    createMutation.mutate({
+      title: task.title,
+      description: task.description,
+      coinReward: task.coinReward,
+      type: task.type,
+      deadline: undefined,
+    });
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
@@ -357,7 +376,7 @@ function TasksManagement() {
               Add Task
             </Button>
           </DialogTrigger>
-          <DialogContent className="pixel-border bg-card">
+          <DialogContent className="pixel-border bg-card fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-lg max-h-[90vh] overflow-hidden flex flex-col">
             <form onSubmit={handleSubmit}>
               <DialogHeader>
                 <DialogTitle>Add New Task</DialogTitle>
@@ -401,6 +420,24 @@ function TasksManagement() {
             </form>
           </DialogContent>
         </Dialog>
+      </div>
+
+      <div className="bg-card/30 border-2 border-accent/50 rounded-lg p-4 space-y-3">
+        <p className="text-sm text-primary font-bold">⚡ QUICK ADD MANDATORY TASKS:</p>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+          {quickMandatoryTasks.map((task) => (
+            <Button
+              key={task.title}
+              variant="outline"
+              size="sm"
+              onClick={() => handleQuickTaskAdd(task)}
+              disabled={createMutation.isPending}
+              className="text-xs h-auto py-2 px-2 text-center"
+            >
+              {task.title}
+            </Button>
+          ))}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
