@@ -147,7 +147,7 @@ export default function Tasks() {
         <div className="text-center space-y-2">
           <h1 className="text-3xl text-primary">
             <ListTodo className="inline w-8 h-8 mr-2" />
-            TASKS
+            MISSIONS
           </h1>
           <p className="text-muted-foreground">
             Complete tasks to earn coins and unlock rewards!

@@ -35,5 +35,5 @@
 - [x] Write vitest tests for critical procedures
 
 ## Deployment
-- [ ] Save checkpoint
-- [ ] Deliver to user
+- [x] Save checkpoint
+- [x] Deliver to user

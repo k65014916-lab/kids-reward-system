@@ -17,13 +17,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { path: "/", label: "Home", icon: Gift },
-    { path: "/rewards", label: "Rewards", icon: Gift },
-    { path: "/tasks", label: "Tasks", icon: ListTodo },
-    { path: "/history", label: "History", icon: History },
+    { path: "/rewards", label: "Loot", icon: Gift },
+    { path: "/tasks", label: "Missions", icon: ListTodo },
+    { path: "/history", label: "Log", icon: History },
   ];
 
   if (user?.role === "admin") {
-    navItems.push({ path: "/parent", label: "Parent", icon: Settings });
+    navItems.push({ path: "/parent", label: "Command", icon: Settings });
   }
 
   return (
@@ -33,8 +33,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="container py-4">
           <div className="flex items-center justify-between">
             <Link href="/">
-              <h1 className="text-primary cursor-pointer hover:text-secondary transition-colors">
-                KIDS REWARD
+              <h1 className="text-primary cursor-pointer hover:text-secondary transition-colors text-2xl font-bold">
+                ⬇️ HANGAR DROP
               </h1>
             </Link>
             
@@ -96,8 +96,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       {/* Footer */}
       <footer className="bg-card border-t-4 border-border py-6">
         <div className="container text-center text-xs text-muted-foreground">
-          <p>TEACHING RESPONSIBILITY THROUGH GAMIFICATION</p>
-          <p className="mt-2">© 2026 KIDS REWARD SYSTEM</p>
+          <p>© 2026 HANGAR DROP</p>
         </div>
       </footer>
     </div>

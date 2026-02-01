@@ -60,7 +60,7 @@ export default function RewardStore() {
         <div className="text-center space-y-2">
           <h1 className="text-3xl text-accent">
             <Gift className="inline w-8 h-8 mr-2" />
-            REWARD STORE
+            LOOT VAULT
           </h1>
           <p className="text-muted-foreground">
             Choose your rewards and claim them with your coins!

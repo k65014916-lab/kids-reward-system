@@ -55,7 +55,7 @@ export default function ParentPanel() {
         <div className="text-center space-y-2">
           <h1 className="text-3xl text-accent">
             <Settings className="inline w-8 h-8 mr-2" />
-            PARENT CONTROL PANEL
+            COMMAND CENTER
           </h1>
           <p className="text-muted-foreground">
             Manage rewards, tasks, and your child's progress

@@ -59,7 +59,7 @@ export default function TransactionHistory() {
         <div className="text-center space-y-2">
           <h1 className="text-3xl text-secondary">
             <History className="inline w-8 h-8 mr-2" />
-            TRANSACTION HISTORY
+            FLIGHT LOG
           </h1>
           <p className="text-muted-foreground">
             Track all your earnings and spending
