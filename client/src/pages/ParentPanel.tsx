@@ -194,13 +194,13 @@ function RewardsManagement() {
               Add Reward
             </Button>
           </DialogTrigger>
-          <DialogContent className="pixel-border bg-card fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-lg max-h-[90vh] overflow-hidden flex flex-col z-50">
+          <DialogContent className="pixel-border bg-card fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] max-w-md max-h-[95vh] flex flex-col z-50 p-0">
             <form onSubmit={handleSubmit} className="flex flex-col h-full">
-              <DialogHeader className="flex-shrink-0">
+              <DialogHeader className="flex-shrink-0 px-6 pt-6 pb-4 border-b border-border">
                 <DialogTitle>Add New Reward</DialogTitle>
                 <DialogDescription>Create a new reward for your child to claim.</DialogDescription>
               </DialogHeader>
-              <div className="space-y-3 py-3 overflow-y-auto flex-1 px-2">
+              <div className="space-y-2 py-2 overflow-y-auto flex-1 px-6">
                 <div>
                   <Label htmlFor="title">Title</Label>
                   <Input id="title" name="title" required className="mt-1" />
@@ -235,7 +235,7 @@ function RewardsManagement() {
                   </Select>
                 </div>
               </div>
-              <DialogFooter className="flex-shrink-0 pt-4 border-t border-border">
+              <DialogFooter className="flex-shrink-0 px-6 py-4 border-t border-border">
                 <Button type="submit" disabled={createMutation.isPending} className="w-full">
                   {createMutation.isPending ? "Creating..." : "Create Reward"}
                 </Button>
