@@ -1,10 +1,21 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { z } from "zod";
+import { TRPCError } from "@trpc/server";
+import * as db from "./db";
+import { notifyOwner } from "./_core/notification";
+
+// Admin-only procedure
+const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== 'admin') {
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'Admin access required' });
+  }
+  return next({ ctx });
+});
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
@@ -17,12 +28,332 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  // ============= CHILD ROUTES =============
+  child: router({
+    list: publicProcedure.query(async () => {
+      return await db.getChildren();
+    }),
+    
+    get: publicProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getChildById(input.id);
+      }),
+    
+    create: adminProcedure
+      .input(z.object({
+        name: z.string().min(1),
+        coinBalance: z.number().default(0),
+      }))
+      .mutation(async ({ input }) => {
+        return await db.createChild(input);
+      }),
+  }),
+
+  // ============= REWARD ROUTES =============
+  reward: router({
+    list: publicProcedure.query(async () => {
+      return await db.getRewards();
+    }),
+    
+    get: publicProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getRewardById(input.id);
+      }),
+    
+    create: adminProcedure
+      .input(z.object({
+        title: z.string().min(1),
+        description: z.string().optional(),
+        coinPrice: z.number().min(1),
+        imageUrl: z.string().optional(),
+        isAvailable: z.boolean().default(true),
+      }))
+      .mutation(async ({ input }) => {
+        return await db.createReward(input);
+      }),
+    
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        title: z.string().min(1).optional(),
+        description: z.string().optional(),
+        coinPrice: z.number().min(1).optional(),
+        imageUrl: z.string().optional(),
+        isAvailable: z.boolean().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        await db.updateReward(id, data);
+        return { success: true };
+      }),
+    
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteReward(input.id);
+        return { success: true };
+      }),
+    
+    claim: publicProcedure
+      .input(z.object({
+        childId: z.number(),
+        rewardId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const child = await db.getChildById(input.childId);
+        const reward = await db.getRewardById(input.rewardId);
+        
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        if (!reward) throw new TRPCError({ code: 'NOT_FOUND', message: 'Reward not found' });
+        if (!reward.isAvailable) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Reward not available' });
+        if (child.coinBalance < reward.coinPrice) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Insufficient coins' });
+        }
+        
+        // Deduct coins
+        const newBalance = child.coinBalance - reward.coinPrice;
+        await db.updateChildBalance(input.childId, newBalance);
+        
+        // Create transaction
+        await db.createTransaction({
+          childId: input.childId,
+          amount: -reward.coinPrice,
+          type: 'reward_claim',
+          description: `Claimed reward: ${reward.title}`,
+          relatedRewardId: input.rewardId,
+        });
+        
+        // Create reward claim
+        const claim = await db.createRewardClaim({
+          childId: input.childId,
+          rewardId: input.rewardId,
+          coinsCost: reward.coinPrice,
+          status: 'pending',
+        });
+        
+        // Notify parent
+        await notifyOwner({
+          title: '🎁 Reward Claimed',
+          content: `${child.name} has claimed "${reward.title}" for ${reward.coinPrice} coins!`,
+        });
+        
+        return claim;
+      }),
+  }),
+
+  // ============= TASK ROUTES =============
+  task: router({
+    list: publicProcedure.query(async () => {
+      return await db.getTasks();
+    }),
+    
+    get: publicProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getTaskById(input.id);
+      }),
+    
+    create: adminProcedure
+      .input(z.object({
+        title: z.string().min(1),
+        description: z.string().optional(),
+        coinReward: z.number().min(1),
+        type: z.enum(['mandatory', 'parent_created']),
+        deadline: z.date().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        return await db.createTask({
+          ...input,
+          status: 'available',
+        });
+      }),
+    
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        title: z.string().min(1).optional(),
+        description: z.string().optional(),
+        coinReward: z.number().min(1).optional(),
+        type: z.enum(['mandatory', 'parent_created']).optional(),
+        deadline: z.date().optional(),
+        status: z.enum(['available', 'selected', 'completed', 'verified', 'failed']).optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        await db.updateTask(id, data);
+        return { success: true };
+      }),
+    
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteTask(input.id);
+        return { success: true };
+      }),
+    
+    select: publicProcedure
+      .input(z.object({
+        taskId: z.number(),
+        childId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const task = await db.getTaskById(input.taskId);
+        if (!task) throw new TRPCError({ code: 'NOT_FOUND', message: 'Task not found' });
+        if (task.status !== 'available') {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Task not available' });
+        }
+        
+        await db.updateTask(input.taskId, {
+          status: 'selected',
+          childId: input.childId,
+        });
+        
+        return { success: true };
+      }),
+    
+    complete: publicProcedure
+      .input(z.object({
+        taskId: z.number(),
+        childId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const task = await db.getTaskById(input.taskId);
+        const child = await db.getChildById(input.childId);
+        
+        if (!task) throw new TRPCError({ code: 'NOT_FOUND', message: 'Task not found' });
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        if (task.status !== 'selected') {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Task must be selected first' });
+        }
+        
+        await db.updateTask(input.taskId, {
+          status: 'completed',
+          completedAt: new Date(),
+        });
+        
+        // Notify parent
+        await notifyOwner({
+          title: '✅ Task Completed',
+          content: `${child.name} has completed task "${task.title}" and is waiting for verification!`,
+        });
+        
+        return { success: true };
+      }),
+    
+    verify: adminProcedure
+      .input(z.object({
+        taskId: z.number(),
+        approved: z.boolean(),
+      }))
+      .mutation(async ({ input }) => {
+        const task = await db.getTaskById(input.taskId);
+        if (!task) throw new TRPCError({ code: 'NOT_FOUND', message: 'Task not found' });
+        if (task.status !== 'completed') {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Task must be completed first' });
+        }
+        
+        if (input.approved) {
+          // Award coins
+          const child = await db.getChildById(task.childId!);
+          if (child) {
+            const newBalance = child.coinBalance + task.coinReward;
+            await db.updateChildBalance(child.id, newBalance);
+            
+            await db.createTransaction({
+              childId: child.id,
+              amount: task.coinReward,
+              type: 'task_completion',
+              description: `Completed task: ${task.title}`,
+              relatedTaskId: task.id,
+            });
+          }
+          
+          await db.updateTask(input.taskId, { status: 'verified' });
+        } else {
+          await db.updateTask(input.taskId, { status: 'failed' });
+        }
+        
+        return { success: true };
+      }),
+  }),
+
+  // ============= TRANSACTION ROUTES =============
+  transaction: router({
+    listByChild: publicProcedure
+      .input(z.object({ childId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getTransactionsByChild(input.childId);
+      }),
+    
+    listAll: adminProcedure.query(async () => {
+      return await db.getAllTransactions();
+    }),
+    
+    manual: adminProcedure
+      .input(z.object({
+        childId: z.number(),
+        amount: z.number(),
+        description: z.string().min(1),
+      }))
+      .mutation(async ({ input }) => {
+        const child = await db.getChildById(input.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        
+        const newBalance = child.coinBalance + input.amount;
+        if (newBalance < 0) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Insufficient balance' });
+        }
+        
+        await db.updateChildBalance(input.childId, newBalance);
+        
+        const type = input.amount > 0 ? 'manual_credit' : 
+                     input.amount < 0 ? 'manual_debit' : 'penalty';
+        
+        return await db.createTransaction({
+          childId: input.childId,
+          amount: input.amount,
+          type,
+          description: input.description,
+        });
+      }),
+  }),
+
+  // ============= SETTINGS ROUTES =============
+  settings: router({
+    get: publicProcedure
+      .input(z.object({ key: z.string() }))
+      .query(async ({ input }) => {
+        return await db.getSetting(input.key);
+      }),
+    
+    getAll: publicProcedure.query(async () => {
+      return await db.getAllSettings();
+    }),
+    
+    set: adminProcedure
+      .input(z.object({
+        key: z.string(),
+        value: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.setSetting(input.key, input.value);
+        return { success: true };
+      }),
+    
+    getExchangeRate: publicProcedure.query(async () => {
+      const rate = await db.getSetting('exchange_rate');
+      return rate ? parseFloat(rate) : 10; // Default: 1 euro = 10 coins
+    }),
+    
+    setExchangeRate: adminProcedure
+      .input(z.object({ rate: z.number().min(1) }))
+      .mutation(async ({ input }) => {
+        await db.setSetting('exchange_rate', input.rate.toString());
+        return { success: true };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

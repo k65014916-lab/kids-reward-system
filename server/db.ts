@@ -1,11 +1,18 @@
-import { eq } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { 
+  InsertUser, users, 
+  children, InsertChild, Child,
+  rewards, InsertReward, Reward,
+  tasks, InsertTask, Task,
+  transactions, InsertTransaction, Transaction,
+  settings, InsertSetting, Setting,
+  rewardClaims, InsertRewardClaim, RewardClaim
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -18,6 +25,7 @@ export async function getDb() {
   return _db;
 }
 
+// ============= USER FUNCTIONS =============
 export async function upsertUser(user: InsertUser): Promise<void> {
   if (!user.openId) {
     throw new Error("User openId is required for upsert");
@@ -89,4 +97,195 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// ============= CHILD FUNCTIONS =============
+export async function createChild(child: InsertChild): Promise<Child> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(children).values(child);
+  const insertedId = Number(result[0].insertId);
+  
+  const inserted = await db.select().from(children).where(eq(children.id, insertedId)).limit(1);
+  return inserted[0]!;
+}
+
+export async function getChildren(): Promise<Child[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(children);
+}
+
+export async function getChildById(id: number): Promise<Child | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(children).where(eq(children.id, id)).limit(1);
+  return result[0];
+}
+
+export async function updateChildBalance(childId: number, newBalance: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(children).set({ coinBalance: newBalance }).where(eq(children.id, childId));
+}
+
+// ============= REWARD FUNCTIONS =============
+export async function createReward(reward: InsertReward): Promise<Reward> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(rewards).values(reward);
+  const insertedId = Number(result[0].insertId);
+  
+  const inserted = await db.select().from(rewards).where(eq(rewards.id, insertedId)).limit(1);
+  return inserted[0]!;
+}
+
+export async function getRewards(): Promise<Reward[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(rewards).orderBy(desc(rewards.createdAt));
+}
+
+export async function getRewardById(id: number): Promise<Reward | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(rewards).where(eq(rewards.id, id)).limit(1);
+  return result[0];
+}
+
+export async function updateReward(id: number, data: Partial<InsertReward>): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(rewards).set(data).where(eq(rewards.id, id));
+}
+
+export async function deleteReward(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(rewards).where(eq(rewards.id, id));
+}
+
+// ============= TASK FUNCTIONS =============
+export async function createTask(task: InsertTask): Promise<Task> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(tasks).values(task);
+  const insertedId = Number(result[0].insertId);
+  
+  const inserted = await db.select().from(tasks).where(eq(tasks.id, insertedId)).limit(1);
+  return inserted[0]!;
+}
+
+export async function getTasks(): Promise<Task[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(tasks).orderBy(desc(tasks.createdAt));
+}
+
+export async function getTaskById(id: number): Promise<Task | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(tasks).where(eq(tasks.id, id)).limit(1);
+  return result[0];
+}
+
+export async function updateTask(id: number, data: Partial<InsertTask>): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(tasks).set(data).where(eq(tasks.id, id));
+}
+
+export async function deleteTask(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(tasks).where(eq(tasks.id, id));
+}
+
+// ============= TRANSACTION FUNCTIONS =============
+export async function createTransaction(transaction: InsertTransaction): Promise<Transaction> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(transactions).values(transaction);
+  const insertedId = Number(result[0].insertId);
+  
+  const inserted = await db.select().from(transactions).where(eq(transactions.id, insertedId)).limit(1);
+  return inserted[0]!;
+}
+
+export async function getTransactionsByChild(childId: number): Promise<Transaction[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(transactions).where(eq(transactions.childId, childId)).orderBy(desc(transactions.createdAt));
+}
+
+export async function getAllTransactions(): Promise<Transaction[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(transactions).orderBy(desc(transactions.createdAt));
+}
+
+// ============= SETTINGS FUNCTIONS =============
+export async function getSetting(key: string): Promise<string | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(settings).where(eq(settings.key, key)).limit(1);
+  return result[0]?.value;
+}
+
+export async function setSetting(key: string, value: string): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.insert(settings).values({ key, value }).onDuplicateKeyUpdate({
+    set: { value, updatedAt: new Date() },
+  });
+}
+
+export async function getAllSettings(): Promise<Setting[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(settings);
+}
+
+// ============= REWARD CLAIM FUNCTIONS =============
+export async function createRewardClaim(claim: InsertRewardClaim): Promise<RewardClaim> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(rewardClaims).values(claim);
+  const insertedId = Number(result[0].insertId);
+  
+  const inserted = await db.select().from(rewardClaims).where(eq(rewardClaims.id, insertedId)).limit(1);
+  return inserted[0]!;
+}
+
+export async function getRewardClaimsByChild(childId: number): Promise<RewardClaim[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(rewardClaims).where(eq(rewardClaims.childId, childId)).orderBy(desc(rewardClaims.claimedAt));
+}
+
+export async function updateRewardClaim(id: number, data: Partial<InsertRewardClaim>): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(rewardClaims).set(data).where(eq(rewardClaims.id, id));
+}

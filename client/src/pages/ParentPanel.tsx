@@ -1,0 +1,641 @@
+import Layout from "@/components/Layout";
+import { trpc } from "@/lib/trpc";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Settings, Gift, ListTodo, Coins, Plus, Trash2, Edit, Check, X, DollarSign } from "lucide-react";
+import { toast } from "sonner";
+import { useState } from "react";
+import { useAuth } from "@/_core/hooks/useAuth";
+
+export default function ParentPanel() {
+  const { user } = useAuth();
+  const utils = trpc.useUtils();
+
+  // Redirect if not admin
+  if (user?.role !== "admin") {
+    return (
+      <Layout>
+        <Card className="pixel-border text-center py-12">
+          <CardContent>
+            <Settings className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+            <p className="text-destructive">Access Denied</p>
+            <p className="text-sm text-muted-foreground mt-2">
+              Only parents can access this panel.
+            </p>
+          </CardContent>
+        </Card>
+      </Layout>
+    );
+  }
+
+  return (
+    <Layout>
+      <div className="space-y-6">
+        <div className="text-center space-y-2">
+          <h1 className="text-3xl text-accent">
+            <Settings className="inline w-8 h-8 mr-2" />
+            PARENT CONTROL PANEL
+          </h1>
+          <p className="text-muted-foreground">
+            Manage rewards, tasks, and your child's progress
+          </p>
+        </div>
+
+        <Tabs defaultValue="rewards" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-5 pixel-border">
+            <TabsTrigger value="rewards">Rewards</TabsTrigger>
+            <TabsTrigger value="tasks">Tasks</TabsTrigger>
+            <TabsTrigger value="verify">Verify</TabsTrigger>
+            <TabsTrigger value="coins">Coins</TabsTrigger>
+            <TabsTrigger value="settings">Settings</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="rewards">
+            <RewardsManagement />
+          </TabsContent>
+
+          <TabsContent value="tasks">
+            <TasksManagement />
+          </TabsContent>
+
+          <TabsContent value="verify">
+            <TaskVerification />
+          </TabsContent>
+
+          <TabsContent value="coins">
+            <CoinManagement />
+          </TabsContent>
+
+          <TabsContent value="settings">
+            <SettingsManagement />
+          </TabsContent>
+        </Tabs>
+      </div>
+    </Layout>
+  );
+}
+
+// Rewards Management Component
+function RewardsManagement() {
+  const utils = trpc.useUtils();
+  const { data: rewards } = trpc.reward.list.useQuery();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingReward, setEditingReward] = useState<any>(null);
+
+  const createMutation = trpc.reward.create.useMutation({
+    onSuccess: () => {
+      toast.success("Reward created successfully!");
+      utils.reward.list.invalidate();
+      setDialogOpen(false);
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const updateMutation = trpc.reward.update.useMutation({
+    onSuccess: () => {
+      toast.success("Reward updated successfully!");
+      utils.reward.list.invalidate();
+      setEditingReward(null);
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const deleteMutation = trpc.reward.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Reward deleted successfully!");
+      utils.reward.list.invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const data = {
+      title: formData.get("title") as string,
+      description: formData.get("description") as string,
+      coinPrice: parseInt(formData.get("coinPrice") as string),
+      imageUrl: formData.get("imageUrl") as string,
+      isAvailable: formData.get("isAvailable") === "true",
+    };
+
+    if (editingReward) {
+      updateMutation.mutate({ id: editingReward.id, ...data });
+    } else {
+      createMutation.mutate(data);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <h2 className="text-xl text-primary">Manage Rewards</h2>
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogTrigger asChild>
+            <Button variant="default">
+              <Plus className="w-4 h-4 mr-2" />
+              Add Reward
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="pixel-border bg-card">
+            <form onSubmit={handleSubmit}>
+              <DialogHeader>
+                <DialogTitle>Add New Reward</DialogTitle>
+                <DialogDescription>Create a new reward for your child to claim.</DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div>
+                  <Label htmlFor="title">Title</Label>
+                  <Input id="title" name="title" required className="mt-1" />
+                </div>
+                <div>
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea id="description" name="description" className="mt-1" />
+                </div>
+                <div>
+                  <Label htmlFor="coinPrice">Coin Price</Label>
+                  <Input id="coinPrice" name="coinPrice" type="number" min="1" required className="mt-1" />
+                </div>
+                <div>
+                  <Label htmlFor="imageUrl">Image URL (optional)</Label>
+                  <Input id="imageUrl" name="imageUrl" type="url" className="mt-1" />
+                </div>
+                <div>
+                  <Label htmlFor="isAvailable">Availability</Label>
+                  <Select name="isAvailable" defaultValue="true">
+                    <SelectTrigger className="mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="true">Available</SelectItem>
+                      <SelectItem value="false">Hidden</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button type="submit" disabled={createMutation.isPending}>
+                  {createMutation.isPending ? "Creating..." : "Create Reward"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {rewards?.map((reward) => (
+          <Card key={reward.id} className="pixel-border bg-card/50">
+            <CardHeader>
+              <div className="flex items-start justify-between">
+                <CardTitle className="text-sm">{reward.title}</CardTitle>
+                <Badge variant={reward.isAvailable ? "default" : "outline"}>
+                  {reward.isAvailable ? "Available" : "Hidden"}
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {reward.description && (
+                <p className="text-xs text-muted-foreground">{reward.description}</p>
+              )}
+              <div className="flex items-center justify-between">
+                <span className="text-xs">Price:</span>
+                <div className="coin-display flex items-center gap-1">
+                  <Coins className="w-4 h-4" />
+                  {reward.coinPrice}
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => {
+                    setEditingReward(reward);
+                    setDialogOpen(true);
+                  }}
+                >
+                  <Edit className="w-3 h-3 mr-1" />
+                  Edit
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    if (confirm("Delete this reward?")) {
+                      deleteMutation.mutate({ id: reward.id });
+                    }
+                  }}
+                >
+                  <Trash2 className="w-3 h-3" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Tasks Management Component
+function TasksManagement() {
+  const utils = trpc.useUtils();
+  const { data: tasks } = trpc.task.list.useQuery();
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const createMutation = trpc.task.create.useMutation({
+    onSuccess: () => {
+      toast.success("Task created successfully!");
+      utils.task.list.invalidate();
+      setDialogOpen(false);
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const deleteMutation = trpc.task.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Task deleted successfully!");
+      utils.task.list.invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const deadlineStr = formData.get("deadline") as string;
+    
+    createMutation.mutate({
+      title: formData.get("title") as string,
+      description: formData.get("description") as string,
+      coinReward: parseInt(formData.get("coinReward") as string),
+      type: formData.get("type") as "mandatory" | "parent_created",
+      deadline: deadlineStr ? new Date(deadlineStr) : undefined,
+    });
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <h2 className="text-xl text-primary">Manage Tasks</h2>
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogTrigger asChild>
+            <Button variant="default">
+              <Plus className="w-4 h-4 mr-2" />
+              Add Task
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="pixel-border bg-card">
+            <form onSubmit={handleSubmit}>
+              <DialogHeader>
+                <DialogTitle>Add New Task</DialogTitle>
+                <DialogDescription>Create a new task for your child.</DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div>
+                  <Label htmlFor="task-title">Title</Label>
+                  <Input id="task-title" name="title" required className="mt-1" />
+                </div>
+                <div>
+                  <Label htmlFor="task-description">Description</Label>
+                  <Textarea id="task-description" name="description" className="mt-1" />
+                </div>
+                <div>
+                  <Label htmlFor="task-coinReward">Coin Reward</Label>
+                  <Input id="task-coinReward" name="coinReward" type="number" min="1" required className="mt-1" />
+                </div>
+                <div>
+                  <Label htmlFor="task-type">Type</Label>
+                  <Select name="type" defaultValue="parent_created">
+                    <SelectTrigger className="mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="mandatory">Mandatory</SelectItem>
+                      <SelectItem value="parent_created">Parent Created</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="task-deadline">Deadline (optional)</Label>
+                  <Input id="task-deadline" name="deadline" type="datetime-local" className="mt-1" />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button type="submit" disabled={createMutation.isPending}>
+                  {createMutation.isPending ? "Creating..." : "Create Task"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {tasks?.map((task) => (
+          <Card key={task.id} className="pixel-border bg-card/50">
+            <CardHeader>
+              <div className="flex items-start justify-between">
+                <CardTitle className="text-sm">{task.title}</CardTitle>
+                <Badge variant={task.type === "mandatory" ? "destructive" : "outline"}>
+                  {task.type === "mandatory" ? "Mandatory" : "Parent"}
+                </Badge>
+              </div>
+              <Badge variant="secondary" className="mt-2 w-fit">{task.status}</Badge>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {task.description && (
+                <p className="text-xs text-muted-foreground">{task.description}</p>
+              )}
+              <div className="flex items-center justify-between">
+                <span className="text-xs">Reward:</span>
+                <div className="coin-display flex items-center gap-1">
+                  <Coins className="w-4 h-4" />
+                  {task.coinReward}
+                </div>
+              </div>
+              <Button
+                variant="destructive"
+                size="sm"
+                className="w-full"
+                onClick={() => {
+                  if (confirm("Delete this task?")) {
+                    deleteMutation.mutate({ id: task.id });
+                  }
+                }}
+              >
+                <Trash2 className="w-3 h-3 mr-1" />
+                Delete
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Task Verification Component
+function TaskVerification() {
+  const utils = trpc.useUtils();
+  const { data: tasks } = trpc.task.list.useQuery();
+  const completedTasks = tasks?.filter(t => t.status === "completed") || [];
+
+  const verifyMutation = trpc.task.verify.useMutation({
+    onSuccess: () => {
+      toast.success("Task verified!");
+      utils.task.list.invalidate();
+      utils.child.list.invalidate();
+      utils.transaction.listByChild.invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const handleVerify = (taskId: number, approved: boolean) => {
+    verifyMutation.mutate({ taskId, approved });
+  };
+
+  return (
+    <div className="space-y-4">
+      <h2 className="text-xl text-primary">Verify Completed Tasks</h2>
+      
+      {completedTasks.length === 0 ? (
+        <Card className="pixel-border text-center py-12">
+          <CardContent>
+            <Check className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+            <p className="text-muted-foreground">No tasks waiting for verification.</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {completedTasks.map((task) => (
+            <Card key={task.id} className="pixel-border bg-card/50">
+              <CardHeader>
+                <CardTitle className="text-sm">{task.title}</CardTitle>
+                <Badge variant="outline">Completed</Badge>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {task.description && (
+                  <p className="text-xs text-muted-foreground">{task.description}</p>
+                )}
+                <div className="flex items-center justify-between">
+                  <span className="text-xs">Reward:</span>
+                  <div className="coin-display flex items-center gap-1">
+                    <Coins className="w-4 h-4" />
+                    {task.coinReward}
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="default"
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => handleVerify(task.id, true)}
+                    disabled={verifyMutation.isPending}
+                  >
+                    <Check className="w-3 h-3 mr-1" />
+                    Approve
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => handleVerify(task.id, false)}
+                    disabled={verifyMutation.isPending}
+                  >
+                    <X className="w-3 h-3 mr-1" />
+                    Reject
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Coin Management Component
+function CoinManagement() {
+  const utils = trpc.useUtils();
+  const { data: childrenList } = trpc.child.list.useQuery();
+  const firstChild = childrenList?.[0];
+  const [amount, setAmount] = useState("");
+  const [description, setDescription] = useState("");
+
+  const manualMutation = trpc.transaction.manual.useMutation({
+    onSuccess: () => {
+      toast.success("Transaction completed!");
+      utils.child.list.invalidate();
+      utils.transaction.listByChild.invalidate();
+      setAmount("");
+      setDescription("");
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const handleTransaction = (isCredit: boolean) => {
+    if (!firstChild || !amount || !description) return;
+    const value = parseInt(amount) * (isCredit ? 1 : -1);
+    manualMutation.mutate({
+      childId: firstChild.id,
+      amount: value,
+      description,
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-xl text-primary">Manual Coin Adjustment</h2>
+      
+      {firstChild && (
+        <Card className="pixel-border-primary bg-primary/10">
+          <CardHeader>
+            <CardTitle className="text-primary">Current Balance</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="coin-display text-4xl">{firstChild.coinBalance} COINS</div>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card className="pixel-border bg-card/50">
+        <CardHeader>
+          <CardTitle>Add or Deduct Coins</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div>
+            <Label htmlFor="coin-amount">Amount</Label>
+            <Input
+              id="coin-amount"
+              type="number"
+              min="1"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              placeholder="Enter coin amount"
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <Label htmlFor="coin-description">Reason</Label>
+            <Textarea
+              id="coin-description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Why are you adjusting the balance?"
+              className="mt-1"
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="default"
+              className="flex-1"
+              onClick={() => handleTransaction(true)}
+              disabled={!amount || !description || manualMutation.isPending}
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Coins
+            </Button>
+            <Button
+              variant="destructive"
+              className="flex-1"
+              onClick={() => handleTransaction(false)}
+              disabled={!amount || !description || manualMutation.isPending}
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              Deduct Coins
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// Settings Management Component
+function SettingsManagement() {
+  const utils = trpc.useUtils();
+  const { data: exchangeRate } = trpc.settings.getExchangeRate.useQuery();
+  const [rate, setRate] = useState("");
+
+  const setRateMutation = trpc.settings.setExchangeRate.useMutation({
+    onSuccess: () => {
+      toast.success("Exchange rate updated!");
+      utils.settings.getExchangeRate.invalidate();
+      setRate("");
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const handleSetRate = () => {
+    if (!rate) return;
+    setRateMutation.mutate({ rate: parseFloat(rate) });
+  };
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-xl text-primary">System Settings</h2>
+      
+      <Card className="pixel-border bg-card/50">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <DollarSign className="w-5 h-5" />
+            Currency Exchange Rate
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="p-4 pixel-border-primary bg-primary/10">
+            <p className="text-sm text-muted-foreground mb-2">Current Rate:</p>
+            <p className="text-2xl font-bold text-primary">
+              1 EURO = {exchangeRate || 10} COINS
+            </p>
+          </div>
+          <div>
+            <Label htmlFor="exchange-rate">New Exchange Rate</Label>
+            <Input
+              id="exchange-rate"
+              type="number"
+              min="1"
+              step="0.1"
+              value={rate}
+              onChange={(e) => setRate(e.target.value)}
+              placeholder="Enter coins per euro"
+              className="mt-1"
+            />
+          </div>
+          <Button
+            variant="default"
+            className="w-full"
+            onClick={handleSetRate}
+            disabled={!rate || setRateMutation.isPending}
+          >
+            Update Exchange Rate
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

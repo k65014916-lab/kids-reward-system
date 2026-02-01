@@ -1,17 +1,10 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, boolean } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
  */
 export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
   openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
@@ -25,4 +18,99 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * Child profiles - each child has their own coin balance
+ */
+export const children = mysqlTable("children", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  coinBalance: int("coinBalance").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Child = typeof children.$inferSelect;
+export type InsertChild = typeof children.$inferInsert;
+
+/**
+ * Rewards/gifts that children can claim with coins
+ */
+export const rewards = mysqlTable("rewards", {
+  id: int("id").autoincrement().primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  coinPrice: int("coinPrice").notNull(),
+  imageUrl: text("imageUrl"),
+  isAvailable: boolean("isAvailable").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Reward = typeof rewards.$inferSelect;
+export type InsertReward = typeof rewards.$inferInsert;
+
+/**
+ * Tasks that children can complete to earn coins
+ */
+export const tasks = mysqlTable("tasks", {
+  id: int("id").autoincrement().primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  coinReward: int("coinReward").notNull(),
+  type: mysqlEnum("type", ["mandatory", "parent_created"]).notNull(),
+  deadline: timestamp("deadline"),
+  status: mysqlEnum("status", ["available", "selected", "completed", "verified", "failed"]).default("available").notNull(),
+  childId: int("childId"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  completedAt: timestamp("completedAt"),
+});
+
+export type Task = typeof tasks.$inferSelect;
+export type InsertTask = typeof tasks.$inferInsert;
+
+/**
+ * Transaction history for full transparency
+ */
+export const transactions = mysqlTable("transactions", {
+  id: int("id").autoincrement().primaryKey(),
+  childId: int("childId").notNull(),
+  amount: int("amount").notNull(), // positive for credit, negative for debit
+  type: mysqlEnum("type", ["task_completion", "manual_credit", "manual_debit", "reward_claim", "penalty"]).notNull(),
+  description: text("description").notNull(),
+  relatedTaskId: int("relatedTaskId"),
+  relatedRewardId: int("relatedRewardId"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Transaction = typeof transactions.$inferSelect;
+export type InsertTransaction = typeof transactions.$inferInsert;
+
+/**
+ * App settings including currency exchange rate
+ */
+export const settings = mysqlTable("settings", {
+  id: int("id").autoincrement().primaryKey(),
+  key: varchar("key", { length: 255 }).notNull().unique(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Setting = typeof settings.$inferSelect;
+export type InsertSetting = typeof settings.$inferInsert;
+
+/**
+ * Reward claims tracking
+ */
+export const rewardClaims = mysqlTable("rewardClaims", {
+  id: int("id").autoincrement().primaryKey(),
+  childId: int("childId").notNull(),
+  rewardId: int("rewardId").notNull(),
+  coinsCost: int("coinsCost").notNull(),
+  status: mysqlEnum("status", ["pending", "fulfilled"]).default("pending").notNull(),
+  claimedAt: timestamp("claimedAt").defaultNow().notNull(),
+  fulfilledAt: timestamp("fulfilledAt"),
+});
+
+export type RewardClaim = typeof rewardClaims.$inferSelect;
+export type InsertRewardClaim = typeof rewardClaims.$inferInsert;
