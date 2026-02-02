@@ -29,6 +29,7 @@ import { RewardForm } from "@/components/RewardForm";
 import { useAuth } from "@/_core/hooks/useAuth";
 import Layout from "@/components/Layout";
 import { RankUpNotification } from "@/components/RankUpNotification";
+import { RewardVerification } from "./RewardVerification";
 
 export default function ParentPanel() {
   const { user, logout } = useAuth();
@@ -84,7 +85,7 @@ export default function ParentPanel() {
           </TabsContent>
 
           <TabsContent value="verify">
-            <TaskVerification />
+            <RewardVerification />
           </TabsContent>
 
           <TabsContent value="coins">

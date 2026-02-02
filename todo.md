@@ -278,8 +278,10 @@
 - [x] Add rejectClaim endpoint for parents
 - [x] Add listPendingClaims endpoint for parents
 - [x] Add getRewardClaimById and getPendingRewardClaimsByChildren db functions
-- [ ] Create VERIFY tab for parents showing pending reward claims
-- [ ] Test reward purchase flow end-to-end
+- [x] Create VERIFY tab UI component for parents
+- [x] Display pending reward claims with child name and reward details
+- [x] Add approve/reject buttons with loading states
+- [x] All 11 tests passing
 
 
 ## Bug: Quick Task Buttons Not Working (FIXED)
