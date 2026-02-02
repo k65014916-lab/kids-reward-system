@@ -102,7 +102,7 @@ export const appRouter = router({
 
     getProfile: publicProcedure.query(async ({ ctx }) => {
       if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
-      return await db.getChildById(ctx.user.id);
+      return await db.getChildByUserId(ctx.user.id);
     }),
     
     createFromUser: adminProcedure

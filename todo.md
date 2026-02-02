@@ -263,3 +263,8 @@
 - [x] Add logout button
 - [x] Add task completion progress bar
 - [x] All 11 tests passing
+
+
+## Bug Fix: Child Profile Not Loading
+- [x] Fixed child.getProfile to use getChildByUserId instead of getChildById
+- [x] All 11 tests passing
