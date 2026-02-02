@@ -418,11 +418,14 @@
 - [x] All 11 tests passing
 
 
-## Feature: Reward Purchase Effect
+## Feature: Reward Purchase Effect (Tron-Inspired)
 - [x] Create PurchaseEffect component with celebratory animations
 - [x] Add confetti/particles effect when reward is purchased
 - [x] Add expanding rings and glowing center burst effect
 - [x] Integrate effect into RewardStore when purchase mutation succeeds
 - [x] Add visual feedback (glow, scale, bounce animations, emoji burst)
 - [x] Test effect on different screen sizes
+- [x] Upgrade to Tron-inspired neon style with digital particles
+- [x] Add energy waves and light trails
+- [x] Add cyan/blue and orange neon colors
 - [x] All 11 tests passing
