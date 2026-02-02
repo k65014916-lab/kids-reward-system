@@ -1,17 +1,25 @@
-import Layout from "@/components/Layout";
+import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Coins, ListTodo, Clock, CheckCircle, AlertCircle } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Coins, ListTodo, Clock, CheckCircle, AlertCircle, Upload, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import Layout from "@/components/Layout";
 
 export default function Tasks() {
   const utils = trpc.useUtils();
   const { data: tasks, isLoading } = trpc.task.list.useQuery();
   const { data: childrenList } = trpc.child.list.useQuery();
   const firstChild = childrenList?.[0];
+  
+  const [showProofDialog, setShowProofDialog] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<any>(null);
+  const [proofComment, setProofComment] = useState("");
+  const [proofImage, setProofImage] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState("");
 
   const selectMutation = trpc.task.select.useMutation({
     onSuccess: () => {
@@ -33,6 +41,23 @@ export default function Tasks() {
     },
   });
 
+  const uploadProofMutation = trpc.upload.taskProof.useMutation();
+  
+  const submitProofMutation = trpc.taskProof.submit.useMutation({
+    onSuccess: () => {
+      toast.success("Proof submitted! Parent will review it soon.");
+      setShowProofDialog(false);
+      setProofComment("");
+      setProofImage(null);
+      setPreviewUrl("");
+      setSelectedTask(null);
+      utils.task.list.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
   const handleSelect = (taskId: number) => {
     if (!firstChild) return;
     selectMutation.mutate({ taskId, childId: firstChild.id });
@@ -41,6 +66,70 @@ export default function Tasks() {
   const handleComplete = (taskId: number) => {
     if (!firstChild) return;
     completeMutation.mutate({ taskId, childId: firstChild.id });
+  };
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image too large (max 5MB)");
+      return;
+    }
+
+    setProofImage(file);
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setPreviewUrl(event.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmitProof = async () => {
+    if (!selectedTask || !firstChild) return;
+
+    if (proofImage) {
+      try {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const base64 = event.target?.result as string;
+          const base64Data = base64.split(",")[1];
+
+          uploadProofMutation.mutate(
+            {
+              filename: proofImage.name,
+              base64: base64Data,
+              mimeType: proofImage.type,
+            },
+            {
+              onSuccess: (uploadResult) => {
+                submitProofMutation.mutate({
+                  taskId: selectedTask.id,
+                  photoUrl: uploadResult.url,
+                  comment: proofComment || undefined,
+                });
+              },
+              onError: () => {
+                toast.error("Failed to upload image");
+              },
+            }
+          );
+        };
+        reader.readAsDataURL(proofImage);
+      } catch (error) {
+        toast.error("Failed to upload image");
+      }
+    } else {
+      submitProofMutation.mutate({
+        taskId: selectedTask.id,
+        comment: proofComment || undefined,
+      });
+    }
+  };
+
+  const openProofDialog = (task: any) => {
+    setSelectedTask(task);
+    setShowProofDialog(true);
   };
 
   const availableTasks = tasks?.filter(t => t.status === "available") || [];
@@ -121,9 +210,14 @@ export default function Tasks() {
             </Button>
           )}
           {task.status === "completed" && (
-            <Button variant="outline" className="w-full" disabled>
-              <Clock className="w-4 h-4 mr-2" />
-              Waiting for Verification
+            <Button
+              variant="secondary"
+              className="w-full"
+              onClick={() => openProofDialog(task)}
+              disabled={submitProofMutation.isPending}
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              Submit Proof
             </Button>
           )}
         </CardFooter>
@@ -221,6 +315,75 @@ export default function Tasks() {
           </section>
         )}
       </div>
+
+      {/* Proof Submission Dialog */}
+      <Dialog open={showProofDialog} onOpenChange={setShowProofDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-primary">Submit Task Proof</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {selectedTask && (
+              <div className="p-3 bg-card border-2 border-border rounded">
+                <p className="font-bold text-sm text-primary">{selectedTask.title}</p>
+                <p className="text-xs text-muted-foreground mt-1">{selectedTask.description}</p>
+              </div>
+            )}
+
+            {/* Image Upload */}
+            <div className="space-y-2">
+              <label className="block text-sm font-bold text-primary">
+                <Upload className="w-4 h-4 inline mr-2" />
+                Upload Photo (Optional)
+              </label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageSelect}
+                className="w-full text-xs"
+              />
+              {previewUrl && (
+                <img src={previewUrl} alt="Preview" className="w-full h-32 object-cover border-2 border-border rounded" />
+              )}
+            </div>
+
+            {/* Comment */}
+            <div className="space-y-2">
+              <label className="block text-sm font-bold text-primary">
+                <MessageSquare className="w-4 h-4 inline mr-2" />
+                Comment (Optional)
+              </label>
+              <textarea
+                value={proofComment}
+                onChange={(e) => setProofComment(e.target.value)}
+                placeholder="Describe what you did..."
+                className="w-full p-2 text-xs bg-background border-2 border-border rounded pixel-border"
+                rows={3}
+              />
+            </div>
+
+            {/* Buttons */}
+            <div className="flex gap-2 pt-4">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => setShowProofDialog(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="default"
+                className="flex-1"
+                onClick={handleSubmitProof}
+                disabled={submitProofMutation.isPending}
+              >
+                {submitProofMutation.isPending ? "Submitting..." : "Submit Proof"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Layout>
   );
 }

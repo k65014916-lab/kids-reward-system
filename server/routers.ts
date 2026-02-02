@@ -78,6 +78,31 @@ export const appRouter = router({
           throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to upload image' });
         }
       }),
+    
+    taskProof: protectedProcedure
+      .input(z.object({
+        filename: z.string(),
+        base64: z.string(),
+        mimeType: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          const buffer = Buffer.from(input.base64, 'base64');
+          if (buffer.length > 5 * 1024 * 1024) {
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'File too large (max 5MB)' });
+          }
+
+          const timestamp = Date.now();
+          const random = Math.random().toString(36).substring(7);
+          const fileKey = `task-proofs/${timestamp}-${random}-${input.filename}`;
+
+          const { url } = await storagePut(fileKey, buffer, input.mimeType);
+          return { url, success: true };
+        } catch (error) {
+          console.error('Upload error:', error);
+          throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to upload proof' });
+        }
+      }),
   }),
 
   // ============= REWARD ROUTES =============
@@ -402,6 +427,99 @@ export const appRouter = router({
         });
         
         return { success: true, coinsAdded: input.coinsEarned };
+      }),
+  }),
+
+  // ============= TASK PROOF ROUTES =============
+  taskProof: router({
+    submit: protectedProcedure
+      .input(z.object({
+        taskId: z.number(),
+        photoUrl: z.string().optional(),
+        comment: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const child = await db.getChildById(1);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        
+        const proof = await db.createTaskProof({
+          taskId: input.taskId,
+          childId: child.id,
+          photoUrl: input.photoUrl,
+          comment: input.comment,
+          status: 'submitted',
+        });
+        
+        await notifyOwner({
+          title: 'Task Completion Proof Submitted',
+          content: `${child.name} submitted proof for a task. Review in COMMAND CENTER > VERIFY.`,
+        });
+        
+        return proof;
+      }),
+    
+    getByTask: adminProcedure
+      .input(z.object({ taskId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getTaskProofsByTask(input.taskId);
+      }),
+    
+    getByChild: publicProcedure
+      .input(z.object({ childId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getTaskProofsByChild(input.childId);
+      }),
+    
+    approve: adminProcedure
+      .input(z.object({
+        proofId: z.number(),
+        parentComment: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const proof = await db.getTaskProof(input.proofId);
+        if (!proof) throw new TRPCError({ code: 'NOT_FOUND', message: 'Proof not found' });
+        
+        await db.updateTaskProof(input.proofId, {
+          status: 'approved',
+          parentComment: input.parentComment,
+          reviewedAt: new Date(),
+        });
+        
+        const task = await db.getTaskById(proof.taskId);
+        if (task) {
+          await db.updateTask(task.id, { status: 'verified' });
+          
+          const child = await db.getChildById(proof.childId);
+          if (child) {
+            const newBalance = child.coinBalance + task.coinReward;
+            await db.updateChild(child.id, { coinBalance: newBalance });
+            
+            await db.createTransaction({
+              childId: child.id,
+              amount: task.coinReward,
+              type: 'task_completion',
+              description: `Completed task: ${task.title}`,
+              relatedTaskId: task.id,
+            });
+          }
+        }
+        
+        return { success: true };
+      }),
+    
+    reject: adminProcedure
+      .input(z.object({
+        proofId: z.number(),
+        parentComment: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateTaskProof(input.proofId, {
+          status: 'rejected',
+          parentComment: input.parentComment,
+          reviewedAt: new Date(),
+        });
+        
+        return { success: true };
       }),
   }),
 

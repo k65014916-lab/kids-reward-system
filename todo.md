@@ -57,3 +57,13 @@
 - [x] Create power-up spawning system
 - [x] Add visual effects for active power-ups
 - [x] Display power-up status indicators
+
+
+## Task Proof System (Photos & Comments)
+- [x] Add task_proofs table to database schema
+- [x] Create backend procedures for uploading proofs
+- [x] Add photo upload to task completion form
+- [x] Add comment field to task completion form
+- [x] Display proofs in parent verification panel
+- [x] Allow parents to view photos and comments before approving
+- [x] Test proof upload and verification workflow

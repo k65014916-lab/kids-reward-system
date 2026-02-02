@@ -114,3 +114,21 @@ export const rewardClaims = mysqlTable("rewardClaims", {
 
 export type RewardClaim = typeof rewardClaims.$inferSelect;
 export type InsertRewardClaim = typeof rewardClaims.$inferInsert;
+
+/**
+ * Task completion proofs with photos and comments
+ */
+export const taskProofs = mysqlTable("taskProofs", {
+  id: int("id").autoincrement().primaryKey(),
+  taskId: int("taskId").notNull(),
+  childId: int("childId").notNull(),
+  photoUrl: text("photoUrl"),
+  comment: text("comment"),
+  status: mysqlEnum("status", ["submitted", "approved", "rejected"]).default("submitted").notNull(),
+  parentComment: text("parentComment"),
+  submittedAt: timestamp("submittedAt").defaultNow().notNull(),
+  reviewedAt: timestamp("reviewedAt"),
+});
+
+export type TaskProof = typeof taskProofs.$inferSelect;
+export type InsertTaskProof = typeof taskProofs.$inferInsert;

@@ -7,7 +7,8 @@ import {
   tasks, InsertTask, Task,
   transactions, InsertTransaction, Transaction,
   settings, InsertSetting, Setting,
-  rewardClaims, InsertRewardClaim, RewardClaim
+  rewardClaims, InsertRewardClaim, RewardClaim,
+  taskProofs, InsertTaskProof, TaskProof
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -129,6 +130,13 @@ export async function updateChildBalance(childId: number, newBalance: number): P
   if (!db) throw new Error("Database not available");
   
   await db.update(children).set({ coinBalance: newBalance }).where(eq(children.id, childId));
+}
+
+export async function updateChild(id: number, data: Partial<InsertChild>): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(children).set(data).where(eq(children.id, id));
 }
 
 // ============= REWARD FUNCTIONS =============
@@ -288,4 +296,45 @@ export async function updateRewardClaim(id: number, data: Partial<InsertRewardCl
   if (!db) throw new Error("Database not available");
   
   await db.update(rewardClaims).set(data).where(eq(rewardClaims.id, id));
+}
+
+// ============= TASK PROOF FUNCTIONS =============
+export async function createTaskProof(proof: InsertTaskProof): Promise<TaskProof> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(taskProofs).values(proof);
+  const insertedId = Number(result[0].insertId);
+  
+  const inserted = await db.select().from(taskProofs).where(eq(taskProofs.id, insertedId)).limit(1);
+  return inserted[0]!;
+}
+
+export async function getTaskProofsByTask(taskId: number): Promise<TaskProof[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(taskProofs).where(eq(taskProofs.taskId, taskId)).orderBy(desc(taskProofs.submittedAt));
+}
+
+export async function getTaskProofsByChild(childId: number): Promise<TaskProof[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(taskProofs).where(eq(taskProofs.childId, childId)).orderBy(desc(taskProofs.submittedAt));
+}
+
+export async function getTaskProof(id: number): Promise<TaskProof | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(taskProofs).where(eq(taskProofs.id, id)).limit(1);
+  return result[0];
+}
+
+export async function updateTaskProof(id: number, data: Partial<InsertTaskProof>): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(taskProofs).set(data).where(eq(taskProofs.id, id));
 }
