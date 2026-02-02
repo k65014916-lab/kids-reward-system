@@ -2,14 +2,14 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { User, LogOut, Mail, Calendar } from "lucide-react";
+import { User, LogOut, Mail, Coins } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { format } from "date-fns";
 
 export default function ParentProfile() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
+  const { data: parentProfile } = trpc.parent.getProfile.useQuery();
   const logoutMutation = trpc.auth.logout.useMutation({
     onSuccess: () => {
       toast.success("Logged out successfully");
@@ -62,6 +62,17 @@ export default function ParentProfile() {
               </p>
               <p className="text-lg font-semibold text-white">
                 {user.email || "Not set"}
+              </p>
+            </div>
+
+            {/* Coin Balance */}
+            <div className="space-y-2">
+              <p className="text-sm text-gray-400 flex items-center gap-2">
+                <Coins className="w-4 h-4" />
+                Coin Balance
+              </p>
+              <p className="text-lg font-semibold text-yellow-400">
+                {parentProfile?.coinBalance || 0}
               </p>
             </div>
 

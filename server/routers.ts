@@ -757,6 +757,22 @@ export const appRouter = router({
       }),
   }),
 
+  // ============= PARENT ROUTES =============
+  parent: router({
+    getProfile: protectedProcedure.query(async ({ ctx }) => {
+      if (ctx.user.status !== 'parent' && ctx.user.role !== 'admin') {
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can access this' });
+      }
+      
+      const parent = await db.getParentByUserId(ctx.user.id);
+      if (!parent) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+      }
+      
+      return parent;
+    }),
+  }),
+
 });
 
 export type AppRouter = typeof appRouter;

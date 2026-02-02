@@ -319,3 +319,11 @@
 - [x] Add logout button to profile page
 - [x] Add PROFILE tab to parent panel navigation
 - [x] All 11 tests passing
+
+
+## Feature: Separate Parent Coin Account
+- [x] Added coinBalance field to parents table
+- [x] Created parent.getProfile endpoint
+- [x] Updated ParentProfile to display parent's own coin balance
+- [x] Parents now see only their coins, not children's coins
+- [x] All 11 tests passing
