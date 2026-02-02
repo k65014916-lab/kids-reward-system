@@ -136,7 +136,7 @@ export default function RewardStore() {
 
       {/* Confirmation Dialog */}
       <Dialog open={!!selectedReward} onOpenChange={() => setSelectedReward(null)}>
-        <DialogContent className="pixel-border bg-card">
+        <DialogContent className="pixel-border bg-card max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-primary">Confirm Claim</DialogTitle>
             <DialogDescription className="text-muted-foreground">

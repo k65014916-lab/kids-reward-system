@@ -301,3 +301,29 @@
 ::-webkit-scrollbar-thumb:hover {
   background: oklch(0.70 0.15 200);
 }
+
+/* Dialog/Modal fixes for mobile and desktop */
+[data-slot="dialog-overlay"] {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+}
+
+[data-slot="dialog-content"] {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  max-height: 85vh !important;
+  max-width: min(calc(100vw - 2rem), 32rem) !important;
+  width: 100% !important;
+  overflow-y: auto !important;
+  z-index: 10000 !important;
+}
+
+@media (max-width: 640px) {
+  [data-slot="dialog-content"] {
+    max-width: calc(100vw - 1.5rem) !important;
+    padding: 1rem !important;
+  }
+}

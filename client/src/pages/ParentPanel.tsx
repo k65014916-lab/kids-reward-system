@@ -247,7 +247,7 @@ function TasksManagement() {
               Add Task
             </Button>
           </DialogTrigger>
-          <DialogContent className="pixel-border bg-card fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-lg max-h-[90vh] overflow-hidden flex flex-col">
+          <DialogContent className="pixel-border bg-card max-h-[85vh] overflow-y-auto">
             <form onSubmit={handleSubmit}>
               <DialogHeader>
                 <DialogTitle>Add New Task</DialogTitle>

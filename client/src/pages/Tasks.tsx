@@ -318,7 +318,7 @@ export default function Tasks() {
 
       {/* Proof Submission Dialog */}
       <Dialog open={showProofDialog} onOpenChange={setShowProofDialog}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="pixel-border bg-card max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-primary">Submit Task Proof</DialogTitle>
           </DialogHeader>

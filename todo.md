@@ -67,3 +67,14 @@
 - [x] Display proofs in parent verification panel
 - [x] Allow parents to view photos and comments before approving
 - [x] Test proof upload and verification workflow
+
+
+## Dialog/Form Fixes (Mobile Optimization)
+- [x] Fix ParentPanel reward form dialog positioning
+- [x] Fix ParentPanel task form dialog positioning
+- [x] Fix ParentPanel coin adjustment dialog positioning
+- [x] Fix ParentPanel settings dialog positioning
+- [x] Fix Tasks page proof submission dialog positioning
+- [x] Fix RewardStore claim dialog positioning
+- [x] Optimize all dialogs for mobile screens
+- [x] Test all dialogs on mobile viewport
