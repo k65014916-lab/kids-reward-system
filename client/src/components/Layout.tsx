@@ -20,7 +20,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { path: "/", label: "Home", icon: Gift },
     { path: "/rewards", label: "Loot", icon: Gift },
     { path: "/tasks", label: "Missions", icon: ListTodo },
-    { path: "/history", label: "Log", icon: History },
+    // { path: "/history", label: "Log", icon: History }, // Hidden from children panel
   ];
 
   if (user?.role !== "admin") {

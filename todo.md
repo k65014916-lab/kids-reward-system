@@ -371,3 +371,9 @@
 - [x] Show notification when child's rank increases
 - [x] Notification displays new rank name with celebration effects
 - [x] All 11 tests passing
+
+
+## Feature: Hide LOG Tab from Children Panel
+- [x] Remove LOG (Transaction History) tab from navigation in Layout component
+- [x] Tab remains accessible via direct URL for future use
+- [x] All 11 tests passing
