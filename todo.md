@@ -151,3 +151,10 @@
 - [x] Display rating and rank on child profile
 - [x] Display rank progress bar on home page
 - [x] Test rank progression and level up notifications
+
+## Achievements System
+- [x] Create achievements data structure with rank requirements and point thresholds
+- [x] Build thin progress bar component for header bottom
+- [x] Create achievements modal/info page with achievement details
+- [x] Integrate progress bar into layout header
+- [x] Test achievements display and modal functionality

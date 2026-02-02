@@ -4,6 +4,7 @@ import { Coins, Gift, ListTodo, History, Settings } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "./ui/button";
 import { getLoginUrl } from "@/const";
+import { AchievementProgressBar } from "./AchievementProgressBar";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated } = useAuth();
@@ -62,6 +63,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </div>
+        
+        {/* Achievement Progress Bar */}
+        {firstChild && (
+          <AchievementProgressBar rating={firstChild.rating} />
+        )}
       </header>
 
       {/* Navigation */}
