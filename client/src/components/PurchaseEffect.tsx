@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { playPurchaseSequence, resumeAudioContext } from "@/lib/audioSynthesis";
 
 interface Particle {
   id: number;
@@ -26,6 +27,10 @@ export function PurchaseEffect({ reward, onComplete }: { reward: any; onComplete
       onComplete();
       return;
     }
+
+    // Resume audio context and play sound sequence
+    resumeAudioContext();
+    playPurchaseSequence();
 
     // Generate MANY more digital particles for epic effect
     const newParticles: Particle[] = Array.from({ length: 150 }, (_, i) => {
