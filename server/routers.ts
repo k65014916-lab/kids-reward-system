@@ -376,6 +376,26 @@ export const appRouter = router({
       return await db.getTasksWithPendingProofs();
     }),
 
+    getPendingProofs: protectedProcedure.query(async ({ ctx }) => {
+      // Get parent's children
+      const parent = await db.getParentByUserId(ctx.user.id);
+      if (!parent) return [];
+      
+      const parentChildren = await db.getChildrenByParent(parent.id);
+      const childIds = parentChildren.map(c => c.id);
+      
+      if (childIds.length === 0) return [];
+      
+      // Get all pending proofs for parent's children
+      const allProofs: any[] = [];
+      for (const childId of childIds) {
+        const proofs = await db.getTaskProofsByChild(childId);
+        allProofs.push(...proofs.filter(p => p.status === 'submitted'));
+      }
+      
+      return allProofs;
+    }),
+
     verify: adminProcedure
       .input(z.object({
         taskId: z.number(),

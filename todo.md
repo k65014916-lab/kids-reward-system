@@ -288,3 +288,12 @@
 - [x] Quick mandatory task buttons (+) now open Add Task dialog
 - [x] Dialog pre-fills title, description, and coin reward from quick task
 - [x] All 11 tests passing
+
+
+## Feature: Task Completion Verification
+- [x] Task proofs table already exists in schema
+- [x] submitProof endpoint already exists in backend
+- [x] verify endpoint already exists for parents to approve/reject
+- [x] Add getPendingProofs endpoint for parents to see pending task submissions
+- [x] Update VERIFY tab to show both reward claims and task submissions
+- [x] All 11 tests passing
