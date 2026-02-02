@@ -5,11 +5,15 @@ import { Badge } from "@/components/ui/badge";
 import { Coins, TrendingUp, ListTodo, Award, Zap, Trophy } from "lucide-react";
 import Layout from "@/components/Layout";
 import { getRankName, getProgressToNextRank, getPointsToNextRank } from "@shared/ranks";
+import { getCurrentAchievement, getProgressToNextAchievement, getPointsToNextAchievement } from "@shared/achievements";
+import { AchievementsModal } from "@/components/AchievementsModal";
 import { useState } from "react";
 
 export default function ChildDashboard() {
   const { data: childrenList } = trpc.child.list.useQuery();
+  const { data: rewards } = trpc.reward.list.useQuery();
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
+  const [showAchievementsModal, setShowAchievementsModal] = useState(false);
   
   const selectedChild = selectedChildId ? childrenList?.find(c => c.id === selectedChildId) : childrenList?.[0];
   
@@ -23,6 +27,7 @@ export default function ChildDashboard() {
   const completedTasks = tasks?.filter(t => t.status === "verified") || [];
   const pendingTasks = tasks?.filter(t => t.status === "completed") || [];
   const availableTasks = tasks?.filter(t => t.status === "available") || [];
+  const availableRewards = rewards?.filter(r => r.isAvailable) || [];
 
   const rankName = getRankName(selectedChild?.rank || 0);
   const progressToNext = getProgressToNextRank(selectedChild?.rating || 0);
@@ -176,6 +181,76 @@ export default function ChildDashboard() {
               </div>
             </CardContent>
           </Card>
+        )}
+
+        {/* YOUR PROGRESS Section */}
+        <Card className="pixel-border bg-card/50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-secondary" />
+              Your Progress
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {/* Achievement Progress */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground text-sm">Current Achievement:</span>
+                  <span className="text-sm font-bold text-yellow-300">
+                    {getCurrentAchievement(selectedChild?.rating || 0).icon} {getCurrentAchievement(selectedChild?.rating || 0).name}
+                  </span>
+                </div>
+                <div 
+                  className="w-full bg-black/30 rounded border border-yellow-400/30 h-2 overflow-hidden cursor-pointer hover:border-yellow-300 transition-colors"
+                  onClick={() => setShowAchievementsModal(true)}
+                >
+                  <div 
+                    className="h-full bg-gradient-to-r from-yellow-400 to-yellow-300 transition-all duration-300"
+                    style={{width: `${getProgressToNextAchievement(selectedChild?.rating || 0)}%`}}
+                  />
+                </div>
+                <div className="text-xs text-muted-foreground text-right">
+                  {getPointsToNextAchievement(selectedChild?.rating || 0)} points to next
+                </div>
+              </div>
+
+              <hr className="border-border/50" />
+
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Current Balance:</span>
+                  <span className="coin-display">{selectedChild?.coinBalance} COINS</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Tasks Available:</span>
+                  <span className="text-primary">{availableTasks.length}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Rewards in Store:</span>
+                  <span className="text-accent">{availableRewards.length}</span>
+                </div>
+                {gameStats && (
+                  <>
+                    <hr className="border-border/30" />
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">High Score:</span>
+                      <span className="text-yellow-400 font-bold">🏆 {gameStats.highScore}</span>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Achievements Modal */}
+        {selectedChild && (
+          <AchievementsModal
+            isOpen={showAchievementsModal}
+            onClose={() => setShowAchievementsModal(false)}
+            currentRating={selectedChild.rating}
+          />
         )}
 
         {/* Task History */}
