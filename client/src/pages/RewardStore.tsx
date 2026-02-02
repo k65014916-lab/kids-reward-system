@@ -35,9 +35,8 @@ export default function RewardStore() {
   });
 
   const handleClaim = () => {
-    if (!firstChild || !selectedReward) return;
+    if (!selectedReward) return;
     claimMutation.mutate({
-      childId: firstChild.id,
       rewardId: selectedReward.id,
     });
   };

@@ -167,35 +167,87 @@ export const appRouter = router({
       }),
 
     purchase: protectedProcedure
-      .input(z.object({ rewardId: z.number(), childId: z.number() }))
+      .input(z.object({ rewardId: z.number() }))
       .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        
+        const child = await db.getChildByUserId(ctx.user.id);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child profile not found' });
+
         const reward = await db.getRewardById(input.rewardId);
         if (!reward) throw new TRPCError({ code: 'NOT_FOUND' });
-
-        const child = await db.getChildById(input.childId);
-        if (!child) throw new TRPCError({ code: 'NOT_FOUND' });
-        const parent = await db.getParentByUserId(ctx.user.id);
-        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
-        const rel = await db.getParentChildRelationship(parent.id, input.childId);
-        if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
 
         if (child.coinBalance < reward.coinPrice) {
           throw new TRPCError({ code: 'BAD_REQUEST', message: 'Insufficient coins' });
         }
 
-        const newBalance = child.coinBalance - reward.coinPrice;
-        await db.updateChildBalance(input.childId, newBalance);
-
-        await db.createTransaction({
-          childId: input.childId,
-          amount: -reward.coinPrice,
-          type: 'reward_claim',
-          description: `Purchased reward: ${reward.title}`,
-          relatedRewardId: input.rewardId,
+        const claim = await db.createRewardClaim({
+          childId: child.id,
+          rewardId: input.rewardId,
+          coinsCost: reward.coinPrice,
+          status: 'pending',
         });
 
-        return { success: true, newBalance };
+        return { success: true, claimId: claim.id };
       }),
+
+    approveClaim: adminProcedure
+      .input(z.object({ claimId: z.number() }))
+      .mutation(async ({ input }) => {
+        const claim = await db.getRewardClaimById(input.claimId);
+        if (!claim) throw new TRPCError({ code: 'NOT_FOUND' });
+        if (claim.status !== 'pending') throw new TRPCError({ code: 'BAD_REQUEST', message: 'Claim is not pending' });
+
+        const child = await db.getChildById(claim.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND' });
+
+        const newBalance = child.coinBalance - claim.coinsCost;
+        await db.updateChildBalance(claim.childId, newBalance);
+
+        await db.createTransaction({
+          childId: claim.childId,
+          amount: -claim.coinsCost,
+          type: 'reward_claim',
+          description: 'Claimed reward (approved)',
+          relatedRewardId: claim.rewardId,
+        });
+
+        await db.updateRewardClaim(input.claimId, {
+          status: 'approved',
+          approvedAt: new Date(),
+        });
+
+        return { success: true };
+      }),
+
+    rejectClaim: adminProcedure
+      .input(z.object({ claimId: z.number() }))
+      .mutation(async ({ input }) => {
+        const claim = await db.getRewardClaimById(input.claimId);
+        if (!claim) throw new TRPCError({ code: 'NOT_FOUND' });
+        if (claim.status !== 'pending') throw new TRPCError({ code: 'BAD_REQUEST', message: 'Claim is not pending' });
+
+        await db.updateRewardClaim(input.claimId, {
+          status: 'rejected',
+        });
+
+        return { success: true };
+      }),
+
+    listPendingClaims: adminProcedure
+      .query(async ({ ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN' });
+
+        const children = await db.getChildrenByParent(parent.id);
+        const childIds = children.map(c => c.id);
+
+        if (childIds.length === 0) return [];
+        
+        return await db.getPendingRewardClaimsByChildren(childIds);
+      }),
+
   }),
 
   // ============= TASK ROUTES =============

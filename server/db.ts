@@ -592,3 +592,23 @@ export async function getCoinEarningsThisWeek(childId: number): Promise<number> 
   
   return txs.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);
 }
+
+
+export async function getRewardClaimById(id: number): Promise<RewardClaim | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(rewardClaims).where(eq(rewardClaims.id, id)).limit(1);
+  return result[0];
+}
+
+export async function getPendingRewardClaimsByChildren(childIds: number[]): Promise<RewardClaim[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  if (childIds.length === 0) return [];
+  
+  return await db.select().from(rewardClaims)
+    .where(and(inArray(rewardClaims.childId, childIds), eq(rewardClaims.status, 'pending')))
+    .orderBy(desc(rewardClaims.claimedAt));
+}

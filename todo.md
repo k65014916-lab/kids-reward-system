@@ -268,3 +268,15 @@
 ## Bug Fix: Child Profile Not Loading
 - [x] Fixed child.getProfile to use getChildByUserId instead of getChildById
 - [x] All 11 tests passing
+
+
+## Feature: Reward Purchase Verification System
+- [x] Check reward_claims table schema and structure
+- [x] Update rewardClaims enum to include 'approved' and 'rejected' statuses
+- [x] Add reward purchase endpoint that creates pending claim record
+- [x] Add approveClaim endpoint for parents
+- [x] Add rejectClaim endpoint for parents
+- [x] Add listPendingClaims endpoint for parents
+- [x] Add getRewardClaimById and getPendingRewardClaimsByChildren db functions
+- [ ] Create VERIFY tab for parents showing pending reward claims
+- [ ] Test reward purchase flow end-to-end

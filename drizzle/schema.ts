@@ -130,8 +130,9 @@ export const rewardClaims = mysqlTable("rewardClaims", {
   childId: int("childId").notNull(),
   rewardId: int("rewardId").notNull(),
   coinsCost: int("coinsCost").notNull(),
-  status: mysqlEnum("status", ["pending", "fulfilled"]).default("pending").notNull(),
+  status: mysqlEnum("status", ["pending", "approved", "rejected", "fulfilled"]).default("pending").notNull(),
   claimedAt: timestamp("claimedAt").defaultNow().notNull(),
+  approvedAt: timestamp("approvedAt"),
   fulfilledAt: timestamp("fulfilledAt"),
 });
 
