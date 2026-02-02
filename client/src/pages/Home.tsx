@@ -65,12 +65,10 @@ export default function Home() {
   ];
 
   const handleGameEnd = async (score: number, coinsEarned: number) => {
-    // Update high score if needed
     if (score > (gameStats?.highScore || 0)) {
       await updateHighScoreMutation.mutateAsync({ score });
     }
     
-    // Add earned coins to child's balance
     if (coinsEarned > 0 && firstChild) {
       await earnCoinsMutation.mutateAsync({
         childId: firstChild.id,
@@ -78,9 +76,8 @@ export default function Home() {
         coinsEarned: coinsEarned,
       });
       toast.success(`+${coinsEarned} coins earned from Galaxy Shooter!`);
+      utils.child.list.invalidate();
     }
-    
-    setIsPlayingGame(false);
   };
 
   return (
