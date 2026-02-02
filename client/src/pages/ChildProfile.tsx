@@ -1,15 +1,28 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Trophy, Coins, Gamepad2, History } from "lucide-react";
+import { User, Trophy, Coins, Gamepad2, History, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import Layout from "@/components/Layout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { RANKS } from "@shared/ranks";
+import { useLocation } from "wouter";
+import { toast } from "sonner";
 
 export default function ChildProfile() {
   const { user } = useAuth();
+  const [, navigate] = useLocation();
   const { data: child, isLoading } = trpc.child.getProfile.useQuery();
+  const logoutMutation = trpc.auth.logout.useMutation({
+    onSuccess: () => {
+      toast.success("Logged out successfully");
+      navigate("/");
+    },
+    onError: () => {
+      toast.error("Failed to logout");
+    },
+  });
 
   if (isLoading) {
     return (
@@ -96,6 +109,19 @@ export default function ChildProfile() {
             )}
           </CardContent>
         </Card>
+
+        {/* Logout Button */}
+        <div className="flex justify-end">
+          <Button
+            onClick={() => logoutMutation.mutate()}
+            disabled={logoutMutation.isPending}
+            variant="destructive"
+            className="gap-2"
+          >
+            <LogOut className="w-4 h-4" />
+            LOGOUT
+          </Button>
+        </div>
 
         {/* Tabs Section */}
         <Tabs defaultValue="stats" className="w-full">

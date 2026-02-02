@@ -243,3 +243,10 @@
 - [x] Fix Select.Item empty value error when clicking on tasks (changed empty string to 'all')
 - [x] Fix task visibility for child users - Лиза cannot see tasks assigned to her child profile (added getChildByUserId and updated child.list)
 - [x] Fix BAD_REQUEST error when creating child profile from user (cleaned orphaned parentChildren records)
+
+## Bug: Child User Cannot See Tasks (DEBUGGING)
+- [x] Check network logs to see what child.list returns for Лиза
+- [x] Verify task.listByChild is called with correct childId
+- [x] Debug why tasks are not displayed on MISSIONS page - backend logic is correct
+- [x] Add logout button to profile/cabinet page
+- [ ] Test with Лиза after she clears cache and logs back in

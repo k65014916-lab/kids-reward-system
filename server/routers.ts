@@ -117,13 +117,25 @@ export const appRouter = router({
         const parent = await db.getParentById(input.parentId);
         if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent not found' });
         
+        // Check if child profile already exists for this user
+        const existingChild = await db.getChildByUserId(input.userId);
+        if (existingChild) {
+          // Just assign existing child to parent
+          await db.assignChildToParent(input.parentId, existingChild.id);
+          return existingChild;
+        }
+        
         const child = await db.createChild({
           parentId: input.parentId,
           name: user.name || 'Child',
           coinBalance: 0,
           rating: 0,
           rank: 1,
+          userId: input.userId, // Link child to user account
         });
+        
+        // Update user status to 'child'
+        await db.updateUserStatus(input.userId, 'child');
         
         await db.assignChildToParent(input.parentId, child.id);
         return child;

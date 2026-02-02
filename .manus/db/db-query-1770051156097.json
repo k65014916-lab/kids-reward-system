@@ -1,0 +1,28 @@
+{
+  "query": "SELECT t.id, t.title, t.childId, c.name as childName FROM tasks t LEFT JOIN children c ON t.childId = c.id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT t.id, t.title, t.childId, c.name as childName FROM tasks t LEFT JOIN children c ON t.childId = c.id;",
+  "rows": [
+    {
+      "id": "150030",
+      "title": "оаал",
+      "childId": "60081",
+      "childName": "Лиза"
+    },
+    {
+      "id": "150032",
+      "title": "воаоао",
+      "childId": "60081",
+      "childName": "Лиза"
+    },
+    {
+      "id": "150033",
+      "title": "оррл",
+      "childId": "60081",
+      "childName": "Лиза"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tchildId\tchildName\n150030\tоаал\t60081\tЛиза\n150032\tвоаоао\t60081\tЛиза\n150033\tоррл\t60081\tЛиза\n",
+  "stderr": "",
+  "execution_time_ms": 57
+}
