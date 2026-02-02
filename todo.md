@@ -280,3 +280,9 @@
 - [x] Add getRewardClaimById and getPendingRewardClaimsByChildren db functions
 - [ ] Create VERIFY tab for parents showing pending reward claims
 - [ ] Test reward purchase flow end-to-end
+
+
+## Bug: Quick Task Buttons Not Working (FIXED)
+- [x] Quick mandatory task buttons (+) now open Add Task dialog
+- [x] Dialog pre-fills title, description, and coin reward from quick task
+- [x] All 11 tests passing

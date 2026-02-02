@@ -189,6 +189,8 @@ function TasksManagement() {
   const utils = trpc.useUtils();
   const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
+  const [selectedQuickTask, setSelectedQuickTask] = useState<{ title: string; description: string; reward: number } | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const filteredTasks = selectedChildId ? tasks?.filter(t => t.childId === selectedChildId) : tasks;
 
   const deleteTaskMutation = trpc.task.delete.useMutation({
@@ -218,7 +220,7 @@ function TasksManagement() {
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-xl text-primary">MANAGE TASKS</h2>
-        <Dialog>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button className="pixel-button">
               <Plus className="w-4 h-4 mr-2" />
@@ -229,7 +231,14 @@ function TasksManagement() {
             <DialogHeader>
               <DialogTitle>Create New Task</DialogTitle>
             </DialogHeader>
-            <TaskForm onSuccess={() => utils.task.list.invalidate()} />
+            <TaskForm 
+              onSuccess={() => {
+                utils.task.list.invalidate();
+                setIsDialogOpen(false);
+                setSelectedQuickTask(null);
+              }} 
+              initialQuickTask={selectedQuickTask}
+            />
           </DialogContent>
         </Dialog>
       </div>
@@ -248,9 +257,8 @@ function TasksManagement() {
                 size="sm"
                 className="justify-start text-left h-auto py-2 px-3"
                 onClick={() => {
-                  // Quick tasks need to be created for a specific child
-                  // This should be handled via a dialog or selection
-                  toast.info("Please create tasks through the Add Task dialog");
+                  setSelectedQuickTask(task);
+                  setIsDialogOpen(true);
                 }}
                 disabled={createQuickTaskMutation.isPending}
               >
@@ -332,10 +340,10 @@ function TasksManagement() {
 }
 
 // Task Form Component
-function TaskForm({ onSuccess, initialChildId = 0 }: { onSuccess: () => void; initialChildId?: number }) {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [coinReward, setCoinReward] = useState("10");
+function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSuccess: () => void; initialChildId?: number; initialQuickTask?: { title: string; description: string; reward: number } | null }) {
+  const [title, setTitle] = useState(initialQuickTask?.title || "");
+  const [description, setDescription] = useState(initialQuickTask?.description || "");
+  const [coinReward, setCoinReward] = useState(initialQuickTask?.reward.toString() || "10");
   const [imageUrl, setImageUrl] = useState("");
   const [taskLink, setTaskLink] = useState("");
   const [selectedChildId, setSelectedChildId] = useState<number>(initialChildId);
