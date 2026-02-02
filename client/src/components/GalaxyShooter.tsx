@@ -8,6 +8,7 @@ interface GameState {
   isGameOver: boolean;
   highScore: number;
   coinsEarned: number;
+  kills: number;
 }
 
 interface Player {
@@ -79,6 +80,7 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
     isGameOver: false,
     highScore: initialHighScore,
     coinsEarned: 0,
+    kills: 0,
   });
 
   const playerRef = useRef<Player>({ 
@@ -92,6 +94,7 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
   const powerUpsRef = useRef<PowerUp[]>([]);
   const keysRef = useRef<Set<string>>(new Set());
   const scoreRef = useRef<number>(0);
+  const killsRef = useRef<number>(0);
 
   // Initialize stars
   const initStars = useCallback((width: number, height: number) => {
@@ -378,7 +381,8 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
         if (checkCollision(enemy, bulletsRef.current[i])) {
           bulletsRef.current.splice(i, 1);
           scoreRef.current += 10;
-          setGameState((prev) => ({ ...prev, score: scoreRef.current }));
+          killsRef.current += 1;
+          setGameState((prev) => ({ ...prev, score: scoreRef.current, kills: killsRef.current }));
           return false;
         }
       }
@@ -400,13 +404,17 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
     ctx.textAlign = "left";
     ctx.fillText(`SCORE: ${scoreRef.current}`, 10, 25);
 
+    // Draw kills count
+    ctx.fillStyle = "#ef4444";
+    ctx.fillText(`KILLS: ${killsRef.current}`, 10, 50);
+
     // Draw coins earned indicator
     const coinsEarned = Math.floor(scoreRef.current / 500);
     ctx.fillStyle = "#facc15";
-    ctx.fillText(`+${coinsEarned} COINS`, 10, 50);
+    ctx.fillText(`+${coinsEarned} COINS`, 10, 75);
 
     // Draw active power-up indicators
-    let indicatorY = 75;
+    let indicatorY = 100;
     if (player.hasShield) {
       const remaining = Math.ceil((player.shieldEndTime - now) / 1000);
       ctx.fillStyle = POWERUP_COLORS.shield;
@@ -432,6 +440,7 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
         isPlaying: false,
         isGameOver: true,
         coinsEarned: finalCoins,
+        kills: killsRef.current,
         highScore: Math.max(prev.highScore, scoreRef.current),
       }));
       onGameEnd(scoreRef.current, finalCoins);
@@ -466,6 +475,7 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
     enemiesRef.current = [];
     powerUpsRef.current = [];
     scoreRef.current = 0;
+    killsRef.current = 0;
     initStars(width, height);
 
     setGameState((prev) => ({
@@ -474,6 +484,7 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
       isPlaying: true,
       isGameOver: false,
       coinsEarned: 0,
+      kills: 0,
     }));
 
     gameLoopRef.current = requestAnimationFrame(gameLoop);
@@ -619,6 +630,9 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
           </h2>
           <p className="text-xl text-foreground mb-2">
             Score: {gameState.score}
+          </p>
+          <p className="text-lg text-red-500 mb-4 flex items-center gap-2">
+            💀 Kills: {gameState.kills}
           </p>
           {gameState.score >= gameState.highScore && gameState.score > 0 && (
             <p className="text-sm text-yellow-500 mb-2 flex items-center gap-1">
