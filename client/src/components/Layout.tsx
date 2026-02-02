@@ -89,11 +89,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
 
-      {/* Achievement Progress Bar */}
-      {firstChild && (
-        <AchievementProgressBar rating={firstChild.rating} />
-      )}
-
       {/* Main content */}
       <main className="flex-1 container py-8">
         {children}

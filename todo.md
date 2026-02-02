@@ -161,3 +161,5 @@
 - [x] Redesign progress bar with wavy SVG divider
 - [x] Move progress bar between nav and content
 - [x] Remove rank card from home page
+- [x] Move thin progress bar to Your Progress section
+- [x] Remove wavy progress bar from between nav and content
