@@ -316,14 +316,19 @@
   transform: translate(-50%, -50%) !important;
   max-height: 85vh !important;
   max-width: min(calc(100vw - 2rem), 32rem) !important;
-  width: 100% !important;
+  width: calc(100vw - 2rem) !important;
+  box-sizing: border-box !important;
   overflow-y: auto !important;
   z-index: 10000 !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 @media (max-width: 640px) {
   [data-slot="dialog-content"] {
     max-width: calc(100vw - 1.5rem) !important;
-    padding: 1rem !important;
+    width: calc(100vw - 1.5rem) !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
   }
 }
