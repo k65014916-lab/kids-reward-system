@@ -66,12 +66,13 @@ export default function ParentPanel() {
         </div>
 
         <Tabs defaultValue="rewards" className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="rewards">REWARDS</TabsTrigger>
             <TabsTrigger value="tasks">TASKS</TabsTrigger>
             <TabsTrigger value="verify">VERIFY</TabsTrigger>
             <TabsTrigger value="coins">COINS</TabsTrigger>
             <TabsTrigger value="settings">SETTINGS</TabsTrigger>
+            <TabsTrigger value="admin">ADMIN</TabsTrigger>
           </TabsList>
 
           <TabsContent value="rewards">
@@ -92,6 +93,10 @@ export default function ParentPanel() {
 
           <TabsContent value="settings">
             <SettingsManagement />
+          </TabsContent>
+
+          <TabsContent value="admin">
+            <AdminManagement />
           </TabsContent>
         </Tabs>
       </div>
@@ -687,6 +692,139 @@ function SettingsManagement() {
           </div>
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+
+// Admin Management Component
+function AdminManagement() {
+  const { data: parents } = trpc.admin.listAllParents.useQuery();
+  const { data: children } = trpc.child.list.useQuery();
+  const utils = trpc.useUtils();
+  const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
+  const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
+  const [parentChildren, setParentChildren] = useState<any[]>([]);
+
+  const assignMutation = trpc.admin.assignChildToParent.useMutation({
+    onSuccess: () => {
+      toast.success("Child assigned to parent!");
+      setSelectedParentId(null);
+      setSelectedChildId(null);
+      utils.admin.listAllParents.invalidate();
+      utils.child.list.invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const removeMutation = trpc.admin.removeChildFromParent.useMutation({
+    onSuccess: () => {
+      toast.success("Child removed from parent!");
+      utils.admin.listAllParents.invalidate();
+      utils.child.list.invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const { data: queryParentChildren } = trpc.admin.getParentChildren.useQuery(
+    { parentId: selectedParentId || 0 },
+    { enabled: selectedParentId !== null }
+  );
+
+  const handleSelectParent = (parentId: number) => {
+    setSelectedParentId(parentId);
+  };
+
+  const handleAssignChild = () => {
+    if (!selectedParentId || !selectedChildId) {
+      toast.error("Please select both parent and child");
+      return;
+    }
+    assignMutation.mutate({ parentId: selectedParentId, childId: selectedChildId });
+  };
+
+  const handleRemoveChild = (parentId: number, childId: number) => {
+    removeMutation.mutate({ parentId, childId });
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card className="pixel-border">
+        <CardHeader>
+          <CardTitle className="text-primary">👥 MANAGE PARENT-CHILD RELATIONSHIPS</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label>Select Parent</Label>
+              <Select value={selectedParentId?.toString() || ""} onValueChange={(v) => handleSelectParent(Number(v))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose parent..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {parents?.map((parent) => (
+                    <SelectItem key={parent.id} value={parent.id.toString()}>
+                      {parent.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label>Select Child to Assign</Label>
+              <Select value={selectedChildId?.toString() || ""} onValueChange={(v) => setSelectedChildId(Number(v))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose child..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {children?.map((child) => (
+                    <SelectItem key={child.id} value={child.id.toString()}>
+                      {child.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <Button onClick={handleAssignChild} disabled={!selectedParentId || !selectedChildId} className="w-full">
+            <Plus className="w-4 h-4 mr-2" />
+            Assign Child to Parent
+          </Button>
+        </CardContent>
+      </Card>
+
+      {selectedParentId && (
+        <Card className="pixel-border">
+          <CardHeader>
+            <CardTitle className="text-primary">👨‍👧‍👦 Children Assigned to {parents?.find((p) => p.id === selectedParentId)?.name}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {(!queryParentChildren || queryParentChildren.length === 0) ? (
+              <p className="text-muted-foreground">No children assigned yet</p>
+            ) : (
+              <div className="space-y-2">
+                {(queryParentChildren || []).map((child) => (
+                  <div key={child.id} className="flex items-center justify-between p-3 border border-border rounded">
+                    <div>
+                      <p className="font-semibold">{child.name}</p>
+                      <p className="text-xs text-muted-foreground">Balance: {child.coinBalance} coins</p>
+                    </div>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => handleRemoveChild(selectedParentId, child.id)}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

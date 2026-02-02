@@ -15,6 +15,7 @@ export default function Home() {
   const { data: tasks } = trpc.task.list.useQuery();
   const [isPlayingGame, setIsPlayingGame] = useState(false);
   const [showAchievementsModal, setShowAchievementsModal] = useState(false);
+  const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
   
   const utils = trpc.useUtils();
   
@@ -33,8 +34,9 @@ export default function Home() {
     },
   });
   
-  const firstChild = childrenList?.[0];
-  const availableTasks = tasks?.filter(t => t.status === "available") || [];
+  const selectedChild = selectedChildId ? childrenList?.find(c => c.id === selectedChildId) : childrenList?.[0];
+  const firstChild = selectedChild;
+  const availableTasks = tasks?.filter(t => t.status === "available" && t.childId === selectedChild?.id) || [];
   const availableRewards = rewards?.filter(r => r.isAvailable) || [];
   
   const stats = [
@@ -83,6 +85,30 @@ export default function Home() {
   return (
     <Layout>
       <div className="space-y-8">
+        {childrenList && childrenList.length > 1 && (
+          <Card className="pixel-border bg-gradient-to-r from-purple-900/20 to-blue-900/20">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4 flex-wrap">
+                <span className="text-sm font-semibold">👨‍👧 Select Child:</span>
+                <div className="flex gap-2 flex-wrap">
+                  {childrenList.map(child => (
+                    <button
+                      key={child.id}
+                      onClick={() => setSelectedChildId(child.id)}
+                      className={`px-4 py-2 rounded border-2 transition-all ${
+                        (selectedChildId === child.id || (!selectedChildId && childrenList[0]?.id === child.id))
+                          ? 'border-primary bg-primary/20 text-primary font-bold'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                    >
+                      {child.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
         {/* Welcome Section */}
         <div className="text-center space-y-4 pixel-float">
           <h1 className="text-4xl text-primary">

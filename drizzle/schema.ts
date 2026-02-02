@@ -152,3 +152,17 @@ export const taskProofs = mysqlTable("taskProofs", {
 
 export type TaskProof = typeof taskProofs.$inferSelect;
 export type InsertTaskProof = typeof taskProofs.$inferInsert;
+
+/**
+ * Parent-Child relationship management
+ * Allows admins to assign children to parents
+ */
+export const parentChildren = mysqlTable("parentChildren", {
+  id: int("id").autoincrement().primaryKey(),
+  parentId: int("parentId").notNull(),
+  childId: int("childId").notNull(),
+  assignedAt: timestamp("assignedAt").defaultNow().notNull(),
+});
+
+export type ParentChild = typeof parentChildren.$inferSelect;
+export type InsertParentChild = typeof parentChildren.$inferInsert;

@@ -9,7 +9,8 @@ import {
   transactions, InsertTransaction, Transaction,
   settings, InsertSetting, Setting,
   rewardClaims, InsertRewardClaim, RewardClaim,
-  taskProofs, InsertTaskProof, TaskProof
+  taskProofs, InsertTaskProof, TaskProof,
+  parentChildren, InsertParentChild, ParentChild
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -449,4 +450,66 @@ export async function getTasksByChild(childId: number): Promise<Task[]> {
   if (!db) return [];
   
   return await db.select().from(tasks).where(eq(tasks.childId, childId)).orderBy(desc(tasks.createdAt));
+}
+
+
+// ============= PARENT-CHILD RELATIONSHIP FUNCTIONS =============
+export async function assignChildToParent(parentId: number, childId: number): Promise<ParentChild> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(parentChildren).values({ parentId, childId });
+  const insertedId = Number(result[0].insertId);
+  
+  const inserted = await db.select().from(parentChildren).where(eq(parentChildren.id, insertedId)).limit(1);
+  return inserted[0]!;
+}
+
+export async function getChildrenByParent(parentId: number): Promise<Child[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Get all child IDs assigned to this parent
+  const assignments = await db.select({ childId: parentChildren.childId }).from(parentChildren).where(eq(parentChildren.parentId, parentId));
+  
+  if (assignments.length === 0) return [];
+  
+  const childIds = assignments.map(a => a.childId);
+  return await db.select().from(children).where(inArray(children.id, childIds));
+}
+
+export async function getParentsByChild(childId: number): Promise<Parent[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Get all parent IDs assigned to this child
+  const assignments = await db.select({ parentId: parentChildren.parentId }).from(parentChildren).where(eq(parentChildren.childId, childId));
+  
+  if (assignments.length === 0) return [];
+  
+  const parentIds = assignments.map(a => a.parentId);
+  return await db.select().from(parents).where(inArray(parents.id, parentIds));
+}
+
+export async function removeChildFromParent(parentId: number, childId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(parentChildren).where(and(eq(parentChildren.parentId, parentId), eq(parentChildren.childId, childId)));
+}
+
+export async function getParentChildRelationship(parentId: number, childId: number): Promise<ParentChild | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(parentChildren).where(and(eq(parentChildren.parentId, parentId), eq(parentChildren.childId, childId))).limit(1);
+  return result[0];
+}
+
+
+export async function getAllParents(): Promise<Parent[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(parents).orderBy(desc(parents.createdAt));
 }

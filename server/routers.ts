@@ -42,7 +42,7 @@ export const appRouter = router({
     list: protectedProcedure.query(async ({ ctx }) => {
       const parent = await db.getParentByUserId(ctx.user.id);
       if (!parent) return [];
-      return await db.getChildren(parent.id);
+      return await db.getChildrenByParent(parent.id);
     }),
     
     get: protectedProcedure
@@ -51,9 +51,9 @@ export const appRouter = router({
         const child = await db.getChildById(input.id);
         if (!child) return undefined;
         const parent = await db.getParentByUserId(ctx.user.id);
-        if (!parent || child.parentId !== parent.id) {
-          throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
-        }
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        const rel = await db.getParentChildRelationship(parent.id, input.id);
+        if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
         return child;
       }),
     
@@ -64,16 +64,16 @@ export const appRouter = router({
       }))
       .mutation(async ({ input, ctx }) => {
         const parent = await db.getParentByUserId(ctx.user.id);
-        if (!parent) {
-          throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
-        }
-        return await db.createChild({
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
+        const child = await db.createChild({
           parentId: parent.id,
           name: input.name,
           coinBalance: input.coinBalance,
           rating: 0,
           rank: 1,
         });
+        await db.assignChildToParent(parent.id, child.id);
+        return child;
       }),
     
     update: adminProcedure
@@ -115,14 +115,18 @@ export const appRouter = router({
         return await db.deleteReward(input.id);
       }),
 
-    purchase: publicProcedure
+    purchase: protectedProcedure
       .input(z.object({ rewardId: z.number(), childId: z.number() }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         const reward = await db.getRewardById(input.rewardId);
         if (!reward) throw new TRPCError({ code: 'NOT_FOUND' });
 
         const child = await db.getChildById(input.childId);
         if (!child) throw new TRPCError({ code: 'NOT_FOUND' });
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        const rel = await db.getParentChildRelationship(parent.id, input.childId);
+        if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
 
         if (child.coinBalance < reward.coinPrice) {
           throw new TRPCError({ code: 'BAD_REQUEST', message: 'Insufficient coins' });
@@ -155,9 +159,9 @@ export const appRouter = router({
         const child = await db.getChildById(input.childId);
         if (!child) return [];
         const parent = await db.getParentByUserId(ctx.user.id);
-        if (!parent || child.parentId !== parent.id) {
-          throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
-        }
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        const rel = await db.getParentChildRelationship(parent.id, input.childId);
+        if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
         return await db.getTasksByChild(input.childId);
       }),
 
@@ -404,14 +408,22 @@ export const appRouter = router({
 
   // ============= TRANSACTION ROUTES =============
   transaction: router({
-    listByChild: publicProcedure
+    listByChild: protectedProcedure
       .input(z.object({ childId: z.number() }))
-      .query(async ({ input }) => {
+      .query(async ({ input, ctx }) => {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        const rel = await db.getParentChildRelationship(parent.id, input.childId);
+        if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
         return await db.getTransactionsByChild(input.childId);
       }),
-    getByChild: publicProcedure
+    getByChild: protectedProcedure
       .input(z.object({ childId: z.number() }))
-      .query(async ({ input }) => {
+      .query(async ({ input, ctx }) => {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        const rel = await db.getParentChildRelationship(parent.id, input.childId);
+        if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
         return await db.getTransactionsByChild(input.childId);
       }),
 
@@ -423,9 +435,13 @@ export const appRouter = router({
       .input(z.object({
         childId: z.number(),
         amount: z.number(),
-        description: z.string(),
+        description: z.string().optional(),
       }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        const rel = await db.getParentChildRelationship(parent.id, input.childId);
+        if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
         const child = await db.getChildById(input.childId);
         if (!child) throw new TRPCError({ code: 'NOT_FOUND' });
 
@@ -436,7 +452,7 @@ export const appRouter = router({
           childId: input.childId,
           amount: input.amount,
           type: input.amount > 0 ? 'manual_credit' : 'manual_debit',
-          description: input.description,
+          description: input.description || 'Manual transaction',
         });
 
         return { success: true, newBalance };
@@ -494,6 +510,43 @@ export const appRouter = router({
         });
         
         return { success: true, coinsAdded: input.coinsEarned };
+      }),
+  }),
+
+  admin: router({
+    assignChildToParent: adminProcedure
+      .input(z.object({
+        parentId: z.number(),
+        childId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const parent = await db.getParentById(input.parentId);
+        if (!parent) throw new TRPCError({ code: 'NOT_FOUND' });
+        const child = await db.getChildById(input.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND' });
+        const existing = await db.getParentChildRelationship(input.parentId, input.childId);
+        if (existing) throw new TRPCError({ code: 'BAD_REQUEST' });
+        return await db.assignChildToParent(input.parentId, input.childId);
+      }),
+    
+    removeChildFromParent: adminProcedure
+      .input(z.object({
+        parentId: z.number(),
+        childId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.removeChildFromParent(input.parentId, input.childId);
+        return { success: true };
+      }),
+    
+    listAllParents: adminProcedure.query(async () => {
+      return await db.getAllParents();
+    }),
+    
+    getParentChildren: adminProcedure
+      .input(z.object({ parentId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getChildrenByParent(input.parentId);
       }),
   }),
 
