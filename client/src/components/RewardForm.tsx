@@ -1,0 +1,137 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
+
+interface RewardFormProps {
+  onSuccess?: () => void;
+  onCancel?: () => void;
+}
+
+export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
+  const utils = trpc.useUtils();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const createMutation = trpc.reward.create.useMutation({
+    onSuccess: () => {
+      toast.success("Reward created successfully!");
+      utils.reward.list.invalidate();
+      onSuccess?.();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    const formData = new FormData(e.currentTarget);
+    const imageFile = formData.get("imageFile") as File;
+    let imageUrl = formData.get("imageUrl") as string;
+
+    try {
+      if (imageFile && imageFile.size > 0) {
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+          try {
+            const base64 = (event.target?.result as string).split(',')[1];
+            const uploadResult = await trpc.upload.rewardImage.useMutation().mutateAsync({
+              filename: imageFile.name,
+              base64: base64,
+              mimeType: imageFile.type,
+            });
+            imageUrl = uploadResult.url;
+            submitForm(formData, imageUrl);
+          } catch (err) {
+            toast.error("Failed to upload image");
+            setIsLoading(false);
+          }
+        };
+        reader.readAsDataURL(imageFile);
+        return;
+      }
+
+      submitForm(formData, imageUrl);
+    } catch (error) {
+      toast.error("Failed to process form");
+      setIsLoading(false);
+    }
+  };
+
+  const submitForm = (formData: FormData, imageUrl: string) => {
+    const data = {
+      title: formData.get("title") as string,
+      description: formData.get("description") as string,
+      coinPrice: parseInt(formData.get("coinPrice") as string),
+      imageUrl: imageUrl || undefined,
+      isAvailable: formData.get("isAvailable") === "true",
+    };
+
+    createMutation.mutate(data);
+    setIsLoading(false);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4 bg-card p-6 pixel-border rounded">
+      <div>
+        <Label htmlFor="title">Title *</Label>
+        <Input id="title" name="title" required className="mt-1" placeholder="PlayStation 5" />
+      </div>
+
+      <div>
+        <Label htmlFor="description">Description</Label>
+        <Textarea id="description" name="description" className="mt-1 h-20" placeholder="Describe the reward..." />
+      </div>
+
+      <div>
+        <Label htmlFor="coinPrice">Coin Price *</Label>
+        <Input id="coinPrice" name="coinPrice" type="number" min="1" required className="mt-1" placeholder="500" />
+      </div>
+
+      <div>
+        <Label htmlFor="imageUrl">Image URL (optional)</Label>
+        <Input id="imageUrl" name="imageUrl" type="url" placeholder="https://example.com/image.jpg" className="mt-1" />
+      </div>
+
+      <div>
+        <Label htmlFor="imageFile">Or Upload Image</Label>
+        <Input id="imageFile" name="imageFile" type="file" accept="image/*" className="mt-1" />
+        <p className="text-xs text-muted-foreground mt-1">JPG, PNG, WebP (max 5MB)</p>
+      </div>
+
+      <div>
+        <Label htmlFor="isAvailable">Availability</Label>
+        <Select name="isAvailable" defaultValue="true">
+          <SelectTrigger className="mt-1">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="true">Available</SelectItem>
+            <SelectItem value="false">Hidden</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex gap-2 pt-4">
+        <Button type="submit" disabled={isLoading || createMutation.isPending} className="flex-1">
+          {isLoading || createMutation.isPending ? "Creating..." : "Create Reward"}
+        </Button>
+        {onCancel && (
+          <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+            Cancel
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}

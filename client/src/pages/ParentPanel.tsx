@@ -26,6 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Settings, Gift, ListTodo, Coins, Plus, Trash2, Edit, Check, X, DollarSign } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
+import { RewardForm } from "@/components/RewardForm";
 import { useAuth } from "@/_core/hooks/useAuth";
 
 export default function ParentPanel() {
@@ -98,213 +99,83 @@ export default function ParentPanel() {
 
 // Rewards Management Component
 function RewardsManagement() {
-  const utils = trpc.useUtils();
   const { data: rewards } = trpc.reward.list.useQuery();
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingReward, setEditingReward] = useState<any>(null);
-
-  const createMutation = trpc.reward.create.useMutation({
-    onSuccess: () => {
-      toast.success("Reward created successfully!");
-      utils.reward.list.invalidate();
-      setDialogOpen(false);
-    },
-    onError: (error) => toast.error(error.message),
-  });
-
-  const updateMutation = trpc.reward.update.useMutation({
-    onSuccess: () => {
-      toast.success("Reward updated successfully!");
-      utils.reward.list.invalidate();
-      setEditingReward(null);
-    },
-    onError: (error) => toast.error(error.message),
-  });
+  const [showForm, setShowForm] = useState(false);
 
   const deleteMutation = trpc.reward.delete.useMutation({
     onSuccess: () => {
       toast.success("Reward deleted successfully!");
-      utils.reward.list.invalidate();
     },
     onError: (error) => toast.error(error.message),
   });
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const imageFile = formData.get("imageFile") as File;
-    let imageUrl = formData.get("imageUrl") as string;
-
-    if (imageFile && imageFile.size > 0) {
-      const toastId = toast.loading("Uploading image...");
-      try {
-        const reader = new FileReader();
-        reader.onload = async (event) => {
-          const base64 = (event.target?.result as string).split(',')[1];
-          try {
-            const uploadResult = await trpc.upload.rewardImage.useMutation().mutateAsync({
-              filename: imageFile.name,
-              base64: base64,
-              mimeType: imageFile.type,
-            });
-            imageUrl = uploadResult.url;
-            toast.dismiss(toastId);
-            submitReward(formData, imageUrl);
-          } catch (err) {
-            toast.dismiss(toastId);
-            toast.error("Failed to upload image");
-          }
-        };
-        reader.readAsDataURL(imageFile);
-        return;
-      } catch (error) {
-        toast.dismiss(toastId);
-        toast.error("Failed to read image file");
-        return;
-      }
-    }
-
-    submitReward(formData, imageUrl);
-  };
-
-  const submitReward = (formData: FormData, imageUrl: string) => {
-    const data = {
-      title: formData.get("title") as string,
-      description: formData.get("description") as string,
-      coinPrice: parseInt(formData.get("coinPrice") as string),
-      imageUrl: imageUrl || undefined,
-      isAvailable: formData.get("isAvailable") === "true",
-    };
-
-    if (editingReward) {
-      updateMutation.mutate({ id: editingReward.id, ...data });
-    } else {
-      createMutation.mutate(data);
-    }
-  };
 
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-xl text-primary">Manage Rewards</h2>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button variant="default">
-              <Plus className="w-4 h-4 mr-2" />
-              Add Reward
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="pixel-border bg-card w-full max-w-sm max-h-[90vh] overflow-y-auto">
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <DialogHeader>
-                <DialogTitle>Add New Reward</DialogTitle>
-                <DialogDescription>Create a new reward for your child to claim.</DialogDescription>
-              </DialogHeader>
-              <div className="space-y-3">
-                <div>
-                  <Label htmlFor="title">Title</Label>
-                  <Input id="title" name="title" required className="mt-1" />
-                </div>
-                <div>
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea id="description" name="description" className="mt-1" />
-                </div>
-                <div>
-                  <Label htmlFor="coinPrice">Coin Price</Label>
-                  <Input id="coinPrice" name="coinPrice" type="number" min="1" required className="mt-1" />
-                </div>
-                <div>
-                  <Label htmlFor="imageUrl">Image URL (optional)</Label>
-                  <Input id="imageUrl" name="imageUrl" type="url" placeholder="https://example.com/image.jpg" className="mt-1" />
-                </div>
-                <div>
-                  <Label htmlFor="imageFile">Or Upload Image</Label>
-                  <Input id="imageFile" name="imageFile" type="file" accept="image/*" className="mt-1" />
-                  <p className="text-xs text-muted-foreground mt-1">JPG, PNG, WebP (max 5MB)</p>
-                </div>
-                <div>
-                  <Label htmlFor="isAvailable">Availability</Label>
-                  <Select name="isAvailable" defaultValue="true">
-                    <SelectTrigger className="mt-1">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="true">Available</SelectItem>
-                      <SelectItem value="false">Hidden</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <DialogFooter>
-                <Button type="submit" disabled={createMutation.isPending} className="w-full">
-                  {createMutation.isPending ? "Creating..." : "Create Reward"}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <Button variant="default" onClick={() => setShowForm(!showForm)}>
+          <Plus className="w-4 h-4 mr-2" />
+          {showForm ? "Cancel" : "Add Reward"}
+        </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {rewards?.map((reward) => (
-          <Card key={reward.id} className="pixel-border bg-card/50">
-            <CardHeader>
-              <div className="flex items-start justify-between">
-                <CardTitle className="text-sm">{reward.title}</CardTitle>
-                <Badge variant={reward.isAvailable ? "default" : "outline"}>
-                  {reward.isAvailable ? "Available" : "Hidden"}
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {reward.imageUrl && (
-                <div className="aspect-video bg-muted rounded overflow-hidden border-2 border-border">
-                  <img
-                    src={reward.imageUrl}
-                    alt={reward.title}
-                    className="w-full h-full object-cover"
-                  />
+      {showForm && (
+        <RewardForm
+          onSuccess={() => setShowForm(false)}
+          onCancel={() => setShowForm(false)}
+        />
+      )}
+
+      {!showForm && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {rewards?.map((reward) => (
+            <Card key={reward.id} className="pixel-border bg-card/50">
+              <CardHeader>
+                <div className="flex items-start justify-between">
+                  <CardTitle className="text-sm">{reward.title}</CardTitle>
+                  <Badge variant={reward.isAvailable ? "default" : "outline"}>
+                    {reward.isAvailable ? "Available" : "Hidden"}
+                  </Badge>
                 </div>
-              )}
-              {reward.description && (
-                <p className="text-xs text-muted-foreground">{reward.description}</p>
-              )}
-              <div className="flex items-center justify-between">
-                <span className="text-xs">Price:</span>
-                <div className="coin-display flex items-center gap-1">
-                  <Coins className="w-4 h-4" />
-                  {reward.coinPrice}
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {reward.imageUrl && (
+                  <div className="aspect-video bg-muted rounded overflow-hidden border-2 border-border">
+                    <img
+                      src={reward.imageUrl}
+                      alt={reward.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+                {reward.description && (
+                  <p className="text-xs text-muted-foreground">{reward.description}</p>
+                )}
+                <div className="flex items-center justify-between">
+                  <span className="text-xs">Price:</span>
+                  <div className="coin-display flex items-center gap-1">
+                    <Coins className="w-4 h-4" />
+                    {reward.coinPrice}
+                  </div>
                 </div>
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex-1"
-                  onClick={() => {
-                    setEditingReward(reward);
-                    setDialogOpen(true);
-                  }}
-                >
-                  <Edit className="w-3 h-3 mr-1" />
-                  Edit
-                </Button>
                 <Button
                   variant="destructive"
                   size="sm"
+                  className="w-full"
                   onClick={() => {
                     if (confirm("Delete this reward?")) {
                       deleteMutation.mutate({ id: reward.id });
                     }
                   }}
                 >
-                  <Trash2 className="w-3 h-3" />
+                  <Trash2 className="w-3 h-3 mr-1" />
+                  Delete
                 </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
