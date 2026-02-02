@@ -59,6 +59,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 </div>
               )}
               
+              {isAuthenticated && user && (
+                <div className="text-xs text-muted-foreground hidden sm:block pixel-border bg-background px-3 py-2">
+                  👤 {user.name}
+                </div>
+              )}
+              
               {!isAuthenticated && (
                 <Button asChild variant="default" size="sm">
                   <a href={getLoginUrl()}>Login</a>

@@ -177,3 +177,9 @@
 - [x] Add game progress statistics and high scores
 - [x] Style with pixel art aesthetic to match app theme
 - [x] Test profile page functionality
+
+
+## User Account & Logout
+- [x] Display current user account name in header or COMMAND panel
+- [x] Add logout button to COMMAND panel
+- [x] Test logout functionality

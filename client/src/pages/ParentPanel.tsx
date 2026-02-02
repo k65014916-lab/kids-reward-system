@@ -55,8 +55,18 @@ export default function ParentPanel() {
   return (
     <Layout>
       <div className="space-y-6">
-        <h1 className="text-2xl text-primary">⚙️ COMMAND CENTER</h1>
-        <p className="text-muted-foreground">Manage rewards, tasks, and your child's progress</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl text-primary">⚙️ COMMAND CENTER</h1>
+            <p className="text-muted-foreground">Manage rewards, tasks, and your child's progress</p>
+          </div>
+          <Button variant="destructive" onClick={() => {
+            const logoutMutation = trpc.auth.logout.useMutation();
+            logoutMutation.mutate();
+          }}>
+            🚪 LOGOUT
+          </Button>
+        </div>
 
         <Tabs defaultValue="rewards" className="w-full">
           <TabsList className="grid w-full grid-cols-5">
