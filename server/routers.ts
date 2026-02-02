@@ -262,8 +262,13 @@ export const appRouter = router({
         const child = await db.getChildById(input.childId);
         if (!child) return [];
         
-        // Allow child to see their own tasks
-        if (ctx.user.status === 'child' && child.userId === ctx.user.id) {
+        // Allow child to see only their own tasks
+        if (ctx.user.status === 'child') {
+          // Child can only see their own profile's tasks
+          const childProfile = await db.getChildByUserId(ctx.user.id);
+          if (!childProfile || childProfile.id !== input.childId) {
+            throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          }
           return await db.getTasksByChild(input.childId);
         }
         

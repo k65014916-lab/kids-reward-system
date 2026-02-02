@@ -327,3 +327,10 @@
 - [x] Updated ParentProfile to display parent's own coin balance
 - [x] Parents now see only their coins, not children's coins
 - [x] All 11 tests passing
+
+
+## Bug: Task Visibility Security Issue (FIXED)
+- [x] Fixed task.listByChild to verify child owns the tasks
+- [x] Added proper access control using getChildByUserId
+- [x] Each child now only sees their own tasks
+- [x] All 11 tests passing
