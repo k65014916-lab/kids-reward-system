@@ -229,3 +229,10 @@
 - [x] Allow admin to assign tasks to any user
 - [x] Allow admin to have dual role (admin + parent)
 - [x] Allow admin to link children to themselves
+
+
+## Data Cleanup and New Features
+- [x] Remove TEST CHILD and TRANSACTION TEST CHILD entries from database
+- [x] Add child selection dropdown when creating tasks
+- [x] Implement parent notification when child completes task
+- [x] Update task creation UI to require child assignment

@@ -332,12 +332,15 @@ function TasksManagement() {
 }
 
 // Task Form Component
-function TaskForm({ onSuccess, selectedChildId = 0 }: { onSuccess: () => void; selectedChildId?: number }) {
+function TaskForm({ onSuccess, initialChildId = 0 }: { onSuccess: () => void; initialChildId?: number }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [coinReward, setCoinReward] = useState("10");
   const [imageUrl, setImageUrl] = useState("");
   const [taskLink, setTaskLink] = useState("");
+  const [selectedChildId, setSelectedChildId] = useState<number>(initialChildId);
+  
+  const { data: children } = trpc.child.list.useQuery();
 
   const createTaskMutation = trpc.task.create.useMutation({
     onSuccess: () => {
@@ -354,6 +357,24 @@ function TaskForm({ onSuccess, selectedChildId = 0 }: { onSuccess: () => void; s
 
   return (
     <div className="space-y-4">
+      <div>
+        <Label>Assign to Child *</Label>
+        <Select 
+          value={selectedChildId?.toString() || ""} 
+          onValueChange={(v) => setSelectedChildId(Number(v))}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Select child..." />
+          </SelectTrigger>
+          <SelectContent>
+            {children?.map((child) => (
+              <SelectItem key={child.id} value={child.id.toString()}>
+                {child.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       <div>
         <Label>Task Title</Label>
         <Input
@@ -407,12 +428,12 @@ function TaskForm({ onSuccess, selectedChildId = 0 }: { onSuccess: () => void; s
               title,
               description,
               coinReward: parseInt(coinReward),
-              childId: selectedChildId || 0,
+              childId: selectedChildId,
               imageUrl: imageUrl || undefined,
               taskLink: taskLink || undefined,
             })
           }
-          disabled={!title || !coinReward || createTaskMutation.isPending}
+          disabled={!title || !coinReward || !selectedChildId || createTaskMutation.isPending}
         >
           Create Task
         </Button>

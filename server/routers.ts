@@ -276,12 +276,23 @@ export const appRouter = router({
         const task = await db.getTaskById(input.taskId);
         if (!task) throw new TRPCError({ code: 'NOT_FOUND' });
 
-        return await db.createTaskProof({
+        const proof = await db.createTaskProof({
           taskId: input.taskId,
           childId: input.childId,
           comment: input.comment || '',
           status: 'submitted',
         });
+        
+        // Send notification to parent
+        const child = await db.getChildById(input.childId);
+        if (child) {
+          await notifyOwner({
+            title: `🎯 Task Completed: ${task.title}`,
+            content: `${child.name} has completed the task "${task.title}" and is waiting for verification.${input.comment ? `\n\nChild's comment: ${input.comment}` : ''}`,
+          });
+        }
+        
+        return proof;
       }),
 
     listPendingProofs: publicProcedure.query(async () => {

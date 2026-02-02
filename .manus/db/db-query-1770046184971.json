@@ -1,0 +1,22 @@
+{
+  "query": "SELECT id, name FROM children WHERE name LIKE '%TEST%' OR name LIKE '%Test%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, name FROM children WHERE name LIKE '%TEST%' OR name LIKE '%Test%';",
+  "rows": [
+    {
+      "id": "60075",
+      "name": "Test Child"
+    },
+    {
+      "id": "60076",
+      "name": "Test Child"
+    },
+    {
+      "id": "60077",
+      "name": "Transaction Test Child"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\n60075\tTest Child\n60076\tTest Child\n60077\tTransaction Test Child\n",
+  "stderr": "",
+  "execution_time_ms": 80
+}
