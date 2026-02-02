@@ -566,6 +566,7 @@ export const appRouter = router({
         
         return { url };
       }),
+    
   }),
 
   // ============= TASK PROOF ROUTES =============
@@ -773,6 +774,23 @@ export const appRouter = router({
             await db.getOrCreateParent(user.id, user.name || 'Parent', user.email || undefined);
           }
         }
+        return { success: true };
+      }),
+    
+    unlinkChild: adminProcedure
+      .input(z.object({
+        childId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const child = await db.getChildById(input.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        
+        // Remove all parent-child relationships for this child
+        const parentRelationships = await db.getParentsByChild(input.childId);
+        for (const parent of parentRelationships) {
+          await db.removeChildFromParent(parent.id, input.childId);
+        }
+        
         return { success: true };
       }),
   }),

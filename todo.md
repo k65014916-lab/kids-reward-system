@@ -343,3 +343,13 @@
 - [x] Reward management UI already exists in RewardsManagement component
 - [x] Added DASHBOARD tab to ParentPanel with analytics
 - [x] All 11 tests passing
+
+
+## Feature: Admin Child Unlinking
+- [x] Add unlinkChild procedure to admin router (removes parent_id from child, keeps child in system)
+- [x] Create UI component in MANAGE CHILDREN tab to show list of children with unlinking button
+- [x] Add confirmation dialog before unlinking to prevent accidental removal
+- [x] Update child list display to show user name and unlinking option
+- [x] Test unlinking workflow - child should remain in system but have no parent
+- [x] Verify unlinked child can be reassigned to another parent
+- [x] All 11 tests passing

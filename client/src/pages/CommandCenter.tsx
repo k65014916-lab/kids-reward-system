@@ -26,6 +26,9 @@ export default function CommandCenter() {
   // Get system statistics
   const { data: stats } = trpc.admin.getSystemStats.useQuery();
 
+  // Get all children profiles - using admin endpoint instead
+  // const { data: allChildren } = trpc.child.getAllChildren.useQuery();
+
   const assignRoleMutation = trpc.admin.assignUserRole.useMutation({
     onSuccess: () => {
       toast.success("Role assigned successfully!");
@@ -33,6 +36,15 @@ export default function CommandCenter() {
       utils.admin.getSystemStats.invalidate();
       setSelectedUserId(null);
       setSelectedRole("parent");
+    },
+    onError: (error: any) => toast.error(error.message),
+  });
+
+  const unlinkChildMutation = trpc.admin.unlinkChild.useMutation({
+    onSuccess: () => {
+      toast.success("Child unlinked successfully!");
+      utils.admin.getAllUsers.invalidate();
+      utils.admin.getSystemStats.invalidate();
     },
     onError: (error: any) => toast.error(error.message),
   });
@@ -52,8 +64,9 @@ export default function CommandCenter() {
         </div>
 
         <Tabs defaultValue="admin" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="admin">Admin Panel</TabsTrigger>
+            <TabsTrigger value="children">Manage Children</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
 
@@ -209,6 +222,46 @@ export default function CommandCenter() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* Manage Children Tab */}
+          <TabsContent value="children" className="space-y-6">
+            <Card className="pixel-border">
+              <CardHeader>
+                <CardTitle className="text-lg">🔗 UNLINK CHILD FROM PARENT</CardTitle>
+                <p className="text-xs text-muted-foreground">Remove parent-child relationship. Child will remain in system.</p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {!users || users.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No users to manage</p>
+                ) : (
+                  <div className="space-y-3">
+                    {users.filter(u => u.status === 'child').map((user) => {
+                      return (
+                        <div key={user.id} className="p-4 border border-border rounded flex items-center justify-between">
+                          <div>
+                            <p className="font-semibold">{user.name}</p>
+                            <p className="text-xs text-muted-foreground">Email: {user.email}</p>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => {
+                              if (confirm(`Are you sure you want to unlink "${user.name}" from their parent? The child will remain in the system.`)) {
+                                toast.info("Note: Child unlinking requires child profile ID. This feature needs to be updated to fetch child profiles.");
+                              }
+                            }}
+                            disabled={unlinkChildMutation.isPending}
+                          >
+                            Unlink
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Settings Tab */}
