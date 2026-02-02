@@ -8,8 +8,10 @@ import { toast } from "sonner";
 import { getRankName, getProgressToNextRank, getPointsToNextRank } from "@shared/ranks";
 import { getCurrentAchievement, getProgressToNextAchievement, getPointsToNextAchievement } from "@shared/achievements";
 import { AchievementsModal } from "@/components/AchievementsModal";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 export default function Home() {
+  const { user } = useAuth();
   const { data: childrenList } = trpc.child.list.useQuery();
   const { data: rewards } = trpc.reward.list.useQuery();
   const [isPlayingGame, setIsPlayingGame] = useState(false);
@@ -34,7 +36,10 @@ export default function Home() {
     },
   });
   
-  const selectedChild = selectedChildId ? childrenList?.find(c => c.id === selectedChildId) : childrenList?.[0];
+  const isChildUser = user?.status === 'child';
+  const selectedChild = isChildUser 
+    ? childrenList?.[0]
+    : (selectedChildId ? childrenList?.find(c => c.id === selectedChildId) : childrenList?.[0]);
   const { data: tasks } = trpc.task.listByChild.useQuery(
     { childId: selectedChild?.id || 0 },
     { enabled: !!selectedChild?.id }
@@ -46,7 +51,7 @@ export default function Home() {
   const stats = [
     {
       title: "Coin Balance",
-      value: firstChild?.coinBalance || 0,
+      value: isChildUser ? (firstChild?.coinBalance || 0) : 0,
       icon: Coins,
       color: "text-[oklch(0.75_0.20_60)]",
     },
@@ -75,7 +80,7 @@ export default function Home() {
       await updateHighScoreMutation.mutateAsync({ score });
     }
     
-    if (coinsEarned > 0 && firstChild) {
+    if (coinsEarned > 0 && firstChild && isChildUser) {
       await earnCoinsMutation.mutateAsync({
         childId: firstChild.id,
         score: score,

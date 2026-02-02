@@ -303,3 +303,11 @@
 - [x] Fixed submitProof mutation to use correct endpoint (task.submitProof instead of taskProof.submit)
 - [x] Added missing childId parameter to submitProof calls
 - [x] All 11 tests passing
+
+
+## Bug: Parent Sees Child's Coin Balance (FIXED)
+- [x] Fixed Home.tsx to check user role (isChildUser)
+- [x] Parents now see 0 coin balance instead of child's balance
+- [x] Child users see their own coin balance
+- [x] Game coin earning only works for child users
+- [x] All 11 tests passing
