@@ -17,9 +17,18 @@ interface EnergyWave {
   opacity: number;
 }
 
+interface Lightning {
+  id: number;
+  angle: number;
+  length: number;
+  opacity: number;
+  color: "cyan" | "orange";
+}
+
 export function PurchaseEffect({ reward, onComplete }: { reward: any; onComplete: () => void }) {
   const [particles, setParticles] = useState<Particle[]>([]);
   const [waves, setWaves] = useState<EnergyWave[]>([]);
+  const [lightnings, setLightnings] = useState<Lightning[]>([]);
   const [show, setShow] = useState(true);
 
   useEffect(() => {
@@ -32,7 +41,7 @@ export function PurchaseEffect({ reward, onComplete }: { reward: any; onComplete
     resumeAudioContext();
     playPurchaseSequence();
 
-    // Generate MANY more digital particles for epic effect
+    // Generate digital particles
     const newParticles: Particle[] = Array.from({ length: 150 }, (_, i) => {
       const angle = (Math.random() * Math.PI * 2);
       const speed = 3 + Math.random() * 8;
@@ -58,6 +67,17 @@ export function PurchaseEffect({ reward, onComplete }: { reward: any; onComplete
 
     setWaves(newWaves);
 
+    // Generate initial lightning bolts
+    const newLightnings: Lightning[] = Array.from({ length: 8 }, (_, i) => ({
+      id: i,
+      angle: (i / 8) * Math.PI * 2,
+      length: 200 + Math.random() * 100,
+      opacity: 1,
+      color: i % 2 === 0 ? "cyan" : "orange",
+    }));
+
+    setLightnings(newLightnings);
+
     // Animation loop
     let animationId: NodeJS.Timeout;
     let frame = 0;
@@ -65,7 +85,7 @@ export function PurchaseEffect({ reward, onComplete }: { reward: any; onComplete
     const animate = () => {
       frame++;
 
-      // Update particles with more aggressive physics
+      // Update particles
       setParticles((prev) =>
         prev
           .map((p) => ({
@@ -73,8 +93,8 @@ export function PurchaseEffect({ reward, onComplete }: { reward: any; onComplete
             x: p.x + p.vx,
             y: p.y + p.vy,
             life: p.life - 0.015,
-            vy: p.vy + 0.15, // stronger gravity
-            vx: p.vx * 0.98, // air resistance
+            vy: p.vy + 0.15,
+            vx: p.vx * 0.98,
           }))
           .filter((p) => p.life > 0)
       );
@@ -89,6 +109,29 @@ export function PurchaseEffect({ reward, onComplete }: { reward: any; onComplete
           }))
           .filter((w) => w.opacity > 0)
       );
+
+      // Update lightning bolts - flicker effect
+      setLightnings((prev) =>
+        prev.map((l) => ({
+          ...l,
+          opacity: Math.random() > 0.3 ? 1 : 0.3,
+          length: l.length + (Math.random() - 0.5) * 20,
+        }))
+      );
+
+      // Add new lightning bolts periodically
+      if (frame % 15 === 0 && frame < 180) {
+        setLightnings((prev) => [
+          ...prev,
+          {
+            id: frame,
+            angle: Math.random() * Math.PI * 2,
+            length: 200 + Math.random() * 100,
+            opacity: 1,
+            color: Math.random() > 0.5 ? "cyan" : "orange",
+          },
+        ]);
+      }
 
       if (frame < 200) {
         animationId = setTimeout(animate, 16);
@@ -122,51 +165,7 @@ export function PurchaseEffect({ reward, onComplete }: { reward: any; onComplete
         ))}
       </div>
 
-      {/* Center core - EPIC version */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="relative w-64 h-64">
-          {/* Outer intense glow - orange */}
-          <div className="absolute -inset-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-full blur-3xl opacity-80 animate-pulse"></div>
-
-          {/* Middle glow - cyan */}
-          <div className="absolute -inset-8 bg-gradient-to-r from-cyan-400 to-blue-400 rounded-full blur-2xl opacity-70 animate-pulse" style={{ animationDelay: "0.1s" }}></div>
-
-          {/* Inner glow - bright cyan */}
-          <div className="absolute -inset-4 bg-gradient-to-r from-cyan-300 to-blue-300 rounded-full blur-xl opacity-60 animate-pulse" style={{ animationDelay: "0.2s" }}></div>
-
-          {/* Reward image container with intense glow */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="relative w-48 h-48 rounded-lg overflow-hidden border-4 border-cyan-400 shadow-2xl" style={{
-              boxShadow: `0 0 40px rgba(34, 211, 238, 1), 0 0 80px rgba(34, 211, 238, 0.6), inset 0 0 40px rgba(34, 211, 238, 0.3)`,
-            }}>
-              {reward?.imageUrl ? (
-                <img
-                  src={reward.imageUrl}
-                  alt={reward.title}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-cyan-500 to-orange-500 flex items-center justify-center text-white text-4xl font-bold">
-                  {reward?.title?.[0] || "🎁"}
-                </div>
-              )}
-
-              {/* Glitch effect overlay */}
-              <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/20 to-orange-400/20 animate-pulse"></div>
-            </div>
-
-            {/* Rotating border around image */}
-            <div className="absolute inset-0 border-2 border-orange-400 rounded-lg animate-spin" style={{ animationDuration: "3s" }}></div>
-          </div>
-
-          {/* Pulsing center dot */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-6 h-6 bg-cyan-300 rounded-full blur-md animate-pulse"></div>
-          </div>
-        </div>
-      </div>
-
-      {/* Energy waves - MORE of them */}
+      {/* Energy waves */}
       {waves.map((wave) => (
         <div key={wave.id} className="absolute inset-0 flex items-center justify-center" style={{ opacity: wave.opacity }}>
           <div
@@ -183,7 +182,84 @@ export function PurchaseEffect({ reward, onComplete }: { reward: any; onComplete
         </div>
       ))}
 
-      {/* Intense digital particles */}
+      {/* Neon lightning bolts */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <svg className="w-full h-full" viewBox="0 0 400 400" style={{ filter: "drop-shadow(0 0 20px rgba(34, 211, 238, 0.8))" }}>
+          {lightnings.map((lightning) => {
+            const startX = 200;
+            const startY = 200;
+            const endX = 200 + Math.cos(lightning.angle) * lightning.length;
+            const endY = 200 + Math.sin(lightning.angle) * lightning.length;
+
+            // Generate jagged lightning path
+            const points = [{ x: startX, y: startY }];
+            let currentX = startX;
+            let currentY = startY;
+            const segments = 10;
+            const segmentLength = lightning.length / segments;
+
+            for (let i = 1; i < segments; i++) {
+              const t = i / segments;
+              const baseX = startX + (endX - startX) * t;
+              const baseY = startY + (endY - startY) * t;
+              const offsetX = (Math.random() - 0.5) * 30;
+              const offsetY = (Math.random() - 0.5) * 30;
+              points.push({ x: baseX + offsetX, y: baseY + offsetY });
+            }
+            points.push({ x: endX, y: endY });
+
+            const pathData = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+
+            return (
+              <path
+                key={lightning.id}
+                d={pathData}
+                stroke={lightning.color === "cyan" ? "#06B6D4" : "#EA580C"}
+                strokeWidth="3"
+                fill="none"
+                opacity={lightning.opacity}
+                style={{
+                  filter: `drop-shadow(0 0 10px ${lightning.color === "cyan" ? "rgba(34, 211, 238, 0.8)" : "rgba(234, 88, 12, 0.8)"})`,
+                }}
+              />
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Center text - ПОЗДРАВЛЯЮ! */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="relative">
+          {/* Text glow background */}
+          <div className="absolute inset-0 blur-3xl bg-gradient-to-r from-cyan-500 via-orange-500 to-cyan-500 opacity-60 animate-pulse"></div>
+
+          {/* Main text */}
+          <div
+            className="relative text-center text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-cyan-400 to-orange-400 animate-pulse"
+            style={{
+              textShadow: `
+                0 0 20px rgba(34, 211, 238, 0.8),
+                0 0 40px rgba(34, 211, 238, 0.6),
+                0 0 60px rgba(249, 115, 22, 0.6),
+                0 0 80px rgba(249, 115, 22, 0.4)
+              `,
+              letterSpacing: "0.1em",
+            }}
+          >
+            ПОЗДРАВЛЯЮ!
+          </div>
+
+          {/* Pulsing border around text */}
+          <div
+            className="absolute -inset-8 border-2 border-cyan-400 rounded-lg animate-pulse"
+            style={{
+              boxShadow: `0 0 30px rgba(34, 211, 238, 0.8), inset 0 0 30px rgba(34, 211, 238, 0.4)`,
+            }}
+          ></div>
+        </div>
+      </div>
+
+      {/* Digital particles */}
       {particles.map((particle) => {
         const colors = [
           { bg: "bg-cyan-400", shadow: "rgba(34, 211, 238, 0.8)" },
@@ -223,8 +299,8 @@ export function PurchaseEffect({ reward, onComplete }: { reward: any; onComplete
         <div className="absolute h-full w-2 bg-gradient-to-b from-transparent via-red-400 to-transparent blur-lg opacity-50 animate-pulse" style={{ animationDelay: "0.3s", transform: "rotate(45deg)" }}></div>
       </div>
 
-      {/* Radial grid effect - ENHANCED */}
-      <div className="absolute inset-0 flex items-center justify-center opacity-40">
+      {/* Radial grid effect */}
+      <div className="absolute inset-0 flex items-center justify-center opacity-30">
         <svg className="w-full h-full max-w-2xl max-h-2xl animate-pulse" viewBox="0 0 400 400">
           {/* Concentric circles */}
           {[1, 2, 3, 4, 5, 6].map((i) => (

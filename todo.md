@@ -418,17 +418,16 @@
 - [x] All 11 tests passing
 
 
-## Feature: Epic Purchase Effect with Reward Image
-- [x] Fix effect to trigger on every purchase (not just first)
-- [x] Display reward image in center of screen during effect
-- [x] Increase particle count to 150 for intense effect
-- [x] Add intense neon glow around reward image (cyan + orange)
-- [x] Create 6 dramatic energy waves from image
-- [x] Add digital scan lines and glitch effects
-- [x] Enhance color intensity (bright cyan/orange/blue)
-- [x] Add rotating border around image
-- [x] Add multiple layered glows and shadows
-- [x] Test multiple consecutive purchases
+## Feature: Purchase Effect with Neon Lightning & Congratulations Text
+- [x] Remove reward image from center
+- [x] Remove geometric shapes and borders
+- [x] Add neon lightning bolts (cyan/orange) radiating from center
+- [x] Add animated lightning strike effects with jagged paths
+- [x] Display "ПОЗДРАВЛЯЮ!" text in center with neon glow
+- [x] Make text pulsate and glow with cyan/orange gradient
+- [x] Keep particle effects and energy waves
+- [x] Keep sci-fi sound effects
+- [x] Add dynamic lightning generation every 15 frames
 - [x] All 11 tests passing
 
 
