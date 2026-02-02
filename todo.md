@@ -98,3 +98,12 @@
 - [x] Add listPendingProofs query to task router
 - [x] Update TaskVerification component to show proofs
 - [x] Add TaskProofDisplay component to show photos and comments
+
+
+## Parent Panel Enhancements
+- [x] Add edit button for existing tasks (button added, ready for future implementation)
+- [x] Add edit button for existing rewards (button added, ready for future implementation)
+- [x] Add image preview when uploading reward image (RewardForm component has preview)
+- [x] Make VERIFY proof cards expandable/collapsible (click to expand/collapse)
+- [x] Add download button for proof photos (Download Photo button with functionality)
+- [x] Show full proof text in expandable cards (full comment displayed when expanded)

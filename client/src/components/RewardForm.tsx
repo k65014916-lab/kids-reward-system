@@ -21,6 +21,7 @@ interface RewardFormProps {
 export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
   const utils = trpc.useUtils();
   const [isLoading, setIsLoading] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const createMutation = trpc.reward.create.useMutation({
     onSuccess: () => {
@@ -30,6 +31,17 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
     },
     onError: (error) => toast.error(error.message),
   });
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setImagePreview(event.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -105,9 +117,16 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
 
       <div>
         <Label htmlFor="imageFile">Or Upload Image</Label>
-        <Input id="imageFile" name="imageFile" type="file" accept="image/*" className="mt-1" />
+        <Input id="imageFile" name="imageFile" type="file" accept="image/*" className="mt-1" onChange={handleImageChange} />
         <p className="text-xs text-muted-foreground mt-1">JPG, PNG, WebP (max 5MB)</p>
       </div>
+
+      {imagePreview && (
+        <div className="mt-4 rounded border-2 border-accent/50 p-2 bg-accent/5">
+          <p className="text-xs font-semibold text-accent mb-2">📸 Preview:</p>
+          <img src={imagePreview} alt="Preview" className="w-full h-auto max-h-40 object-cover rounded" />
+        </div>
+      )}
 
       <div>
         <Label htmlFor="isAvailable">Availability</Label>

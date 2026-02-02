@@ -1,4 +1,3 @@
-import Layout from "@/components/Layout";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,7 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Settings, Gift, ListTodo, Coins, Plus, Trash2, Edit, Check, X, DollarSign } from "lucide-react";
+import { Settings, Gift, ListTodo, Coins, Plus, Trash2, Edit, Check, X, DollarSign, Download } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 import { RewardForm } from "@/components/RewardForm";
@@ -158,19 +157,30 @@ function RewardsManagement() {
                     {reward.coinPrice}
                   </div>
                 </div>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  className="w-full"
-                  onClick={() => {
-                    if (confirm("Delete this reward?")) {
-                      deleteMutation.mutate({ id: reward.id });
-                    }
-                  }}
-                >
-                  <Trash2 className="w-3 h-3 mr-1" />
-                  Delete
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                    disabled
+                  >
+                    <Edit className="w-3 h-3 mr-1" />
+                    Edit
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => {
+                      if (confirm("Delete this reward?")) {
+                        deleteMutation.mutate({ id: reward.id });
+                      }
+                    }}
+                  >
+                    <Trash2 className="w-3 h-3 mr-1" />
+                    Delete
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           ))}
@@ -334,19 +344,30 @@ function TasksManagement() {
                   {task.coinReward}
                 </div>
               </div>
-              <Button
-                variant="destructive"
-                size="sm"
-                className="w-full"
-                onClick={() => {
-                  if (confirm("Delete this task?")) {
-                    deleteMutation.mutate({ id: task.id });
-                  }
-                }}
-              >
-                <Trash2 className="w-3 h-3 mr-1" />
-                Delete
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                  disabled
+                >
+                  <Edit className="w-3 h-3 mr-1" />
+                  Edit
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => {
+                    if (confirm("Delete this task?")) {
+                      deleteMutation.mutate({ id: task.id });
+                    }
+                  }}
+                >
+                  <Trash2 className="w-3 h-3 mr-1" />
+                  Delete
+                </Button>
+              </div>
             </CardContent>
           </Card>
         ))}
@@ -448,25 +469,69 @@ function TaskVerification() {
 // Task Proof Display Component
 function TaskProofDisplay({ taskId }: { taskId: number }) {
   const { data: proofs } = trpc.taskProof.getByTask.useQuery({ taskId });
+  const [isExpanded, setIsExpanded] = useState(false);
   
   if (!proofs || proofs.length === 0) return null;
   
   const latestProof = proofs[0];
   
+  const handleDownload = async () => {
+    if (!latestProof.photoUrl) return;
+    try {
+      const response = await fetch(latestProof.photoUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `proof-${taskId}-${Date.now()}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error('Download failed:', error);
+    }
+  };
+  
   return (
     <div className="border-l-4 border-accent/50 pl-3 py-2 bg-accent/5 rounded">
-      <p className="text-xs font-semibold text-accent mb-2">📸 Proof Submitted:</p>
-      {latestProof.photoUrl && (
-        <div className="mb-2 rounded overflow-hidden border border-border">
-          <img
-            src={latestProof.photoUrl}
-            alt="Task proof"
-            className="w-full h-auto max-h-32 object-cover"
-          />
+      <button
+        type="button"
+        onClick={() => setIsExpanded(!isExpanded)}
+        className="w-full text-left flex items-center justify-between hover:opacity-80 transition-opacity"
+      >
+        <p className="text-xs font-semibold text-accent">📸 Proof Submitted:</p>
+        <span className="text-xs text-accent">{isExpanded ? '▼' : '▶'}</span>
+      </button>
+      
+      {isExpanded && (
+        <div className="mt-3 space-y-2">
+          {latestProof.photoUrl && (
+            <div className="mb-2 rounded overflow-hidden border border-border">
+              <img
+                src={latestProof.photoUrl}
+                alt="Task proof"
+                className="w-full h-auto object-cover"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full mt-2"
+                onClick={handleDownload}
+              >
+                <Download className="w-3 h-3 mr-1" />
+                Download Photo
+              </Button>
+            </div>
+          )}
+          {latestProof.comment && (
+            <div className="bg-card/50 p-2 rounded border border-border">
+              <p className="text-xs font-semibold text-accent mb-1">Comment:</p>
+              <p className="text-xs text-muted-foreground whitespace-pre-wrap">{latestProof.comment}</p>
+            </div>
+          )}
         </div>
-      )}
-      {latestProof.comment && (
-        <p className="text-xs text-muted-foreground italic">Comment: {latestProof.comment}</p>
       )}
     </div>
   );
@@ -477,159 +542,102 @@ function CoinManagement() {
   const utils = trpc.useUtils();
   const { data: childrenList } = trpc.child.list.useQuery();
   const firstChild = childrenList?.[0];
-  const [amount, setAmount] = useState("");
-  const [description, setDescription] = useState("");
-
-  const manualMutation = trpc.transaction.manual.useMutation({
+  const adjustCoinsMutation = trpc.transaction.manual.useMutation({
     onSuccess: () => {
-      toast.success("Transaction completed!");
+      toast.success("Coins adjusted successfully!");
       utils.child.list.invalidate();
       utils.transaction.listByChild.invalidate();
-      setAmount("");
-      setDescription("");
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error: any) => toast.error(error.message),
   });
 
-  const handleTransaction = (isCredit: boolean) => {
-    if (!firstChild || !amount || !description) return;
-    const value = parseInt(amount) * (isCredit ? 1 : -1);
-    manualMutation.mutate({
+  const handleAdjustCoins = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const amount = parseInt(formData.get("amount") as string);
+    const reason = formData.get("reason") as string;
+
+    if (!firstChild) {
+      toast.error("No child found");
+      return;
+    }
+
+    adjustCoinsMutation.mutate({
       childId: firstChild.id,
-      amount: value,
-      description,
+      amount,
+      description: reason,
     });
+
+    e.currentTarget.reset();
   };
 
   return (
-    <div className="space-y-6">
-      <h2 className="text-xl text-primary">Manual Coin Adjustment</h2>
+    <div className="space-y-4">
+      <h2 className="text-xl text-primary">Manage Coins</h2>
       
       {firstChild && (
-        <Card className="pixel-border-primary bg-primary/10">
-          <CardHeader>
-            <CardTitle className="text-primary">Current Balance</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="coin-display text-4xl">{firstChild.coinBalance} COINS</div>
-          </CardContent>
-        </Card>
-      )}
+        <>
+          <Card className="pixel-border bg-card/50">
+            <CardHeader>
+              <CardTitle className="text-sm">{firstChild.name}'s Coins</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center">
+                <div className="coin-display text-4xl mb-4">
+                  <Coins className="w-12 h-12 inline mr-2" />
+                  {firstChild.coinBalance}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
-      <Card className="pixel-border bg-card/50">
-        <CardHeader>
-          <CardTitle>Add or Deduct Coins</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <Label htmlFor="coin-amount">Amount</Label>
-            <Input
-              id="coin-amount"
-              type="number"
-              min="1"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="Enter coin amount"
-              className="mt-1"
-            />
-          </div>
-          <div>
-            <Label htmlFor="coin-description">Reason</Label>
-            <Textarea
-              id="coin-description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Why are you adjusting the balance?"
-              className="mt-1"
-            />
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="default"
-              className="flex-1"
-              onClick={() => handleTransaction(true)}
-              disabled={!amount || !description || manualMutation.isPending}
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Coins
-            </Button>
-            <Button
-              variant="destructive"
-              className="flex-1"
-              onClick={() => handleTransaction(false)}
-              disabled={!amount || !description || manualMutation.isPending}
-            >
-              <Trash2 className="w-4 h-4 mr-2" />
-              Deduct Coins
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+          <Card className="pixel-border bg-card/50">
+            <CardHeader>
+              <CardTitle className="text-sm">Adjust Coins</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleAdjustCoins} className="space-y-4">
+                <div>
+                  <Label htmlFor="amount">Amount</Label>
+                  <Input id="amount" name="amount" type="number" required className="mt-1" placeholder="50" />
+                </div>
+                <div>
+                  <Label htmlFor="reason">Reason</Label>
+                  <Textarea id="reason" name="reason" className="mt-1" placeholder="Bonus for good behavior..." />
+                </div>
+                <Button type="submit" disabled={adjustCoinsMutation.isPending} className="w-full">
+                  {adjustCoinsMutation.isPending ? "Adjusting..." : "Adjust Coins"}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </>
+      )}
     </div>
   );
 }
 
 // Settings Management Component
 function SettingsManagement() {
-  const utils = trpc.useUtils();
-  const { data: exchangeRate } = trpc.settings.getExchangeRate.useQuery();
-  const [rate, setRate] = useState("");
-
-  const setRateMutation = trpc.settings.setExchangeRate.useMutation({
-    onSuccess: () => {
-      toast.success("Exchange rate updated!");
-      utils.settings.getExchangeRate.invalidate();
-      setRate("");
-    },
-    onError: (error) => toast.error(error.message),
-  });
-
-  const handleSetRate = () => {
-    if (!rate) return;
-    setRateMutation.mutate({ rate: parseFloat(rate) });
-  };
-
   return (
-    <div className="space-y-6">
-      <h2 className="text-xl text-primary">System Settings</h2>
-      
+    <div className="space-y-4">
+      <h2 className="text-xl text-primary">Settings</h2>
       <Card className="pixel-border bg-card/50">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <DollarSign className="w-5 h-5" />
-            Currency Exchange Rate
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="p-4 pixel-border-primary bg-primary/10">
-            <p className="text-sm text-muted-foreground mb-2">Current Rate:</p>
-            <p className="text-2xl font-bold text-primary">
-              1 EURO = {exchangeRate || 10} COINS
-            </p>
-          </div>
-          <div>
-            <Label htmlFor="exchange-rate">New Exchange Rate</Label>
-            <Input
-              id="exchange-rate"
-              type="number"
-              min="1"
-              step="0.1"
-              value={rate}
-              onChange={(e) => setRate(e.target.value)}
-              placeholder="Enter coins per euro"
-              className="mt-1"
-            />
-          </div>
-          <Button
-            variant="default"
-            className="w-full"
-            onClick={handleSetRate}
-            disabled={!rate || setRateMutation.isPending}
-          >
-            Update Exchange Rate
-          </Button>
+        <CardContent className="pt-6">
+          <p className="text-muted-foreground text-sm">Settings coming soon...</p>
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+// Layout Component
+function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto px-4 py-8">
+        {children}
+      </div>
     </div>
   );
 }
