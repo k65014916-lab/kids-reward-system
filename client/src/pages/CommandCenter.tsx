@@ -64,9 +64,8 @@ export default function CommandCenter() {
         </div>
 
         <Tabs defaultValue="admin" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="admin">Admin Panel</TabsTrigger>
-            <TabsTrigger value="children">Manage Children</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
 
@@ -210,12 +209,27 @@ export default function CommandCenter() {
                     <p className="text-xs text-muted-foreground">No children yet</p>
                   ) : (
                     childUsers.map((user) => (
-                      <div key={user.id} className="p-2 border border-border rounded text-sm">
-                        <p className="font-semibold">{user.name}</p>
-                        <p className="text-xs text-muted-foreground">{user.email}</p>
-                        <Badge className="mt-2" variant="outline">
-                          Child
-                        </Badge>
+                      <div key={user.id} className="p-2 border border-border rounded text-sm flex items-center justify-between">
+                        <div className="flex-1">
+                          <p className="font-semibold">{user.name}</p>
+                          <p className="text-xs text-muted-foreground">{user.email}</p>
+                          <Badge className="mt-2" variant="outline">
+                            Child
+                          </Badge>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => {
+                            if (confirm(`Are you sure you want to unlink "${user.name}" from their parent? The child will remain in the system.`)) {
+                              unlinkChildMutation.mutate({ childId: user.id });
+                            }
+                          }}
+                          disabled={unlinkChildMutation.isPending}
+                          className="ml-2"
+                        >
+                          Unlink
+                        </Button>
                       </div>
                     ))
                   )}
@@ -224,45 +238,7 @@ export default function CommandCenter() {
             </div>
           </TabsContent>
 
-          {/* Manage Children Tab */}
-          <TabsContent value="children" className="space-y-6">
-            <Card className="pixel-border">
-              <CardHeader>
-                <CardTitle className="text-lg">🔗 UNLINK CHILD FROM PARENT</CardTitle>
-                <p className="text-xs text-muted-foreground">Remove parent-child relationship. Child will remain in system.</p>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {!users || users.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No users to manage</p>
-                ) : (
-                  <div className="space-y-3">
-                    {users.filter(u => u.status === 'child').map((user) => {
-                      return (
-                        <div key={user.id} className="p-4 border border-border rounded flex items-center justify-between">
-                          <div>
-                            <p className="font-semibold">{user.name}</p>
-                            <p className="text-xs text-muted-foreground">Email: {user.email}</p>
-                          </div>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => {
-                              if (confirm(`Are you sure you want to unlink "${user.name}" from their parent? The child will remain in the system.`)) {
-                                toast.info("Note: Child unlinking requires child profile ID. This feature needs to be updated to fetch child profiles.");
-                              }
-                            }}
-                            disabled={unlinkChildMutation.isPending}
-                          >
-                            Unlink
-                          </Button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
+
 
           {/* Settings Tab */}
           <TabsContent value="settings" className="space-y-6">
