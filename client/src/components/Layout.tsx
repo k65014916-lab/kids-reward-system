@@ -52,7 +52,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               )}
               
               {/* Coin balance */}
-              {firstChild && (
+              {isAuthenticated && firstChild && (
                 <div className="flex items-center gap-2 pixel-border bg-background px-4 py-2">
                   <Coins className="w-5 h-5 text-[oklch(0.75_0.20_60)]" />
                   <span className="coin-display">{firstChild.coinBalance}</span>

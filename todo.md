@@ -183,3 +183,7 @@
 - [x] Display current user account name in header or COMMAND panel
 - [x] Add logout button to COMMAND panel
 - [x] Test logout functionality
+
+
+## Bug Fixes
+- [x] Hide coin balance display when user is not authenticated
