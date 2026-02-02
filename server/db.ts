@@ -1,4 +1,4 @@
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, users, 
@@ -337,4 +337,27 @@ export async function updateTaskProof(id: number, data: Partial<InsertTaskProof>
   if (!db) throw new Error("Database not available");
   
   await db.update(taskProofs).set(data).where(eq(taskProofs.id, id));
+}
+
+// Get tasks that have pending or submitted proofs awaiting review
+export async function getTasksWithPendingProofs(): Promise<Task[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Get all tasks that have submitted proofs
+  const proofsWithSubmitted = await db
+    .select({ taskId: taskProofs.taskId })
+    .from(taskProofs)
+    .where(eq(taskProofs.status, 'submitted'));
+  
+  if (proofsWithSubmitted.length === 0) return [];
+  
+  const taskIds = proofsWithSubmitted.map(p => p.taskId);
+  
+  // Get the actual tasks
+  const result = await db.select().from(tasks).where(
+    inArray(tasks.id, taskIds)
+  );
+  
+  return result;
 }

@@ -89,3 +89,12 @@
 - [x] Reduce dialog max-width to make them more compact (max-width: 28rem, 90vw)
 - [x] Ensure perfect center alignment on all screen sizes (using inline styles)
 - [x] Test on mobile and desktop viewports (all dialogs perfectly centered)
+
+## Task Verification Issue
+- [x] Fix VERIFY tab to show submitted task proofs
+- [x] Ensure pending tasks appear for parent review
+- [x] Test task submission and verification flow
+- [x] Add getTasksWithPendingProofs procedure to db.ts
+- [x] Add listPendingProofs query to task router
+- [x] Update TaskVerification component to show proofs
+- [x] Add TaskProofDisplay component to show photos and comments

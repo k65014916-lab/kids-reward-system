@@ -358,13 +358,21 @@ function TasksManagement() {
 // Task Verification Component
 function TaskVerification() {
   const utils = trpc.useUtils();
-  const { data: tasks } = trpc.task.list.useQuery();
-  const completedTasks = tasks?.filter(t => t.status === "completed") || [];
+  const { data: tasksWithProofs } = trpc.task.listPendingProofs.useQuery();
+  const { data: allTasks } = trpc.task.list.useQuery();
+  
+  // Combine tasks with pending proofs and completed tasks
+  const pendingTasks = [
+    ...(tasksWithProofs || []),
+    ...(allTasks?.filter(t => t.status === "completed" && !tasksWithProofs?.some(tp => tp.id === t.id)) || [])
+  ];
+  const completedTasks = pendingTasks || [];
 
   const verifyMutation = trpc.task.verify.useMutation({
     onSuccess: () => {
       toast.success("Task verified!");
       utils.task.list.invalidate();
+      utils.task.listPendingProofs.invalidate();
       utils.child.list.invalidate();
       utils.transaction.listByChild.invalidate();
     },
@@ -398,6 +406,7 @@ function TaskVerification() {
                 {task.description && (
                   <p className="text-xs text-muted-foreground">{task.description}</p>
                 )}
+                <TaskProofDisplay taskId={task.id} />
                 <div className="flex items-center justify-between">
                   <span className="text-xs">Reward:</span>
                   <div className="coin-display flex items-center gap-1">
@@ -431,6 +440,33 @@ function TaskVerification() {
             </Card>
           ))}
         </div>
+      )}
+    </div>
+  );
+}
+
+// Task Proof Display Component
+function TaskProofDisplay({ taskId }: { taskId: number }) {
+  const { data: proofs } = trpc.taskProof.getByTask.useQuery({ taskId });
+  
+  if (!proofs || proofs.length === 0) return null;
+  
+  const latestProof = proofs[0];
+  
+  return (
+    <div className="border-l-4 border-accent/50 pl-3 py-2 bg-accent/5 rounded">
+      <p className="text-xs font-semibold text-accent mb-2">📸 Proof Submitted:</p>
+      {latestProof.photoUrl && (
+        <div className="mb-2 rounded overflow-hidden border border-border">
+          <img
+            src={latestProof.photoUrl}
+            alt="Task proof"
+            className="w-full h-auto max-h-32 object-cover"
+          />
+        </div>
+      )}
+      {latestProof.comment && (
+        <p className="text-xs text-muted-foreground italic">Comment: {latestProof.comment}</p>
       )}
     </div>
   );

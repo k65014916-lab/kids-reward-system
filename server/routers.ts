@@ -297,6 +297,10 @@ export const appRouter = router({
         return { success: true };
       }),
     
+    listPendingProofs: adminProcedure.query(async () => {
+      return await db.getTasksWithPendingProofs();
+    }),
+    
     verify: adminProcedure
       .input(z.object({
         taskId: z.number(),
