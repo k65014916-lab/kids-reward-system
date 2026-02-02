@@ -7,15 +7,27 @@ import Layout from "@/components/Layout";
 import { getRankName, getProgressToNextRank, getPointsToNextRank } from "@shared/ranks";
 import { getCurrentAchievement, getProgressToNextAchievement, getPointsToNextAchievement } from "@shared/achievements";
 import { AchievementsModal } from "@/components/AchievementsModal";
-import { useState } from "react";
+import { RankUpNotification } from "@/components/RankUpNotification";
+import { useState, useEffect } from "react";
 
 export default function ChildDashboard() {
   const { data: childrenList } = trpc.child.list.useQuery();
   const { data: rewards } = trpc.reward.list.useQuery();
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
   const [showAchievementsModal, setShowAchievementsModal] = useState(false);
+  const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
+  const [previousRank, setPreviousRank] = useState<number | null>(null);
   
   const selectedChild = selectedChildId ? childrenList?.find(c => c.id === selectedChildId) : childrenList?.[0];
+
+  useEffect(() => {
+    if (selectedChild && previousRank !== null && selectedChild.rank > previousRank) {
+      setRankUpNotification({ show: true, rankIndex: selectedChild.rank });
+    }
+    if (selectedChild) {
+      setPreviousRank(selectedChild.rank);
+    }
+  }, [selectedChild?.rank]);
   
   const { data: tasks } = trpc.task.listByChild.useQuery(
     { childId: selectedChild?.id || 0 },
@@ -35,6 +47,11 @@ export default function ChildDashboard() {
 
   return (
     <Layout>
+      <RankUpNotification
+        rankIndex={rankUpNotification.rankIndex}
+        isVisible={rankUpNotification.show}
+        onClose={() => setRankUpNotification({ show: false, rankIndex: 0 })}
+      />
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -53,7 +70,10 @@ export default function ChildDashboard() {
                   <Button
                     key={child.id}
                     variant={selectedChildId === child.id ? "default" : "outline"}
-                    onClick={() => setSelectedChildId(child.id)}
+                    onClick={() => {
+                      setSelectedChildId(child.id);
+                      setPreviousRank(child.rank);
+                    }}
                   >
                     {child.name}
                   </Button>
