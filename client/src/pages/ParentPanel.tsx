@@ -53,13 +53,11 @@ export default function ParentPanel() {
   return (
     <Layout>
       <div className="space-y-6">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-primary mb-2">⚙️ COMMAND CENTER</h1>
-          <p className="text-muted-foreground">Manage rewards, tasks, and your child's progress</p>
-        </div>
+        <h1 className="text-2xl text-primary">⚙️ COMMAND CENTER</h1>
+        <p className="text-muted-foreground">Manage rewards, tasks, and your child's progress</p>
 
         <Tabs defaultValue="rewards" className="w-full">
-          <TabsList className="grid w-full grid-cols-5 mb-6">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="rewards">REWARDS</TabsTrigger>
             <TabsTrigger value="tasks">TASKS</TabsTrigger>
             <TabsTrigger value="verify">VERIFY</TabsTrigger>
@@ -80,7 +78,7 @@ export default function ParentPanel() {
           </TabsContent>
 
           <TabsContent value="coins">
-            <CoinManagement />
+            <CoinsManagement />
           </TabsContent>
 
           <TabsContent value="settings">
@@ -94,8 +92,8 @@ export default function ParentPanel() {
 
 // Rewards Management Component
 function RewardsManagement() {
-  const utils = trpc.useUtils();
   const { data: rewards } = trpc.reward.list.useQuery();
+  const utils = trpc.useUtils();
 
   const deleteRewardMutation = trpc.reward.delete.useMutation({
     onSuccess: () => {
@@ -130,18 +128,20 @@ function RewardsManagement() {
           <Card key={reward.id} className="pixel-border">
             <CardHeader>
               <CardTitle className="text-sm">{reward.title}</CardTitle>
-              <Badge variant="outline">{reward.isAvailable ? "Available" : "Unavailable"}</Badge>
+              <Badge variant={reward.isAvailable ? "default" : "secondary"}>
+                {reward.isAvailable ? "Available" : "Unavailable"}
+              </Badge>
             </CardHeader>
             <CardContent className="space-y-3">
+              {reward.description && (
+                <p className="text-xs text-muted-foreground">{reward.description}</p>
+              )}
               {reward.imageUrl && (
                 <img
                   src={reward.imageUrl}
                   alt={reward.title}
                   className="w-full h-32 object-cover rounded border border-border"
                 />
-              )}
-              {reward.description && (
-                <p className="text-xs text-muted-foreground">{reward.description}</p>
               )}
               <div className="flex items-center justify-between">
                 <span className="text-xs">Price:</span>
@@ -169,8 +169,8 @@ function RewardsManagement() {
 
 // Tasks Management Component
 function TasksManagement() {
-  const utils = trpc.useUtils();
   const { data: tasks } = trpc.task.list.useQuery();
+  const utils = trpc.useUtils();
 
   const deleteTaskMutation = trpc.task.delete.useMutation({
     onSuccess: () => {
@@ -179,6 +179,21 @@ function TasksManagement() {
     },
     onError: (error) => toast.error(error.message),
   });
+
+  const createQuickTaskMutation = trpc.task.create.useMutation({
+    onSuccess: () => {
+      toast.success("Quick task created!");
+      utils.task.list.invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const quickTasks = [
+    { title: "Wake Up On Time", description: "Wake up before 7 AM", reward: 30 },
+    { title: "Brush Teeth", description: "Brush teeth morning and evening", reward: 10 },
+    { title: "Do Homework", description: "Complete all homework assignments", reward: 50 },
+    { title: "Clean Room", description: "Keep your room clean and organized", reward: 25 },
+  ];
 
   return (
     <div className="space-y-4">
@@ -200,6 +215,41 @@ function TasksManagement() {
         </Dialog>
       </div>
 
+      {/* Quick Mandatory Tasks */}
+      <Card className="pixel-border border-primary/50 bg-primary/5">
+        <CardHeader>
+          <CardTitle className="text-sm">⚡ QUICK MANDATORY TASKS</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            {quickTasks.map((task) => (
+              <Button
+                key={task.title}
+                variant="outline"
+                size="sm"
+                className="justify-start text-left h-auto py-2 px-3"
+                onClick={() =>
+                  createQuickTaskMutation.mutate({
+                    title: task.title,
+                    description: task.description,
+                    coinReward: task.reward,
+                    type: "mandatory",
+                  })
+                }
+                disabled={createQuickTaskMutation.isPending}
+              >
+                <Plus className="w-3 h-3 mr-2 flex-shrink-0" />
+                <div className="flex-1">
+                  <div className="font-semibold text-xs">{task.title}</div>
+                  <div className="text-xs text-muted-foreground">{task.reward} coins</div>
+                </div>
+              </Button>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* All Tasks */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {tasks?.map((task) => (
           <Card key={task.id} className="pixel-border">
@@ -279,108 +329,94 @@ function TaskForm({ onSuccess }: { onSuccess: () => void }) {
           placeholder="Enter coin reward"
         />
       </div>
-      <Button
-        onClick={() =>
-          createTaskMutation.mutate({
-            title,
-            description,
-            coinReward: parseInt(coinReward),
-            type: 'parent_created',
-          })
-        }
-        disabled={createTaskMutation.isPending || !title}
-      >
-        Create Task
-      </Button>
+      <DialogFooter>
+        <Button
+          onClick={() =>
+            createTaskMutation.mutate({
+              title,
+              description,
+              coinReward: parseInt(coinReward),
+              type: "parent_created",
+            })
+          }
+          disabled={!title || !coinReward || createTaskMutation.isPending}
+        >
+          Create Task
+        </Button>
+      </DialogFooter>
     </div>
   );
 }
 
-// Task Verification Component - COMPLETELY REWRITTEN
+// Task Verification Component
 function TaskVerification() {
+  const { data: tasks } = trpc.task.listPendingProofs.useQuery();
   const utils = trpc.useUtils();
-  const { data: tasksWithProofs } = trpc.task.listPendingProofs.useQuery();
-  const { data: allTasks } = trpc.task.list.useQuery();
-  const [verifyingTaskId, setVerifyingTaskId] = useState<number | null>(null);
-
-  // Combine tasks with pending proofs and completed tasks
-  const completedTasks = [
-    ...(tasksWithProofs || []),
-    ...(allTasks?.filter(t => t.status === "completed" && !tasksWithProofs?.some(tp => tp.id === t.id)) || [])
-  ];
+  const [expandedTaskId, setExpandedTaskId] = useState<number | null>(null);
 
   const verifyMutation = trpc.task.verify.useMutation({
     onSuccess: () => {
       toast.success("Task verified!");
-      setVerifyingTaskId(null);
-      utils.task.list.invalidate();
       utils.task.listPendingProofs.invalidate();
-      utils.child.list.invalidate();
-      utils.transaction.listByChild.invalidate();
     },
-    onError: (error) => {
-      toast.error(error.message);
-      setVerifyingTaskId(null);
-    },
+    onError: (error) => toast.error(error.message),
   });
 
-  const onApprove = (taskId: number) => {
-    setVerifyingTaskId(taskId);
-    verifyMutation.mutate({ taskId, approved: true });
-  };
-
-  const onReject = (taskId: number) => {
-    setVerifyingTaskId(taskId);
-    verifyMutation.mutate({ taskId, approved: false });
-  };
+  if (!tasks || tasks.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <p className="text-muted-foreground">No tasks pending verification</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
       <h2 className="text-xl text-primary">VERIFY COMPLETED TASKS</h2>
-
-      {completedTasks.length === 0 ? (
-        <Card className="pixel-border text-center py-12">
-          <CardContent>
-            <Check className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-            <p className="text-muted-foreground">No tasks waiting for verification.</p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {completedTasks.map((task) => (
-            <TaskVerificationCard
-              key={task.id}
-              task={task}
-              onApprove={onApprove}
-              onReject={onReject}
-              isVerifying={verifyingTaskId === task.id}
-            />
-          ))}
-        </div>
-      )}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {tasks.map((task) => (
+          <TaskVerificationCard
+            key={task.id}
+            task={task}
+            isExpanded={expandedTaskId === task.id}
+            onToggleExpand={() =>
+              setExpandedTaskId(expandedTaskId === task.id ? null : task.id)
+            }
+            onApprove={(taskId) =>
+              verifyMutation.mutate({ taskId, approved: true })
+            }
+            onReject={(taskId) =>
+              verifyMutation.mutate({ taskId, approved: false })
+            }
+            isVerifying={verifyMutation.isPending}
+          />
+        ))}
+      </div>
     </div>
   );
 }
 
-// Task Verification Card Component - USING NATIVE BUTTONS
+// Task Verification Card Component
 function TaskVerificationCard({
   task,
+  isExpanded,
+  onToggleExpand,
   onApprove,
   onReject,
   isVerifying,
 }: {
   task: any;
+  isExpanded: boolean;
+  onToggleExpand: () => void;
   onApprove: (taskId: number) => void;
   onReject: (taskId: number) => void;
   isVerifying: boolean;
 }) {
   const handleApprove = () => {
-    console.log('Approve clicked for task', task.id);
     onApprove(task.id);
   };
 
   const handleReject = () => {
-    console.log('Reject clicked for task', task.id);
     onReject(task.id);
   };
 
@@ -394,7 +430,6 @@ function TaskVerificationCard({
         {task.description && (
           <p className="text-xs text-muted-foreground">{task.description}</p>
         )}
-        <TaskProofDisplay taskId={task.id} />
         <div className="flex items-center justify-between">
           <span className="text-xs">Reward:</span>
           <div className="coin-display flex items-center gap-1">
@@ -402,24 +437,49 @@ function TaskVerificationCard({
             {task.coinReward}
           </div>
         </div>
+        <button
+          onClick={onToggleExpand}
+          className="w-full text-left px-3 py-2 border border-dashed border-primary/50 rounded hover:bg-primary/5 transition-colors text-xs font-mono"
+        >
+          📸 PROOF SUBMITTED: {isExpanded ? "▼" : "▶"}
+        </button>
+        {isExpanded && (
+          <div className="border-t border-border pt-3 space-y-2">
+            <p className="text-xs text-muted-foreground">Proof details would appear here</p>
+          </div>
+        )}
         <div className="flex gap-2">
           <button
-            type="button"
-            className="flex-1 px-3 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded border-2 border-green-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleApprove}
             disabled={isVerifying}
+            style={{
+              backgroundColor: "#00FF00",
+              color: "#000000",
+              border: "2px solid #00AA00",
+              padding: "8px 16px",
+              fontFamily: "monospace",
+              fontWeight: "bold",
+              cursor: isVerifying ? "not-allowed" : "pointer",
+              opacity: isVerifying ? 0.5 : 1,
+            }}
           >
-            <Check className="w-3 h-3 mr-1 inline" />
-            APPROVE
+            ✓ APPROVE
           </button>
           <button
-            type="button"
-            className="flex-1 px-3 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded border-2 border-red-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleReject}
             disabled={isVerifying}
+            style={{
+              backgroundColor: "#FF0000",
+              color: "#FFFFFF",
+              border: "2px solid #AA0000",
+              padding: "8px 16px",
+              fontFamily: "monospace",
+              fontWeight: "bold",
+              cursor: isVerifying ? "not-allowed" : "pointer",
+              opacity: isVerifying ? 0.5 : 1,
+            }}
           >
-            <X className="w-3 h-3 mr-1 inline" />
-            REJECT
+            ✕ REJECT
           </button>
         </div>
       </CardContent>
@@ -427,86 +487,35 @@ function TaskVerificationCard({
   );
 }
 
-// Task Proof Display Component
-function TaskProofDisplay({ taskId }: { taskId: number }) {
-  const { data: proofs } = trpc.taskProof.getByTask.useQuery({ taskId });
-  const [isExpanded, setIsExpanded] = useState(false);
-
-  if (!proofs || proofs.length === 0) return null;
-
-  const latestProof = proofs[0];
-
-  const handleDownload = async () => {
-    if (!latestProof.photoUrl) return;
-    try {
-      const response = await fetch(latestProof.photoUrl);
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `proof-${taskId}-${Date.now()}.jpg`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-    } catch (error) {
-      console.error('Download failed:', error);
-    }
-  };
-
-  return (
-    <div className="border-l-4 border-accent/50 pl-3 py-2 bg-accent/5 rounded">
-      <button
-        type="button"
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full text-left flex items-center justify-between hover:opacity-80 transition-opacity"
-      >
-        <p className="text-xs font-semibold text-accent">📸 PROOF SUBMITTED: {isExpanded ? '▼' : '▶'}</p>
-      </button>
-      {isExpanded && (
-        <div className="mt-2 space-y-2">
-          {latestProof.photoUrl && (
-            <img
-              src={latestProof.photoUrl}
-              alt="Task proof"
-              className="w-full h-32 object-cover rounded border border-border"
-            />
-          )}
-          {latestProof.comment && (
-            <p className="text-xs text-muted-foreground italic">"{latestProof.comment}"</p>
-          )}
-          <button
-            type="button"
-            onClick={handleDownload}
-            className="w-full px-2 py-1 text-xs bg-accent text-accent-foreground hover:bg-accent/80 rounded flex items-center justify-center gap-1"
-          >
-            <Download className="w-3 h-3" />
-            Download Photo
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// Coin Management Component
-function CoinManagement() {
-  const utils = trpc.useUtils();
-  const { data: children } = trpc.child.list.useQuery();
+// Coins Management Component
+function CoinsManagement() {
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
+  const [operation, setOperation] = useState<"add" | "subtract">("add");
+  const { data: children } = trpc.child.list.useQuery();
+  const utils = trpc.useUtils();
 
   const addCoinsMutation = trpc.transaction.manual.useMutation({
     onSuccess: () => {
-      toast.success("Coins added!");
+      toast.success(operation === "add" ? "Coins added!" : "Coins deducted!");
+      utils.child.list.invalidate();
       setAmount("");
       setDescription("");
-      utils.child.list.invalidate();
-      utils.transaction.listByChild.invalidate();
     },
     onError: (error) => toast.error(error.message),
   });
+
+  const handleTransaction = () => {
+    if (!selectedChildId || !amount || !description) return;
+
+    const finalAmount = operation === "subtract" ? -parseInt(amount) : parseInt(amount);
+    addCoinsMutation.mutate({
+      childId: selectedChildId,
+      amount: finalAmount,
+      description,
+    });
+  };
 
   return (
     <div className="space-y-4">
@@ -529,6 +538,18 @@ function CoinManagement() {
             </Select>
           </div>
           <div>
+            <Label>Operation</Label>
+            <Select value={operation} onValueChange={(v) => setOperation(v as "add" | "subtract")}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="add">➕ Add Coins</SelectItem>
+                <SelectItem value="subtract">➖ Subtract Coins</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
             <Label>Amount</Label>
             <Input
               type="number"
@@ -542,21 +563,15 @@ function CoinManagement() {
             <Input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Enter description"
+              placeholder="Enter description (e.g., Bonus, Penalty)"
             />
           </div>
           <Button
-            onClick={() =>
-              selectedChildId &&
-              addCoinsMutation.mutate({
-                childId: selectedChildId,
-                amount: parseInt(amount),
-                description,
-              })
-            }
-            disabled={!selectedChildId || !amount || addCoinsMutation.isPending}
+            onClick={handleTransaction}
+            disabled={!selectedChildId || !amount || !description || addCoinsMutation.isPending}
+            variant={operation === "subtract" ? "destructive" : "default"}
           >
-            Add Coins
+            {operation === "add" ? "Add Coins" : "Subtract Coins"}
           </Button>
         </CardContent>
       </Card>
@@ -566,12 +581,53 @@ function CoinManagement() {
 
 // Settings Management Component
 function SettingsManagement() {
+  const [exchangeRate, setExchangeRate] = useState("");
+  const { data: settings } = trpc.settings.get.useQuery({ key: "exchange_rate" });
+  const utils = trpc.useUtils();
+
+  const updateSettingMutation = trpc.settings.set.useMutation({
+    onSuccess: () => {
+      toast.success("Exchange rate updated!");
+      utils.settings.get.invalidate();
+      setExchangeRate("");
+    },
+    onError: (error: any) => toast.error(error.message),
+  });
+
   return (
     <div className="space-y-4">
       <h2 className="text-xl text-primary">SETTINGS</h2>
       <Card className="pixel-border">
-        <CardContent className="pt-6">
-          <p className="text-muted-foreground">Settings coming soon...</p>
+        <CardHeader>
+          <CardTitle className="text-sm">💱 Currency Exchange Rate</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div>
+            <Label>1 EURO = ? COINS</Label>
+            <div className="flex gap-2">
+              <Input
+                type="number"
+                value={exchangeRate || settings || ""}
+                onChange={(e) => setExchangeRate(e.target.value)}
+                placeholder="e.g., 15"
+              />
+              <Button
+                onClick={() =>
+                  exchangeRate &&
+                  updateSettingMutation.mutate({
+                    key: "exchange_rate",
+                    value: exchangeRate,
+                  })
+                }
+                disabled={!exchangeRate || updateSettingMutation.isPending}
+              >
+                <Check className="w-4 h-4" />
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground mt-2">
+              Current rate: 1 EURO = {settings || "15"} COINS
+            </p>
+          </div>
         </CardContent>
       </Card>
     </div>

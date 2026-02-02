@@ -132,3 +132,8 @@
 - [ ] Convert COMMAND from separate page (/parent) to main navigation tab
 - [ ] Integrate ParentPanel content into main layout
 - [ ] Update navigation structure to show COMMAND as tab alongside HOME, LOOT, MISSIONS, LOG
+
+## Restore Missing Features (v2)
+- [x] Restore currency exchange rate settings form in SETTINGS tab
+- [x] Add coin deduction form in COINS tab (currently only has Add Coins)
+- [x] Add quick mandatory tasks buttons in TASKS tab
