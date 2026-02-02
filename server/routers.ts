@@ -104,6 +104,8 @@ export const appRouter = router({
         title: z.string().min(1),
         description: z.string().optional(),
         coinPrice: z.number().min(1),
+        imageUrl: z.string().optional(),
+        isAvailable: z.boolean().optional().default(true),
       }))
       .mutation(async ({ input }) => {
         return await db.createReward(input);

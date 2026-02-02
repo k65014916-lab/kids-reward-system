@@ -100,12 +100,14 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
     }
   };
 
-  const submitForm = (formData: FormData, imageUrl: string) => {
+  const submitForm = (formData: FormData, uploadedImageUrl: string) => {
+    const finalImageUrl = uploadedImageUrl || imageUrl || undefined;
+    
     const data = {
       title: formData.get("title") as string,
       description: formData.get("description") as string,
       coinPrice: parseInt(formData.get("coinPrice") as string),
-      imageUrl: imageUrl || undefined,
+      imageUrl: finalImageUrl,
       isAvailable: formData.get("isAvailable") === "true",
     };
 
