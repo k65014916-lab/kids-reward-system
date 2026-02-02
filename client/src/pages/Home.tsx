@@ -18,7 +18,20 @@ export default function Home() {
   
   const utils = trpc.useUtils();
   
-  // Game functionality removed - not implemented
+  const { data: gameStats } = trpc.game.getStats.useQuery();
+  
+  const earnCoinsMutation = trpc.game.earnCoins.useMutation({
+    onSuccess: () => {
+      utils.child.list.invalidate();
+      utils.transaction.listAll.invalidate();
+    },
+  });
+  
+  const updateHighScoreMutation = trpc.game.updateHighScore.useMutation({
+    onSuccess: () => {
+      utils.game.getStats.invalidate();
+    },
+  });
   
   const firstChild = childrenList?.[0];
   const availableTasks = tasks?.filter(t => t.status === "available") || [];
@@ -51,7 +64,24 @@ export default function Home() {
     },
   ];
 
-  // Game end handler removed
+  const handleGameEnd = async (score: number, coinsEarned: number) => {
+    // Update high score if needed
+    if (score > (gameStats?.highScore || 0)) {
+      await updateHighScoreMutation.mutateAsync({ score });
+    }
+    
+    // Add earned coins to child's balance
+    if (coinsEarned > 0 && firstChild) {
+      await earnCoinsMutation.mutateAsync({
+        childId: firstChild.id,
+        score: score,
+        coinsEarned: coinsEarned,
+      });
+      toast.success(`+${coinsEarned} coins earned from Galaxy Shooter!`);
+    }
+    
+    setIsPlayingGame(false);
+  };
 
   return (
     <Layout>
@@ -89,7 +119,22 @@ export default function Home() {
           })}
         </div>
 
-        {/* Game functionality removed */}
+        {/* Galaxy Shooter Game Section */}
+        <div className="w-full">
+          {isPlayingGame ? (
+            <div className="h-[500px] md:h-[600px]">
+              <GalaxyShooter 
+                onGameEnd={handleGameEnd}
+                highScore={gameStats?.highScore || 0}
+              />
+            </div>
+          ) : (
+            <GameBanner 
+              onPlay={() => setIsPlayingGame(true)}
+              highScore={gameStats?.highScore || 0}
+            />
+          )}
+        </div>
 
         {/* Recent Activity Preview */}
         {firstChild && (
