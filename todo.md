@@ -236,3 +236,7 @@
 - [x] Add child selection dropdown when creating tasks
 - [x] Implement parent notification when child completes task
 - [x] Update task creation UI to require child assignment
+
+
+## Bug Fixes
+- [x] Fix user linking bug - admin cannot link user as child, shows "User not found" error (fixed: dropdown now shows allUsers instead of parents)

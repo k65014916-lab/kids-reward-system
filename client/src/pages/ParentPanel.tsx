@@ -911,9 +911,9 @@ function AdminManagement() {
                   <SelectValue placeholder="Choose user..." />
                 </SelectTrigger>
                 <SelectContent>
-                  {parents?.map((parent) => (
-                    <SelectItem key={parent.id} value={parent.id.toString()}>
-                      {parent.name}
+                  {allUsers?.filter(u => u.status === 'undefined' || u.status === 'child').map((user) => (
+                    <SelectItem key={user.id} value={user.id.toString()}>
+                      {user.name} ({user.status})
                     </SelectItem>
                   ))}
                 </SelectContent>
