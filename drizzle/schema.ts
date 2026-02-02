@@ -85,6 +85,7 @@ export const tasks = mysqlTable("tasks", {
   childId: int("childId"),
   imageUrl: text("imageUrl"),
   taskLink: text("taskLink"),
+  isHot: boolean("isHot").default(false).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   completedAt: timestamp("completedAt"),

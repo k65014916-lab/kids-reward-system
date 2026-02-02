@@ -377,3 +377,14 @@
 - [x] Remove LOG (Transaction History) tab from navigation in Layout component
 - [x] Tab remains accessible via direct URL for future use
 - [x] All 11 tests passing
+
+
+## Feature: Hot Task (Urgent Tasks with Fire Emoji)
+- [x] Add isHot boolean field to tasks table in schema.ts
+- [x] Generate migration SQL for isHot field
+- [x] Execute migration to add isHot column
+- [x] Add isHot checkbox to task creation form with fire emoji
+- [x] Update task creation mutation to include isHot flag
+- [x] Display fire emoji 🔥 on hot tasks in Tasks/Missions page (bottom right)
+- [x] Style hot tasks with orange glow border and shadow
+- [x] All 11 tests passing

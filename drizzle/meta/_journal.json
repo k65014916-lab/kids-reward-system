@@ -92,6 +92,13 @@
       "when": 1770061221065,
       "tag": "0012_pink_firelord",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1770067181942,
+      "tag": "0013_good_wild_pack",
+      "breakpoints": true
     }
   ]
 }

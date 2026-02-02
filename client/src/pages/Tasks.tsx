@@ -162,7 +162,7 @@ export default function Tasks() {
   };
 
   const TaskCard = ({ task, showActions }: { task: any; showActions?: boolean }) => (
-    <Card key={task.id} className="pixel-border card-hover bg-card/50">
+    <Card key={task.id} className={`pixel-border card-hover bg-card/50 ${ task.isHot ? 'border-orange-500/50 shadow-lg shadow-orange-500/20' : ''}`}>
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <CardTitle className="text-primary text-sm">{task.title}</CardTitle>
@@ -187,6 +187,11 @@ export default function Tasks() {
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Clock className="w-3 h-3" />
             Deadline: {format(new Date(task.deadline), "PPp")}
+          </div>
+        )}
+        {task.isHot && (
+          <div className="flex items-center justify-end pt-2 border-t-2 border-orange-500/30">
+            <span className="text-2xl">🔥</span>
           </div>
         )}
       </CardContent>

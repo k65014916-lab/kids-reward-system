@@ -359,6 +359,7 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
   const [imageUrl, setImageUrl] = useState("");
   const [taskLink, setTaskLink] = useState("");
   const [selectedChildId, setSelectedChildId] = useState<number>(initialChildId);
+  const [isHot, setIsHot] = useState(false);
   
   const { data: children } = trpc.child.list.useQuery();
 
@@ -370,6 +371,7 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
       setCoinReward("10");
       setImageUrl("");
       setTaskLink("");
+      setIsHot(false);
       onSuccess();
     },
     onError: (error) => toast.error(error.message),
@@ -441,6 +443,18 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
           placeholder="https://example.com/task-details"
         />
       </div>
+      <div className="flex items-center gap-2 p-3 border border-border rounded bg-orange-500/10">
+        <input
+          type="checkbox"
+          id="isHot"
+          checked={isHot}
+          onChange={(e) => setIsHot(e.target.checked)}
+          className="w-4 h-4 cursor-pointer"
+        />
+        <Label htmlFor="isHot" className="cursor-pointer flex items-center gap-2">
+          🔥 Hot Task (Urgent & Bonus Reward)
+        </Label>
+      </div>
       <DialogFooter>
         <Button
           onClick={() =>
@@ -451,6 +465,7 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
               childId: selectedChildId,
               imageUrl: imageUrl || undefined,
               taskLink: taskLink || undefined,
+              isHot,
             })
           }
           disabled={!title || !coinReward || !selectedChildId || createTaskMutation.isPending}

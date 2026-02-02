@@ -303,6 +303,7 @@ export const appRouter = router({
         childId: z.number(),
         imageUrl: z.string().optional(),
         taskLink: z.string().optional(),
+        isHot: z.boolean().optional(),
       }))
       .mutation(async ({ input, ctx }) => {
         const child = await db.getChildById(input.childId);
@@ -322,6 +323,7 @@ export const appRouter = router({
           status: 'available',
           imageUrl: input.imageUrl,
           taskLink: input.taskLink,
+          isHot: input.isHot || false,
         });
       }),
 
@@ -333,6 +335,7 @@ export const appRouter = router({
         coinReward: z.number().optional(),
         imageUrl: z.string().optional(),
         taskLink: z.string().optional(),
+        isHot: z.boolean().optional(),
       }))
       .mutation(async ({ input }) => {
         const { id, ...updates } = input;
