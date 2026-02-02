@@ -200,3 +200,14 @@
 - [x] Add child filter to ParentPanel for task management
 - [x] Update Tasks.tsx to use task.listByChild for data isolation
 - [x] Auto-assign parent status to admin users on first login
+
+
+## Role-Based Dashboards
+- [x] Create role-based routing to show different dashboards for admin/parent/child
+- [x] Build child dashboard with personal stats (coins, rating, rank, progress)
+- [x] Add task history section to child dashboard (completed/pending tasks)
+- [x] Build parent dashboard with children statistics (earnings, spending, progress)
+- [x] Add parent statistics dashboard (total coins earned, tasks completed, etc)
+- [x] Enhance admin dashboard with full user management and statistics
+- [x] Add admin user list with role assignment interface
+- [x] Add admin statistics (total users, total coins in system, etc)

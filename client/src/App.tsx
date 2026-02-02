@@ -11,6 +11,9 @@ import TransactionHistory from "./pages/TransactionHistory";
 import ParentPanel from "./pages/ParentPanel";
 import ChildProfile from "./pages/ChildProfile";
 import UndefinedUser from "./pages/UndefinedUser";
+import AdminDashboard from "./pages/AdminDashboard";
+import ChildDashboard from "./pages/ChildDashboard";
+import ParentDashboard from "./pages/ParentDashboard";
 import { useAuth } from "./_core/hooks/useAuth";
 
 function Router() {
@@ -19,6 +22,21 @@ function Router() {
   // Show undefined user page if status is undefined
   if (!loading && user?.status === "undefined") {
     return <UndefinedUser />;
+  }
+
+  // Show admin dashboard for admins
+  if (!loading && user?.role === "admin") {
+    return <AdminDashboard />;
+  }
+
+  // Show child dashboard for children
+  if (!loading && user?.status === "child") {
+    return <ChildDashboard />;
+  }
+
+  // Show parent dashboard for parents
+  if (!loading && user?.status === "parent") {
+    return <ParentDashboard />;
   }
 
   return (

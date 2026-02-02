@@ -1,0 +1,213 @@
+import { trpc } from "@/lib/trpc";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Coins, TrendingUp, ListTodo, Award, Zap, Trophy } from "lucide-react";
+import Layout from "@/components/Layout";
+import { getRankName, getProgressToNextRank, getPointsToNextRank } from "@shared/ranks";
+import { useState } from "react";
+
+export default function ChildDashboard() {
+  const { data: childrenList } = trpc.child.list.useQuery();
+  const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
+  
+  const selectedChild = selectedChildId ? childrenList?.find(c => c.id === selectedChildId) : childrenList?.[0];
+  
+  const { data: tasks } = trpc.task.listByChild.useQuery(
+    { childId: selectedChild?.id || 0 },
+    { enabled: !!selectedChild?.id }
+  );
+
+  const { data: gameStats } = trpc.game.getStats.useQuery();
+
+  const completedTasks = tasks?.filter(t => t.status === "verified") || [];
+  const pendingTasks = tasks?.filter(t => t.status === "completed") || [];
+  const availableTasks = tasks?.filter(t => t.status === "available") || [];
+
+  const rankName = getRankName(selectedChild?.rank || 0);
+  const progressToNext = getProgressToNextRank(selectedChild?.rating || 0);
+  const pointsToNext = getPointsToNextRank(selectedChild?.rating || 0);
+
+  return (
+    <Layout>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-primary">👤 MY PROFILE</h1>
+            <p className="text-muted-foreground">Your progress and achievements</p>
+          </div>
+        </div>
+
+        {/* Child Selection */}
+        {childrenList && childrenList.length > 1 && (
+          <Card className="pixel-border">
+            <CardContent className="pt-6">
+              <div className="flex gap-2 flex-wrap">
+                {childrenList.map(child => (
+                  <Button
+                    key={child.id}
+                    variant={selectedChildId === child.id ? "default" : "outline"}
+                    onClick={() => setSelectedChildId(child.id)}
+                  >
+                    {child.name}
+                  </Button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Main Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <Card className="pixel-border">
+            <CardHeader>
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Coins className="w-4 h-4" />
+                Coin Balance
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold text-yellow-400">{selectedChild?.coinBalance || 0}</p>
+            </CardContent>
+          </Card>
+
+          <Card className="pixel-border">
+            <CardHeader>
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Trophy className="w-4 h-4" />
+                Rank
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-2xl font-bold text-blue-400">{rankName}</p>
+              <p className="text-xs text-muted-foreground mt-2">Level {selectedChild?.rank || 0}</p>
+            </CardContent>
+          </Card>
+
+          <Card className="pixel-border">
+            <CardHeader>
+              <CardTitle className="text-sm flex items-center gap-2">
+                <TrendingUp className="w-4 h-4" />
+                Rating
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold text-green-400">{selectedChild?.rating || 0}</p>
+              <p className="text-xs text-muted-foreground mt-2">{pointsToNext} to next rank</p>
+            </CardContent>
+          </Card>
+
+          <Card className="pixel-border">
+            <CardHeader>
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Zap className="w-4 h-4" />
+                Progress
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="w-full bg-gray-700 rounded h-2 mb-2">
+                <div 
+                  className="bg-green-400 h-2 rounded transition-all"
+                  style={{ width: `${Math.min(progressToNext * 100, 100)}%` }}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">{Math.round(progressToNext * 100)}% to next</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Task Statistics */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Card className="pixel-border">
+            <CardHeader>
+              <CardTitle className="text-sm flex items-center gap-2">
+                <ListTodo className="w-4 h-4" />
+                Available Tasks
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold text-blue-400">{availableTasks.length}</p>
+              <p className="text-xs text-muted-foreground mt-2">Ready to complete</p>
+            </CardContent>
+          </Card>
+
+          <Card className="pixel-border">
+            <CardHeader>
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Award className="w-4 h-4" />
+                Pending Approval
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold text-yellow-400">{pendingTasks.length}</p>
+              <p className="text-xs text-muted-foreground mt-2">Awaiting parent review</p>
+            </CardContent>
+          </Card>
+
+          <Card className="pixel-border">
+            <CardHeader>
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Trophy className="w-4 h-4" />
+                Completed
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold text-green-400">{completedTasks.length}</p>
+              <p className="text-xs text-muted-foreground mt-2">Verified by parent</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Game Statistics */}
+        {gameStats && (
+          <Card className="pixel-border border-purple-500/50 bg-purple-500/5">
+            <CardHeader>
+              <CardTitle className="text-lg">🎮 GAME STATS</CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div>
+                <p className="text-xs text-muted-foreground">High Score</p>
+                <p className="text-2xl font-bold text-yellow-400">{gameStats.highScore || 0}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Games Played</p>
+                <p className="text-2xl font-bold text-blue-400">{gameStats.totalGamesPlayed || 0}</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Task History */}
+        <Card className="pixel-border">
+          <CardHeader>
+            <CardTitle className="text-lg">📋 TASK HISTORY</CardTitle>
+            <p className="text-xs text-muted-foreground">Your completed tasks</p>
+          </CardHeader>
+          <CardContent>
+            {completedTasks.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-8">No completed tasks yet</p>
+            ) : (
+              <div className="space-y-3">
+                {completedTasks.map((task) => (
+                  <div key={task.id} className="p-3 border border-border rounded flex items-start justify-between">
+                    <div className="flex-1">
+                      <p className="font-semibold text-sm">{task.title}</p>
+                      {task.description && (
+                        <p className="text-xs text-muted-foreground mt-1">{task.description}</p>
+                      )}
+                    </div>
+                    <Badge className="ml-2">
+                      <Coins className="w-3 h-3 mr-1" />
+                      {task.coinReward}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </Layout>
+  );
+}

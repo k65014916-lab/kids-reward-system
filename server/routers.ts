@@ -594,6 +594,36 @@ export const appRouter = router({
     getAllUsers: adminProcedure.query(async () => {
       return await db.getAllUsers();
     }),
+    
+    getSystemStats: adminProcedure.query(async () => {
+      const users = await db.getAllUsers();
+      const parents = await db.getAllParents();
+      const children = await db.getChildren();
+      const totalCoins = children.reduce((sum: number, child: any) => sum + (child.coinBalance || 0), 0);
+      
+      return {
+        totalUsers: users.length,
+        totalParents: parents.length,
+        totalChildren: children.length,
+        totalCoins,
+      };
+    }),
+    
+    assignUserRole: adminProcedure
+      .input(z.object({
+        userId: z.number(),
+        status: z.enum(['parent', 'child']),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateUserStatus(input.userId, input.status);
+        if (input.status === 'parent') {
+          const user = await db.getUserById(input.userId);
+          if (user) {
+            await db.getOrCreateParent(user.id, user.name || 'Parent', user.email || undefined);
+          }
+        }
+        return { success: true };
+      }),
   }),
 
 });
