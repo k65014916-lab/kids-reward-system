@@ -169,6 +169,7 @@ export const appRouter = router({
         description: z.string().optional(),
         coinPrice: z.number().min(1),
         imageUrl: z.string().optional(),
+        customSoundUrl: z.string().optional(),
         isAvailable: z.boolean().optional().default(true),
       }))
       .mutation(async ({ input }) => {
@@ -182,6 +183,7 @@ export const appRouter = router({
         description: z.string().optional(),
         coinPrice: z.number().optional(),
         imageUrl: z.string().optional(),
+        customSoundUrl: z.string().optional(),
         isAvailable: z.boolean().optional(),
       }))
       .mutation(async ({ input }) => {

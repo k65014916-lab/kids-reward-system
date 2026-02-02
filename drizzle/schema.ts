@@ -63,6 +63,7 @@ export const rewards = mysqlTable("rewards", {
   description: text("description"),
   coinPrice: int("coinPrice").notNull(),
   imageUrl: text("imageUrl"),
+  customSoundUrl: text("customSoundUrl"),
   isAvailable: boolean("isAvailable").default(true).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

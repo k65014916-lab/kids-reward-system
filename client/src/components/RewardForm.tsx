@@ -23,6 +23,8 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string>("");
+  const [soundPreview, setSoundPreview] = useState<string | null>(null);
+  const [customSoundUrl, setCustomSoundUrl] = useState<string>("");
 
   const createMutation = trpc.reward.create.useMutation({
     onSuccess: () => {
@@ -102,12 +104,14 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
 
   const submitForm = (formData: FormData, uploadedImageUrl: string) => {
     const finalImageUrl = uploadedImageUrl || imageUrl || undefined;
+    const soundUrl = customSoundUrl || undefined;
     
     const data = {
       title: formData.get("title") as string,
       description: formData.get("description") as string,
       coinPrice: parseInt(formData.get("coinPrice") as string),
       imageUrl: finalImageUrl,
+      customSoundUrl: soundUrl,
       isAvailable: formData.get("isAvailable") === "true",
     };
 
@@ -155,6 +159,34 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
         <div className="mt-4 rounded border-2 border-accent/50 p-2 bg-accent/5">
           <p className="text-xs font-semibold text-accent mb-2">📸 Preview:</p>
           <img src={imagePreview} alt="Preview" className="w-full h-auto max-h-40 object-cover rounded" />
+        </div>
+      )}
+
+      <div>
+        <Label htmlFor="customSoundUrl">Custom Sound Effect (optional)</Label>
+        <Input
+          id="customSoundUrl"
+          type="url"
+          placeholder="https://example.com/sound.mp3"
+          className="mt-1"
+          value={customSoundUrl}
+          onChange={(e) => {
+            const url = e.currentTarget.value;
+            setCustomSoundUrl(url);
+            if (url) {
+              setSoundPreview(url);
+            } else {
+              setSoundPreview(null);
+            }
+          }}
+        />
+        <p className="text-xs text-muted-foreground mt-1">MP3, WAV, OGG (max 5MB)</p>
+      </div>
+
+      {soundPreview && (
+        <div className="mt-4 rounded border-2 border-primary/50 p-2 bg-primary/5">
+          <p className="text-xs font-semibold text-primary mb-2">🔊 Sound Preview:</p>
+          <audio controls className="w-full" src={soundPreview} />
         </div>
       )}
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { playPurchaseSequence, resumeAudioContext } from "@/lib/audioSynthesis";
+import { playCustomSound } from "@/lib/customSoundPlayer";
 
 interface Particle {
   id: number;
@@ -39,7 +40,11 @@ export function PurchaseEffect({ reward, onComplete }: { reward: any; onComplete
 
     // Resume audio context and play sound sequence
     resumeAudioContext();
-    playPurchaseSequence();
+    if (reward?.customSoundUrl) {
+      playCustomSound(reward.customSoundUrl);
+    } else {
+      playPurchaseSequence();
+    }
 
     // Generate digital particles
     const newParticles: Particle[] = Array.from({ length: 150 }, (_, i) => {

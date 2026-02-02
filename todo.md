@@ -478,3 +478,19 @@
 - [x] Update playPurchaseSequence with celebratory sounds
 - [x] Coordinate all sounds with animation timing
 - [x] All 11 tests passing
+
+
+## Feature: Custom Sound Effects Upload
+- [x] Add customSoundUrl field to rewards table in schema
+- [x] Generate migration SQL for customSoundUrl field
+- [x] Execute migration to add column
+- [x] Add URL input field for custom sound effects in RewardForm
+- [x] Add sound preview player in reward creation form
+- [x] Update reward.create and reward.update procedures to include customSoundUrl
+- [x] Create customSoundPlayer utility for playing custom sounds
+- [x] Modify PurchaseEffect component to check for custom sound
+- [x] Play custom sound if available, otherwise use default celebratory sequence
+- [x] Support MP3, WAV, OGG formats
+- [x] Add sound preview with audio controls
+- [x] Test custom sound playback with different formats
+- [x] All 11 tests passing
