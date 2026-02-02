@@ -20,8 +20,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { path: "/", label: "Home", icon: Gift },
     { path: "/rewards", label: "Loot", icon: Gift },
     { path: "/tasks", label: "Missions", icon: ListTodo },
-    // { path: "/history", label: "Log", icon: History }, // Hidden from children panel
   ];
+
+  // Show LOG tab only for parents and admins, not for children
+  if (user?.status !== 'child') {
+    navItems.push({ path: "/history", label: "Log", icon: History });
+  }
 
   if (user?.role !== "admin") {
     navItems.push({ path: "/profile", label: "Profile", icon: User });

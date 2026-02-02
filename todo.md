@@ -396,3 +396,10 @@
 - [x] Add image display to TaskCard in Tasks.tsx
 - [x] Test image display in missions page
 - [x] All 11 tests passing
+
+
+## Bug Fix: LOG Tab Hidden for All Users Instead of Only Children
+- [x] Restore LOG tab for parents and admins
+- [x] Keep LOG tab hidden only for children (status === 'child')
+- [x] Test LOG tab visibility for different user roles
+- [x] All 11 tests passing
