@@ -297,3 +297,9 @@
 - [x] Add getPendingProofs endpoint for parents to see pending task submissions
 - [x] Update VERIFY tab to show both reward claims and task submissions
 - [x] All 11 tests passing
+
+
+## Bug: Task Submission Not Working (FIXED)
+- [x] Fixed submitProof mutation to use correct endpoint (task.submitProof instead of taskProof.submit)
+- [x] Added missing childId parameter to submitProof calls
+- [x] All 11 tests passing

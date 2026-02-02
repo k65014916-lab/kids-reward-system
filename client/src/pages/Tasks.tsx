@@ -46,7 +46,7 @@ export default function Tasks() {
 
   const uploadProofMutation = trpc.upload.taskProof.useMutation();
   
-  const submitProofMutation = trpc.taskProof.submit.useMutation({
+  const submitProofMutation = trpc.task.submitProof.useMutation({
     onSuccess: () => {
       toast.success("Proof submitted! Parent will review it soon.");
       setShowProofDialog(false);
@@ -108,7 +108,7 @@ export default function Tasks() {
               onSuccess: (uploadResult) => {
                 submitProofMutation.mutate({
                   taskId: selectedTask.id,
-                  photoUrl: uploadResult.url,
+                  childId: firstChild.id,
                   comment: proofComment || undefined,
                 });
               },
@@ -125,6 +125,7 @@ export default function Tasks() {
     } else {
       submitProofMutation.mutate({
         taskId: selectedTask.id,
+        childId: firstChild.id,
         comment: proofComment || undefined,
       });
     }
