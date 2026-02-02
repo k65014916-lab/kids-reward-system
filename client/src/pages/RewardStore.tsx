@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Coins, Gift, Check } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
+import { PurchaseEffect } from "@/components/PurchaseEffect";
 import {
   Dialog,
   DialogContent,
@@ -21,9 +22,11 @@ export default function RewardStore() {
   const firstChild = childrenList?.[0];
   
   const [selectedReward, setSelectedReward] = useState<any>(null);
+  const [showPurchaseEffect, setShowPurchaseEffect] = useState(false);
   
   const claimMutation = trpc.reward.purchase.useMutation({
     onSuccess: () => {
+      setShowPurchaseEffect(true);
       toast.success("Reward claimed successfully! Parent will be notified.");
       utils.child.list.invalidate();
       utils.transaction.listByChild.invalidate();
@@ -55,6 +58,7 @@ export default function RewardStore() {
 
   return (
     <Layout>
+      {showPurchaseEffect && <PurchaseEffect />}
       <div className="space-y-6">
         <div className="text-center space-y-2">
           <h1 className="text-3xl text-accent">
