@@ -705,7 +705,10 @@ function AdminManagement() {
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const [selectedUserForRole, setSelectedUserForRole] = useState<number | null>(null);
+  const [selectedRole, setSelectedRole] = useState<string>('');
   const [parentChildren, setParentChildren] = useState<any[]>([]);
+  const { data: allUsers } = trpc.admin.getAllUsers.useQuery();
   
   const createFromUserMutation = trpc.child.createFromUser.useMutation({
     onSuccess: () => {
@@ -765,6 +768,24 @@ function AdminManagement() {
       return;
     }
     createFromUserMutation.mutate({ parentId: selectedParentId, userId: selectedUserId });
+  };
+
+  const updateUserStatusMutation = trpc.admin.updateUserStatus.useMutation({
+    onSuccess: () => {
+      toast.success("User role updated!");
+      setSelectedUserForRole(null);
+      setSelectedRole('');
+      utils.admin.getAllUsers.invalidate();
+    },
+    onError: (error: any) => toast.error(error.message),
+  });
+
+  const handleUpdateUserStatus = () => {
+    if (!selectedUserForRole || !selectedRole) {
+      toast.error("Please select both user and role");
+      return;
+    }
+    updateUserStatusMutation.mutate({ userId: selectedUserForRole, status: selectedRole as 'parent' | 'child' });
   };
 
   return (
@@ -891,6 +912,49 @@ function AdminManagement() {
           </CardContent>
         </Card>
       )}
+
+      <Card className="pixel-border">
+        <CardHeader>
+          <CardTitle className="text-primary">👤 ASSIGN USER ROLE</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label>Select User</Label>
+              <Select value={selectedUserForRole?.toString() || ""} onValueChange={(v) => setSelectedUserForRole(Number(v))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose user..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {allUsers?.map((user) => (
+                    <SelectItem key={user.id} value={user.id.toString()}>
+                      {user.name} ({user.status})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <Label>Select Role</Label>
+              <Select value={selectedRole} onValueChange={setSelectedRole}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose role..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="parent">👨‍👩‍👧 Parent</SelectItem>
+                  <SelectItem value="child">👶 Child</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          
+          <Button onClick={handleUpdateUserStatus} disabled={!selectedUserForRole || !selectedRole} className="w-full">
+            <Plus className="w-4 h-4 mr-2" />
+            Assign Role
+          </Button>
+        </CardContent>
+      </Card>
     </div>
   );
 }

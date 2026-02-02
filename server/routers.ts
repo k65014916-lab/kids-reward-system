@@ -574,6 +574,19 @@ export const appRouter = router({
       .query(async ({ input }) => {
         return await db.getChildrenByParent(input.parentId);
       }),
+    
+    updateUserStatus: adminProcedure
+      .input(z.object({
+        userId: z.number(),
+        status: z.enum(['undefined', 'parent', 'child']),
+      }))
+      .mutation(async ({ input }) => {
+        return await db.updateUserStatus(input.userId, input.status);
+      }),
+    
+    getAllUsers: adminProcedure.query(async () => {
+      return await db.getAllUsers();
+    }),
   }),
 
 });

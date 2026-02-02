@@ -522,3 +522,19 @@ export async function getUserById(userId: number): Promise<User | undefined> {
   const result = await db.select().from(users).where(eq(users.id, userId)).limit(1);
   return result[0];
 }
+
+
+export async function updateUserStatus(userId: number, status: 'undefined' | 'parent' | 'child'): Promise<User | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.update(users).set({ status }).where(eq(users.id, userId));
+  return await getUserById(userId);
+}
+
+export async function getAllUsers(): Promise<User[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(users).orderBy(desc(users.createdAt));
+}

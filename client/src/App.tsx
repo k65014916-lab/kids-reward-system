@@ -10,8 +10,17 @@ import Tasks from "./pages/Tasks";
 import TransactionHistory from "./pages/TransactionHistory";
 import ParentPanel from "./pages/ParentPanel";
 import ChildProfile from "./pages/ChildProfile";
+import UndefinedUser from "./pages/UndefinedUser";
+import { useAuth } from "./_core/hooks/useAuth";
 
 function Router() {
+  const { user, loading } = useAuth();
+
+  // Show undefined user page if status is undefined
+  if (!loading && user?.status === "undefined") {
+    return <UndefinedUser />;
+  }
+
   return (
     <Switch>
       <Route path={"/"} component={Home} />
