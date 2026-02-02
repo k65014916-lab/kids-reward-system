@@ -121,6 +121,8 @@ function RewardsManagement() {
   const { data: rewards } = trpc.reward.list.useQuery();
   const utils = trpc.useUtils();
   const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
+  const [editingReward, setEditingReward] = useState<any>(null);
+  const [editRewardOpen, setEditRewardOpen] = useState(false);
 
   const deleteRewardMutation = trpc.reward.delete.useMutation({
     onSuccess: () => {
@@ -177,20 +179,114 @@ function RewardsManagement() {
                   {reward.coinPrice}
                 </div>
               </div>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => deleteRewardMutation.mutate({ id: reward.id })}
-                disabled={deleteRewardMutation.isPending}
-              >
-                <Trash2 className="w-3 h-3 mr-1" />
-                DELETE
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setEditingReward(reward);
+                    setEditRewardOpen(true);
+                  }}
+                >
+                  <Edit className="w-3 h-3 mr-1" />
+                  EDIT
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => deleteRewardMutation.mutate({ id: reward.id })}
+                  disabled={deleteRewardMutation.isPending}
+                >
+                  <Trash2 className="w-3 h-3 mr-1" />
+                  DELETE
+                </Button>
+              </div>
             </CardContent>
           </Card>
         ))}
       </div>
+
+      {/* Edit Reward Dialog */}
+      <Dialog open={editRewardOpen} onOpenChange={setEditRewardOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Reward</DialogTitle>
+          </DialogHeader>
+          {editingReward && (
+            <EditRewardForm
+              reward={editingReward}
+              onSuccess={() => {
+                utils.reward.list.invalidate();
+                setEditRewardOpen(false);
+                setEditingReward(null);
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
+  );
+}
+
+// Edit Reward Form Component
+function EditRewardForm({ reward, onSuccess }: { reward: any; onSuccess: () => void }) {
+  const [title, setTitle] = useState(reward.title);
+  const [description, setDescription] = useState(reward.description || "");
+  const [coinPrice, setCoinPrice] = useState(reward.coinPrice.toString());
+  const [imageUrl, setImageUrl] = useState(reward.imageUrl || "");
+  const [isAvailable, setIsAvailable] = useState(reward.isAvailable);
+
+  const updateRewardMutation = trpc.reward.update.useMutation({
+    onSuccess: () => {
+      toast.success("Reward updated!");
+      onSuccess();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateRewardMutation.mutate({
+      id: reward.id,
+      title: title || undefined,
+      description: description || undefined,
+      coinPrice: coinPrice ? Number(coinPrice) : undefined,
+      imageUrl: imageUrl || undefined,
+      isAvailable,
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <Label>Reward Title</Label>
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+      </div>
+      <div>
+        <Label>Description</Label>
+        <Textarea value={description} onChange={(e) => setDescription(e.target.value)} />
+      </div>
+      <div>
+        <Label>Coin Price</Label>
+        <Input type="number" value={coinPrice} onChange={(e) => setCoinPrice(e.target.value)} min="1" />
+      </div>
+      <div>
+        <Label>Image URL</Label>
+        <Input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} />
+      </div>
+      <div className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          id="isAvailable"
+          checked={isAvailable}
+          onChange={(e) => setIsAvailable(e.target.checked)}
+        />
+        <Label htmlFor="isAvailable" className="cursor-pointer">Available for purchase</Label>
+      </div>
+      <Button type="submit" className="w-full" disabled={updateRewardMutation.isPending}>
+        {updateRewardMutation.isPending ? "Updating..." : "Update Reward"}
+      </Button>
+    </form>
   );
 }
 
@@ -205,10 +301,23 @@ function TasksManagement() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const filteredTasks = selectedChildId ? tasks?.filter(t => t.childId === selectedChildId) : tasks;
 
+  const [editingTask, setEditingTask] = useState<any>(null);
+  const [editTaskOpen, setEditTaskOpen] = useState(false);
+
   const deleteTaskMutation = trpc.task.delete.useMutation({
     onSuccess: () => {
       toast.success("Task deleted!");
       utils.task.list.invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const updateTaskMutation = trpc.task.update.useMutation({
+    onSuccess: () => {
+      toast.success("Task updated!");
+      utils.task.list.invalidate();
+      setEditTaskOpen(false);
+      setEditingTask(null);
     },
     onError: (error) => toast.error(error.message),
   });
@@ -334,20 +443,120 @@ function TasksManagement() {
                   Link to task details
                 </a>
               )}
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => deleteTaskMutation.mutate({ id: task.id })}
-                disabled={deleteTaskMutation.isPending}
-              >
-                <Trash2 className="w-3 h-3 mr-1" />
-                DELETE
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setEditingTask(task);
+                    setEditTaskOpen(true);
+                  }}
+                >
+                  <Edit className="w-3 h-3 mr-1" />
+                  EDIT
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => deleteTaskMutation.mutate({ id: task.id })}
+                  disabled={deleteTaskMutation.isPending}
+                >
+                  <Trash2 className="w-3 h-3 mr-1" />
+                  DELETE
+                </Button>
+              </div>
             </CardContent>
           </Card>
         ))}
       </div>
+
+      {/* Edit Task Dialog */}
+      <Dialog open={editTaskOpen} onOpenChange={setEditTaskOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Task</DialogTitle>
+          </DialogHeader>
+          {editingTask && (
+            <EditTaskForm
+              task={editingTask}
+              onSuccess={() => {
+                utils.task.list.invalidate();
+                setEditTaskOpen(false);
+                setEditingTask(null);
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
+  );
+}
+
+// Edit Task Form Component
+function EditTaskForm({ task, onSuccess }: { task: any; onSuccess: () => void }) {
+  const [title, setTitle] = useState(task.title);
+  const [description, setDescription] = useState(task.description || "");
+  const [coinReward, setCoinReward] = useState(task.coinReward.toString());
+  const [imageUrl, setImageUrl] = useState(task.imageUrl || "");
+  const [taskLink, setTaskLink] = useState(task.taskLink || "");
+  const [isHot, setIsHot] = useState(task.isHot || false);
+
+  const updateTaskMutation = trpc.task.update.useMutation({
+    onSuccess: () => {
+      toast.success("Task updated!");
+      onSuccess();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateTaskMutation.mutate({
+      id: task.id,
+      title: title || undefined,
+      description: description || undefined,
+      coinReward: coinReward ? Number(coinReward) : undefined,
+      imageUrl: imageUrl || undefined,
+      taskLink: taskLink || undefined,
+      isHot,
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <Label>Task Title</Label>
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+      </div>
+      <div>
+        <Label>Description</Label>
+        <Textarea value={description} onChange={(e) => setDescription(e.target.value)} />
+      </div>
+      <div>
+        <Label>Coin Reward</Label>
+        <Input type="number" value={coinReward} onChange={(e) => setCoinReward(e.target.value)} min="1" />
+      </div>
+      <div>
+        <Label>Image URL</Label>
+        <Input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} />
+      </div>
+      <div>
+        <Label>Task Link</Label>
+        <Input value={taskLink} onChange={(e) => setTaskLink(e.target.value)} />
+      </div>
+      <div className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          id="isHot"
+          checked={isHot}
+          onChange={(e) => setIsHot(e.target.checked)}
+        />
+        <Label htmlFor="isHot" className="cursor-pointer">Hot Task (Urgent)</Label>
+      </div>
+      <Button type="submit" className="w-full" disabled={updateTaskMutation.isPending}>
+        {updateTaskMutation.isPending ? "Updating..." : "Update Task"}
+      </Button>
+    </form>
   );
 }
 

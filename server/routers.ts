@@ -175,6 +175,20 @@ export const appRouter = router({
         return await db.createReward(input);
       }),
 
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        title: z.string().optional(),
+        description: z.string().optional(),
+        coinPrice: z.number().optional(),
+        imageUrl: z.string().optional(),
+        isAvailable: z.boolean().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...updates } = input;
+        return await db.updateReward(id, updates);
+      }),
+
     delete: adminProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {

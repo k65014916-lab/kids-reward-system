@@ -403,3 +403,16 @@
 - [x] Keep LOG tab hidden only for children (status === 'child')
 - [x] Test LOG tab visibility for different user roles
 - [x] All 11 tests passing
+
+
+## Feature: Edit Tasks and Rewards
+- [x] Add task.update procedure to server router with all editable fields
+- [x] Add reward.update procedure to server router with all editable fields
+- [x] Add edit button to task cards in ParentPanel TASKS tab
+- [x] Create edit task modal/dialog with form fields
+- [x] Add edit button to reward cards in ParentPanel REWARDS tab
+- [x] Create edit reward modal/dialog with form fields
+- [x] Update UI to show edit buttons next to delete buttons
+- [x] Test editing tasks with all field combinations
+- [x] Test editing rewards with all field combinations
+- [x] All 11 tests passing
