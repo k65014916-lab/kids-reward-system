@@ -22,6 +22,7 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
   const utils = trpc.useUtils();
   const [isLoading, setIsLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string>("");
 
   const createMutation = trpc.reward.create.useMutation({
     onSuccess: () => {
@@ -40,6 +41,25 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
         setImagePreview(event.target?.result as string);
       };
       reader.readAsDataURL(file);
+    }
+  };
+
+  const handleImageUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const url = e.currentTarget.value;
+    setImageUrl(url);
+    if (url && isValidUrl(url)) {
+      setImagePreview(url);
+    } else if (!url) {
+      setImagePreview(null);
+    }
+  };
+
+  const isValidUrl = (url: string) => {
+    try {
+      new URL(url);
+      return true;
+    } catch {
+      return false;
     }
   };
 
@@ -112,7 +132,15 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
 
       <div>
         <Label htmlFor="imageUrl">Image URL (optional)</Label>
-        <Input id="imageUrl" name="imageUrl" type="url" placeholder="https://example.com/image.jpg" className="mt-1" />
+        <Input
+          id="imageUrl"
+          name="imageUrl"
+          type="url"
+          placeholder="https://example.com/image.jpg"
+          className="mt-1"
+          value={imageUrl}
+          onChange={handleImageUrlChange}
+        />
       </div>
 
       <div>
