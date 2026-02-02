@@ -361,3 +361,11 @@ export async function getTasksWithPendingProofs(): Promise<Task[]> {
   
   return result;
 }
+
+// Update all proofs for a task to a specific status
+export async function updateTaskProofStatus(taskId: number, status: 'submitted' | 'approved' | 'rejected'): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(taskProofs).set({ status, reviewedAt: new Date() }).where(eq(taskProofs.taskId, taskId));
+}

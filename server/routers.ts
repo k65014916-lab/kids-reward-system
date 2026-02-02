@@ -309,8 +309,14 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         const task = await db.getTaskById(input.taskId);
         if (!task) throw new TRPCError({ code: 'NOT_FOUND', message: 'Task not found' });
-        if (task.status !== 'completed') {
-          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Task must be completed first' });
+        
+        // Check if there's a submitted proof for this task
+        const proofs = await db.getTaskProofsByTask(input.taskId);
+        const hasSubmittedProof = proofs.some(p => p.status === 'submitted');
+        
+        // Allow verification if task is completed OR has a submitted proof
+        if (task.status !== 'completed' && !hasSubmittedProof) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Task must be completed first or have a submitted proof' });
         }
         
         if (input.approved) {
@@ -330,8 +336,15 @@ export const appRouter = router({
           }
           
           await db.updateTask(input.taskId, { status: 'verified' });
+          
+          // Update proof status to approved
+          await db.updateTaskProofStatus(input.taskId, 'approved');
         } else {
-          await db.updateTask(input.taskId, { status: 'failed' });
+          // Return task to available status so child can redo it
+          await db.updateTask(input.taskId, { status: 'available' });
+          
+          // Update proof status to rejected
+          await db.updateTaskProofStatus(input.taskId, 'rejected');
         }
         
         return { success: true };

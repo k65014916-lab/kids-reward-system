@@ -114,3 +114,21 @@
 - [x] Add COMMAND route to App.tsx navigation (already in Layout.tsx)
 - [x] Move parent panel content from dialog to page layout (ParentPanel uses Tabs component)
 - [x] Test navigation between pages (COMMAND opens as regular page with full-width layout)
+
+
+## Task Approval/Rejection Workflow
+- [x] Fix task approval - should move to history and update status to "verified"
+- [x] Fix task rejection - should return to missions and reset status to "available"
+- [x] Ensure proofs are properly linked to task status changes
+- [x] Test full workflow from submission to approval/rejection
+
+
+## APPROVE/REJECT Button Fix
+- [x] Fix APPROVE/REJECT buttons not responding to clicks in VERIFY tab
+- [x] Test task approval workflow
+- [x] Test task rejection workflow
+
+## COMMAND Navigation Refactor
+- [ ] Convert COMMAND from separate page (/parent) to main navigation tab
+- [ ] Integrate ParentPanel content into main layout
+- [ ] Update navigation structure to show COMMAND as tab alongside HOME, LOOT, MISSIONS, LOG
