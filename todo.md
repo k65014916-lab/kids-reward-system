@@ -354,3 +354,12 @@
 - [x] Verify unlinked child can be reassigned to another parent
 - [x] Integrated unlink buttons into Children card in Admin Panel
 - [x] All 11 tests passing
+
+
+## Feature: Admin Unlink Child (ParentPanel)
+- [x] Add unlinkChild mutation to AdminManagement component
+- [x] Create UNLINK CHILD FROM PARENT card in AdminManagement
+- [x] Display all children with unlink buttons
+- [x] Add confirmation dialog before unlinking
+- [x] Integrate with existing admin workflow
+- [x] All 11 tests passing

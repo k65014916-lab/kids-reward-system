@@ -1,4 +1,3 @@
-import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Settings, Gift, ListTodo, Coins, Plus, Trash2, Edit, Check, X, DollarSign, Download } from "lucide-react";
+import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useState } from "react";
 import { RewardForm } from "@/components/RewardForm";
@@ -846,6 +846,15 @@ function AdminManagement() {
     onError: (error: any) => toast.error(error.message),
   });
 
+  const unlinkChildMutation = trpc.admin.unlinkChild.useMutation({
+    onSuccess: () => {
+      toast.success("Child unlinked from parent!");
+      utils.admin.listAllParents.invalidate();
+      utils.child.list.invalidate();
+    },
+    onError: (error: any) => toast.error(error.message),
+  });
+
   const handleUpdateUserStatus = () => {
     if (!selectedUserForRole || !selectedRole) {
       toast.error("Please select both user and role");
@@ -1019,6 +1028,41 @@ function AdminManagement() {
             <Plus className="w-4 h-4 mr-2" />
             Assign Role
           </Button>
+        </CardContent>
+      </Card>
+
+      <Card className="pixel-border">
+        <CardHeader>
+          <CardTitle className="text-primary">🔗 UNLINK CHILD FROM PARENT</CardTitle>
+          <p className="text-xs text-muted-foreground mt-2">Remove parent-child relationship. Child will remain in system.</p>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {!children || children.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No children to unlink</p>
+          ) : (
+            <div className="space-y-2">
+              {children.map((child) => (
+                <div key={child.id} className="flex items-center justify-between p-3 border border-border rounded">
+                  <div className="flex-1">
+                    <p className="font-semibold">{child.name}</p>
+                    <p className="text-xs text-muted-foreground">Balance: {child.coinBalance} coins</p>
+                  </div>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => {
+                      if (confirm(`Are you sure you want to unlink "${child.name}" from their parent? The child will remain in the system.`)) {
+                        unlinkChildMutation.mutate({ childId: child.id });
+                      }
+                    }}
+                    disabled={unlinkChildMutation.isPending}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
