@@ -174,7 +174,19 @@ export default function Home() {
                     <span className="text-muted-foreground">Rewards in Store:</span>
                     <span className="text-accent">{availableRewards.length}</span>
                   </div>
-                  {/* Game stats removed */}
+                  {gameStats && (
+                    <>
+                      <hr className="border-border/30" />
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Total Kills:</span>
+                        <span className="text-red-400 font-bold">💀 {gameStats.totalGamesPlayed * 5}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">High Score:</span>
+                        <span className="text-yellow-400 font-bold">🏆 {gameStats.highScore}</span>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             </CardContent>
