@@ -5,10 +5,17 @@ export function RadioPlayer() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.5);
   const [showVolume, setShowVolume] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  // Radio Record stream URL
-  const RADIO_RECORD_URL = "https://air.radiorecord.ru:443/rr_320";
+  // Radio Record stream URLs (multiple fallbacks)
+  const RADIO_RECORD_URLS = [
+    "https://air.radiorecord.ru:443/rr_320",
+    "https://air2.radiorecord.ru:443/rr_320",
+    "http://air.radiorecord.ru:80/rr_320",
+    "https://radiorecord.ru/stream",
+  ];
+  const [currentUrlIndex, setCurrentUrlIndex] = useState(0);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -17,12 +24,19 @@ export function RadioPlayer() {
     if (isPlaying) {
       audio.play().catch((err) => {
         console.warn("Failed to play radio:", err);
+        setError(`Failed to play: ${err.message}`);
         setIsPlaying(false);
+        
+        // Try next URL if available
+        if (currentUrlIndex < RADIO_RECORD_URLS.length - 1) {
+          setCurrentUrlIndex(currentUrlIndex + 1);
+        }
       });
     } else {
       audio.pause();
+      setError(null);
     }
-  }, [isPlaying]);
+  }, [isPlaying, currentUrlIndex]);
 
   useEffect(() => {
     if (audioRef.current) {
@@ -42,12 +56,21 @@ export function RadioPlayer() {
     <>
       <audio
         ref={audioRef}
-        src={RADIO_RECORD_URL}
+        src={RADIO_RECORD_URLS[currentUrlIndex]}
         crossOrigin="anonymous"
-        onError={() => {
-          console.error("Failed to load radio stream");
+        onError={(e) => {
+          console.error("Failed to load radio stream:", e);
+          setError("Stream error - trying alternative...");
           setIsPlaying(false);
+          
+          // Try next URL
+          if (currentUrlIndex < RADIO_RECORD_URLS.length - 1) {
+            setCurrentUrlIndex(currentUrlIndex + 1);
+          } else {
+            setError("Unable to connect to Radio Record");
+          }
         }}
+        onCanPlay={() => setError(null)}
       />
 
       <div className="fixed bottom-6 right-6 z-40 flex items-center gap-2">
@@ -102,6 +125,13 @@ export function RadioPlayer() {
           <div className="flex items-center gap-1 px-2 py-1 bg-primary/10 rounded-lg border border-primary/30 animate-pulse">
             <div className="w-2 h-2 bg-primary rounded-full" />
             <span className="text-xs text-primary font-semibold">Radio Record</span>
+          </div>
+        )}
+
+        {/* Error Indicator */}
+        {error && (
+          <div className="text-xs text-destructive bg-destructive/10 px-2 py-1 rounded-lg border border-destructive/30 max-w-[150px] truncate">
+            {error}
           </div>
         )}
       </div>
