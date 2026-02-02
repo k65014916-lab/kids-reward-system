@@ -26,6 +26,19 @@ interface Lightning {
   opacity: number;
 }
 
+interface Confetti {
+  id: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rotation: number;
+  rotationSpeed: number;
+  life: number;
+  size: number;
+  color: string;
+}
+
 export function AchievementUnlockEffect({ 
   achievement, 
   onComplete 
@@ -36,6 +49,7 @@ export function AchievementUnlockEffect({
   const [particles, setParticles] = useState<Particle[]>([]);
   const [stars, setStars] = useState<Star[]>([]);
   const [lightnings, setLightnings] = useState<Lightning[]>([]);
+  const [confetti, setConfetti] = useState<Confetti[]>([]);
   const [show, setShow] = useState(true);
 
   useEffect(() => {
@@ -76,15 +90,36 @@ export function AchievementUnlockEffect({
 
     setStars(newStars);
 
-    // Generate star-burst lightning pattern
-    const newLightnings: Lightning[] = Array.from({ length: 12 }, (_, i) => ({
+    // Generate star-burst lightning pattern (reduced to 8, thicker)
+    const newLightnings: Lightning[] = Array.from({ length: 8 }, (_, i) => ({
       id: i,
-      angle: (i / 12) * Math.PI * 2,
-      length: 250 + Math.random() * 100,
+      angle: (i / 8) * Math.PI * 2,
+      length: 280 + Math.random() * 120,
       opacity: 1,
     }));
 
     setLightnings(newLightnings);
+
+    // Generate colorful confetti
+    const confettiColors = ["#FF1744", "#00BCD4", "#4CAF50", "#FF69B4", "#FFD700", "#FF6B35", "#9C27B0", "#FF9800"];
+    const newConfetti: Confetti[] = Array.from({ length: 120 }, (_, i) => {
+      const angle = (Math.random() * Math.PI * 2);
+      const speed = 5 + Math.random() * 12;
+      return {
+        id: i,
+        x: 50,
+        y: 50,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        rotation: Math.random() * 360,
+        rotationSpeed: (Math.random() - 0.5) * 20,
+        life: 1,
+        size: 4 + Math.random() * 8,
+        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+      };
+    });
+
+    setConfetti(newConfetti);
 
     // Animation loop
     let animationId: NodeJS.Timeout;
@@ -120,9 +155,24 @@ export function AchievementUnlockEffect({
       setLightnings((prev) =>
         prev.map((l) => ({
           ...l,
-          opacity: Math.random() > 0.2 ? 1 : 0.2,
-          length: l.length + (Math.random() - 0.5) * 30,
+          opacity: Math.random() > 0.15 ? 1 : 0.15,
+          length: l.length + (Math.random() - 0.5) * 35,
         }))
+      );
+
+      // Update confetti
+      setConfetti((prev) =>
+        prev
+          .map((c) => ({
+            ...c,
+            x: c.x + c.vx,
+            y: c.y + c.vy,
+            life: c.life - 0.01,
+            vy: c.vy + 0.2,
+            vx: c.vx * 0.98,
+            rotation: c.rotation + c.rotationSpeed,
+          }))
+          .filter((c) => c.life > 0)
       );
 
       // Add new particles periodically
@@ -138,6 +188,28 @@ export function AchievementUnlockEffect({
             life: 1,
             size: 1.5 + Math.random() * 5,
             color: Math.random() > 0.5 ? "gold" : "silver",
+          },
+        ]);
+      }
+
+      // Add new confetti periodically
+      if (frame % 8 === 0 && frame < 200) {
+        const confettiColors = ["#FF1744", "#00BCD4", "#4CAF50", "#FF69B4", "#FFD700", "#FF6B35", "#9C27B0", "#FF9800"];
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 6 + Math.random() * 14;
+        setConfetti((prev) => [
+          ...prev,
+          {
+            id: frame + 1000,
+            x: 50,
+            y: 50,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            rotation: Math.random() * 360,
+            rotationSpeed: (Math.random() - 0.5) * 25,
+            life: 1,
+            size: 4 + Math.random() * 8,
+            color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
           },
         ]);
       }
@@ -185,15 +257,15 @@ export function AchievementUnlockEffect({
 
             // Generate jagged lightning path
             const points = [{ x: startX, y: startY }];
-            const segments = 12;
+            const segments = 14;
             const segmentLength = lightning.length / segments;
 
             for (let i = 1; i < segments; i++) {
               const t = i / segments;
               const baseX = startX + (endX - startX) * t;
               const baseY = startY + (endY - startY) * t;
-              const offsetX = (Math.random() - 0.5) * 40;
-              const offsetY = (Math.random() - 0.5) * 40;
+              const offsetX = (Math.random() - 0.5) * 50;
+              const offsetY = (Math.random() - 0.5) * 50;
               points.push({ x: baseX + offsetX, y: baseY + offsetY });
             }
             points.push({ x: endX, y: endY });
@@ -201,17 +273,41 @@ export function AchievementUnlockEffect({
             const pathData = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
 
             return (
-              <path
-                key={lightning.id}
-                d={pathData}
-                stroke="#FBBF24"
-                strokeWidth="4"
-                fill="none"
-                opacity={lightning.opacity}
-                style={{
-                  filter: `drop-shadow(0 0 15px rgba(250, 204, 21, 0.9))`,
-                }}
-              />
+              <g key={lightning.id}>
+                {/* Outer glow */}
+                <path
+                  d={pathData}
+                  stroke="#FBBF24"
+                  strokeWidth="8"
+                  fill="none"
+                  opacity={lightning.opacity * 0.4}
+                  style={{
+                    filter: `blur(4px) drop-shadow(0 0 20px rgba(250, 204, 21, 0.8))`,
+                  }}
+                />
+                {/* Main bolt */}
+                <path
+                  d={pathData}
+                  stroke="#FBBF24"
+                  strokeWidth="6"
+                  fill="none"
+                  opacity={lightning.opacity}
+                  style={{
+                    filter: `drop-shadow(0 0 20px rgba(250, 204, 21, 1))`,
+                  }}
+                />
+                {/* Inner bright core */}
+                <path
+                  d={pathData}
+                  stroke="#FFFFFF"
+                  strokeWidth="2"
+                  fill="none"
+                  opacity={lightning.opacity * 0.8}
+                  style={{
+                    filter: `drop-shadow(0 0 10px rgba(255, 255, 255, 0.8))`,
+                  }}
+                />
+              </g>
             );
           })}
         </svg>
@@ -300,6 +396,25 @@ export function AchievementUnlockEffect({
           </div>
         </div>
       </div>
+
+      {/* Colorful confetti */}
+      {confetti.map((c) => (
+        <div
+          key={c.id}
+          className="absolute"
+          style={{
+            left: `${c.x}%`,
+            top: `${c.y}%`,
+            width: `${c.size}px`,
+            height: `${c.size}px`,
+            opacity: c.life * 0.95,
+            transform: `translate(-50%, -50%) rotate(${c.rotation}deg)`,
+            backgroundColor: c.color,
+            borderRadius: Math.random() > 0.5 ? "50%" : "0%",
+            boxShadow: `0 0 ${c.size * 2}px ${c.color}`,
+          }}
+        ></div>
+      ))}
 
       {/* Gold and silver particles */}
       {particles.map((particle) => {
