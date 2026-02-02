@@ -49,3 +49,11 @@
 - [x] Integrate coin earning (1 coin per 500 points)
 - [x] Save high scores to database
 - [x] Add 8-bit pixel art graphics matching app theme
+
+## Galaxy Shooter Power-ups
+- [x] Add shield power-up (protects from one hit)
+- [x] Add double shot power-up (two bullets at once)
+- [x] Add slowdown power-up (slows all enemies)
+- [x] Create power-up spawning system
+- [x] Add visual effects for active power-ups
+- [x] Display power-up status indicators

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Coins, Trophy, Play, X } from "lucide-react";
+import { Coins, Trophy, Play, X, Shield, Zap, Clock } from "lucide-react";
 
 interface GameState {
   score: number;
@@ -15,6 +15,12 @@ interface Player {
   y: number;
   width: number;
   height: number;
+  hasShield: boolean;
+  hasDoubleShot: boolean;
+  hasSlowdown: boolean;
+  shieldEndTime: number;
+  doubleShotEndTime: number;
+  slowdownEndTime: number;
 }
 
 interface Bullet {
@@ -40,10 +46,26 @@ interface Star {
   size: number;
 }
 
+interface PowerUp {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  type: "shield" | "doubleShot" | "slowdown";
+  speed: number;
+}
+
 interface GalaxyShooterProps {
   onGameEnd: (score: number, coinsEarned: number) => void;
   highScore: number;
 }
+
+const POWERUP_DURATION = 8000; // 8 seconds
+const POWERUP_COLORS = {
+  shield: "#22d3ee", // Cyan
+  doubleShot: "#facc15", // Yellow
+  slowdown: "#a855f7", // Purple
+};
 
 export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: GalaxyShooterProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -59,10 +81,15 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
     coinsEarned: 0,
   });
 
-  const playerRef = useRef<Player>({ x: 0, y: 0, width: 40, height: 40 });
+  const playerRef = useRef<Player>({ 
+    x: 0, y: 0, width: 40, height: 40,
+    hasShield: false, hasDoubleShot: false, hasSlowdown: false,
+    shieldEndTime: 0, doubleShotEndTime: 0, slowdownEndTime: 0
+  });
   const bulletsRef = useRef<Bullet[]>([]);
   const enemiesRef = useRef<Enemy[]>([]);
   const starsRef = useRef<Star[]>([]);
+  const powerUpsRef = useRef<PowerUp[]>([]);
   const keysRef = useRef<Set<string>>(new Set());
   const scoreRef = useRef<number>(0);
 
@@ -82,7 +109,18 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
 
   // Draw pixel art player ship
   const drawPlayer = useCallback((ctx: CanvasRenderingContext2D, player: Player) => {
-    ctx.fillStyle = "#84cc16"; // Lime green
+    // Draw shield effect if active
+    if (player.hasShield) {
+      ctx.strokeStyle = "#22d3ee";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(player.x + player.width / 2, player.y + player.height / 2, 30, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(34, 211, 238, 0.2)";
+      ctx.fill();
+    }
+
+    ctx.fillStyle = player.hasDoubleShot ? "#facc15" : "#84cc16"; // Yellow if double shot, else lime green
     // Main body
     ctx.fillRect(player.x + 15, player.y, 10, 30);
     // Wings
@@ -91,14 +129,14 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
     ctx.fillStyle = "#22d3ee"; // Cyan
     ctx.fillRect(player.x + 17, player.y + 5, 6, 8);
     // Engine flames
-    ctx.fillStyle = "#f97316"; // Orange
+    ctx.fillStyle = player.hasSlowdown ? "#a855f7" : "#f97316"; // Purple if slowdown, else orange
     ctx.fillRect(player.x + 17, player.y + 32, 6, 5 + Math.random() * 3);
   }, []);
 
   // Draw pixel art enemy
-  const drawEnemy = useCallback((ctx: CanvasRenderingContext2D, enemy: Enemy) => {
+  const drawEnemy = useCallback((ctx: CanvasRenderingContext2D, enemy: Enemy, isSlowed: boolean) => {
     const colors = ["#ec4899", "#f43f5e", "#a855f7"]; // Magenta, Red, Purple
-    ctx.fillStyle = colors[enemy.type % colors.length];
+    ctx.fillStyle = isSlowed ? "#6b7280" : colors[enemy.type % colors.length]; // Gray if slowed
     // Main body
     ctx.fillRect(enemy.x + 10, enemy.y + 5, 20, 25);
     // Wings
@@ -118,6 +156,31 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
     ctx.fillRect(bullet.x - 1, bullet.y, bullet.width + 2, bullet.height);
   }, []);
 
+  // Draw power-up
+  const drawPowerUp = useCallback((ctx: CanvasRenderingContext2D, powerUp: PowerUp) => {
+    const color = POWERUP_COLORS[powerUp.type];
+    
+    // Outer glow
+    ctx.fillStyle = color + "40";
+    ctx.beginPath();
+    ctx.arc(powerUp.x + powerUp.width / 2, powerUp.y + powerUp.height / 2, 18, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Main circle
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(powerUp.x + powerUp.width / 2, powerUp.y + powerUp.height / 2, 12, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Icon
+    ctx.fillStyle = "#0a1628";
+    ctx.font = "bold 12px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const icons = { shield: "🛡", doubleShot: "⚡", slowdown: "⏱" };
+    ctx.fillText(icons[powerUp.type], powerUp.x + powerUp.width / 2, powerUp.y + powerUp.height / 2);
+  }, []);
+
   // Spawn enemy
   const spawnEnemy = useCallback((width: number) => {
     const enemy: Enemy = {
@@ -129,6 +192,20 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
       type: Math.floor(Math.random() * 3),
     };
     enemiesRef.current.push(enemy);
+  }, []);
+
+  // Spawn power-up
+  const spawnPowerUp = useCallback((width: number) => {
+    const types: PowerUp["type"][] = ["shield", "doubleShot", "slowdown"];
+    const powerUp: PowerUp = {
+      x: Math.random() * (width - 30),
+      y: -30,
+      width: 30,
+      height: 30,
+      type: types[Math.floor(Math.random() * types.length)],
+      speed: 2,
+    };
+    powerUpsRef.current.push(powerUp);
   }, []);
 
   // Check collision
@@ -151,6 +228,7 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
 
     const width = canvas.width;
     const height = canvas.height;
+    const now = Date.now();
 
     // Clear canvas
     ctx.fillStyle = "#0a1628";
@@ -167,8 +245,19 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
       }
     });
 
-    // Update player position based on keys
+    // Update power-up states
     const player = playerRef.current;
+    if (player.hasShield && now > player.shieldEndTime) {
+      player.hasShield = false;
+    }
+    if (player.hasDoubleShot && now > player.doubleShotEndTime) {
+      player.hasDoubleShot = false;
+    }
+    if (player.hasSlowdown && now > player.slowdownEndTime) {
+      player.hasSlowdown = false;
+    }
+
+    // Update player position based on keys
     const speed = 6;
     if (keysRef.current.has("ArrowLeft") || keysRef.current.has("a")) {
       player.x = Math.max(0, player.x - speed);
@@ -184,14 +273,31 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
     }
 
     // Auto-shoot
-    const now = Date.now();
-    if (now - lastShotRef.current > 200) {
-      bulletsRef.current.push({
-        x: player.x + player.width / 2 - 2,
-        y: player.y,
-        width: 4,
-        height: 12,
-      });
+    const shootInterval = player.hasDoubleShot ? 150 : 200;
+    if (now - lastShotRef.current > shootInterval) {
+      if (player.hasDoubleShot) {
+        // Double shot - two bullets
+        bulletsRef.current.push({
+          x: player.x + 5,
+          y: player.y,
+          width: 4,
+          height: 12,
+        });
+        bulletsRef.current.push({
+          x: player.x + player.width - 9,
+          y: player.y,
+          width: 4,
+          height: 12,
+        });
+      } else {
+        // Single shot
+        bulletsRef.current.push({
+          x: player.x + player.width / 2 - 2,
+          y: player.y,
+          width: 4,
+          height: 12,
+        });
+      }
       lastShotRef.current = now;
     }
 
@@ -208,15 +314,63 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
       spawnEnemy(width);
     }
 
+    // Spawn power-ups (rare)
+    if (Math.random() < 0.003) {
+      spawnPowerUp(width);
+    }
+
+    // Update and draw power-ups
+    powerUpsRef.current = powerUpsRef.current.filter((powerUp) => {
+      powerUp.y += powerUp.speed;
+      
+      // Check collision with player
+      if (checkCollision(powerUp, player)) {
+        // Apply power-up
+        switch (powerUp.type) {
+          case "shield":
+            player.hasShield = true;
+            player.shieldEndTime = now + POWERUP_DURATION;
+            break;
+          case "doubleShot":
+            player.hasDoubleShot = true;
+            player.doubleShotEndTime = now + POWERUP_DURATION;
+            break;
+          case "slowdown":
+            player.hasSlowdown = true;
+            player.slowdownEndTime = now + POWERUP_DURATION;
+            break;
+        }
+        return false;
+      }
+
+      if (powerUp.y > height) {
+        return false;
+      }
+
+      drawPowerUp(ctx, powerUp);
+      return true;
+    });
+
     // Update and draw enemies
     let gameOver = false;
+    const slowdownMultiplier = player.hasSlowdown ? 0.3 : 1;
+    
     enemiesRef.current = enemiesRef.current.filter((enemy) => {
-      enemy.y += enemy.speed;
+      enemy.y += enemy.speed * slowdownMultiplier;
       
       // Check collision with player
       if (checkCollision(enemy, player)) {
-        gameOver = true;
-        return false;
+        if (player.hasShield) {
+          // Shield absorbs hit
+          player.hasShield = false;
+          player.shieldEndTime = 0;
+          scoreRef.current += 25; // Bonus for shield block
+          setGameState((prev) => ({ ...prev, score: scoreRef.current }));
+          return false;
+        } else {
+          gameOver = true;
+          return false;
+        }
       }
 
       // Check collision with bullets
@@ -233,7 +387,7 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
         return false;
       }
 
-      drawEnemy(ctx, enemy);
+      drawEnemy(ctx, enemy, player.hasSlowdown);
       return true;
     });
 
@@ -243,12 +397,33 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
     // Draw score
     ctx.fillStyle = "#84cc16";
     ctx.font = "bold 16px 'Press Start 2P', monospace";
+    ctx.textAlign = "left";
     ctx.fillText(`SCORE: ${scoreRef.current}`, 10, 25);
 
     // Draw coins earned indicator
     const coinsEarned = Math.floor(scoreRef.current / 500);
     ctx.fillStyle = "#facc15";
     ctx.fillText(`+${coinsEarned} COINS`, 10, 50);
+
+    // Draw active power-up indicators
+    let indicatorY = 75;
+    if (player.hasShield) {
+      const remaining = Math.ceil((player.shieldEndTime - now) / 1000);
+      ctx.fillStyle = POWERUP_COLORS.shield;
+      ctx.fillText(`🛡 ${remaining}s`, 10, indicatorY);
+      indicatorY += 25;
+    }
+    if (player.hasDoubleShot) {
+      const remaining = Math.ceil((player.doubleShotEndTime - now) / 1000);
+      ctx.fillStyle = POWERUP_COLORS.doubleShot;
+      ctx.fillText(`⚡ ${remaining}s`, 10, indicatorY);
+      indicatorY += 25;
+    }
+    if (player.hasSlowdown) {
+      const remaining = Math.ceil((player.slowdownEndTime - now) / 1000);
+      ctx.fillStyle = POWERUP_COLORS.slowdown;
+      ctx.fillText(`⏱ ${remaining}s`, 10, indicatorY);
+    }
 
     if (gameOver) {
       const finalCoins = Math.floor(scoreRef.current / 500);
@@ -264,7 +439,7 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
     }
 
     gameLoopRef.current = requestAnimationFrame(gameLoop);
-  }, [checkCollision, drawBullet, drawEnemy, drawPlayer, onGameEnd, spawnEnemy]);
+  }, [checkCollision, drawBullet, drawEnemy, drawPlayer, drawPowerUp, onGameEnd, spawnEnemy, spawnPowerUp]);
 
   // Start game
   const startGame = useCallback(() => {
@@ -280,9 +455,16 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
       y: height - 60,
       width: 40,
       height: 40,
+      hasShield: false,
+      hasDoubleShot: false,
+      hasSlowdown: false,
+      shieldEndTime: 0,
+      doubleShotEndTime: 0,
+      slowdownEndTime: 0,
     };
     bulletsRef.current = [];
     enemiesRef.current = [];
+    powerUpsRef.current = [];
     scoreRef.current = 0;
     initStars(width, height);
 
@@ -394,9 +576,23 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
           <p className="text-muted-foreground text-sm mb-2 text-center px-4">
             Destroy enemies to earn coins!
           </p>
-          <p className="text-xs text-accent mb-6 flex items-center gap-1">
+          <p className="text-xs text-accent mb-4 flex items-center gap-1">
             <Coins className="w-4 h-4" /> 1 coin per 500 points
           </p>
+          
+          {/* Power-up legend */}
+          <div className="flex gap-4 mb-4 text-xs">
+            <span className="flex items-center gap-1" style={{ color: POWERUP_COLORS.shield }}>
+              <Shield className="w-4 h-4" /> Shield
+            </span>
+            <span className="flex items-center gap-1" style={{ color: POWERUP_COLORS.doubleShot }}>
+              <Zap className="w-4 h-4" /> Double
+            </span>
+            <span className="flex items-center gap-1" style={{ color: POWERUP_COLORS.slowdown }}>
+              <Clock className="w-4 h-4" /> Slow
+            </span>
+          </div>
+          
           {gameState.highScore > 0 && (
             <p className="text-sm text-muted-foreground mb-4 flex items-center gap-2">
               <Trophy className="w-4 h-4 text-yellow-500" />
@@ -480,6 +676,12 @@ export function GameBanner({ onPlay, highScore }: GameBannerProps) {
             <p className="text-xs text-muted-foreground">
               Earn coins while having fun!
             </p>
+            <div className="flex gap-2 mt-1 text-xs">
+              <span style={{ color: POWERUP_COLORS.shield }}>🛡</span>
+              <span style={{ color: POWERUP_COLORS.doubleShot }}>⚡</span>
+              <span style={{ color: POWERUP_COLORS.slowdown }}>⏱</span>
+              <span className="text-muted-foreground">Power-ups!</span>
+            </div>
           </div>
         </div>
         
