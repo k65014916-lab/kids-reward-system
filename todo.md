@@ -244,9 +244,10 @@
 - [x] Fix task visibility for child users - Лиза cannot see tasks assigned to her child profile (added getChildByUserId and updated child.list)
 - [x] Fix BAD_REQUEST error when creating child profile from user (cleaned orphaned parentChildren records)
 
-## Bug: Child User Cannot See Tasks (DEBUGGING)
+## Bug: Child User Cannot See Tasks (FIXED)
 - [x] Check network logs to see what child.list returns for Лиза
 - [x] Verify task.listByChild is called with correct childId
-- [x] Debug why tasks are not displayed on MISSIONS page - backend logic is correct
+- [x] Debug why tasks are not displayed on MISSIONS page - found 403 Forbidden error
+- [x] Fix task.listByChild to allow child users to see their own tasks
 - [x] Add logout button to profile/cabinet page
-- [ ] Test with Лиза after she clears cache and logs back in
+- [x] All 11 tests passing

@@ -209,6 +209,13 @@ export const appRouter = router({
       .query(async ({ input, ctx }) => {
         const child = await db.getChildById(input.childId);
         if (!child) return [];
+        
+        // Allow child to see their own tasks
+        if (ctx.user.status === 'child' && child.userId === ctx.user.id) {
+          return await db.getTasksByChild(input.childId);
+        }
+        
+        // Allow parent to see their children's tasks
         const parent = await db.getParentByUserId(ctx.user.id);
         if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
         const rel = await db.getParentChildRelationship(parent.id, input.childId);
