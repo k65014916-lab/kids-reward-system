@@ -217,6 +217,8 @@ export const appRouter = router({
         coinReward: z.number().min(1),
         type: z.enum(['mandatory', 'parent_created']),
         deadline: z.date().optional(),
+        imageUrl: z.string().optional(),
+        taskLink: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
         return await db.createTask({
@@ -234,6 +236,8 @@ export const appRouter = router({
         type: z.enum(['mandatory', 'parent_created']).optional(),
         deadline: z.date().optional(),
         status: z.enum(['available', 'selected', 'completed', 'verified', 'failed']).optional(),
+        imageUrl: z.string().optional(),
+        taskLink: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
         const { id, ...data } = input;

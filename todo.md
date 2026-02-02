@@ -137,3 +137,9 @@
 - [x] Restore currency exchange rate settings form in SETTINGS tab
 - [x] Add coin deduction form in COINS tab (currently only has Add Coins)
 - [x] Add quick mandatory tasks buttons in TASKS tab
+
+## Add Images and Links to Tasks
+- [x] Update task schema to support imageUrl and taskLink fields
+- [x] Update task form to allow image upload and link input
+- [x] Display images and links in task cards
+- [x] Test image upload and link functionality

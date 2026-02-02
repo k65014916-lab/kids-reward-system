@@ -258,6 +258,9 @@ function TasksManagement() {
               <Badge variant="outline">{task.status}</Badge>
             </CardHeader>
             <CardContent className="space-y-3">
+              {task.imageUrl && (
+                <img src={task.imageUrl} alt={task.title} className="w-full h-32 object-cover rounded border border-border" />
+              )}
               {task.description && (
                 <p className="text-xs text-muted-foreground">{task.description}</p>
               )}
@@ -268,6 +271,11 @@ function TasksManagement() {
                   {task.coinReward}
                 </div>
               </div>
+              {task.taskLink && (
+                <a href={task.taskLink} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline block">
+                  Link to task details
+                </a>
+              )}
               <Button
                 variant="destructive"
                 size="sm"
@@ -290,6 +298,8 @@ function TaskForm({ onSuccess }: { onSuccess: () => void }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [coinReward, setCoinReward] = useState("10");
+  const [imageUrl, setImageUrl] = useState("");
+  const [taskLink, setTaskLink] = useState("");
 
   const createTaskMutation = trpc.task.create.useMutation({
     onSuccess: () => {
@@ -297,6 +307,8 @@ function TaskForm({ onSuccess }: { onSuccess: () => void }) {
       setTitle("");
       setDescription("");
       setCoinReward("10");
+      setImageUrl("");
+      setTaskLink("");
       onSuccess();
     },
     onError: (error) => toast.error(error.message),
@@ -329,6 +341,27 @@ function TaskForm({ onSuccess }: { onSuccess: () => void }) {
           placeholder="Enter coin reward"
         />
       </div>
+      <div>
+        <Label>Image URL (optional)</Label>
+        <Input
+          type="url"
+          value={imageUrl}
+          onChange={(e) => setImageUrl(e.target.value)}
+          placeholder="https://example.com/image.jpg"
+        />
+        {imageUrl && (
+          <img src={imageUrl} alt="Preview" className="w-full h-32 object-cover rounded mt-2 border border-border" />
+        )}
+      </div>
+      <div>
+        <Label>Task Link (optional)</Label>
+        <Input
+          type="url"
+          value={taskLink}
+          onChange={(e) => setTaskLink(e.target.value)}
+          placeholder="https://example.com/task-details"
+        />
+      </div>
       <DialogFooter>
         <Button
           onClick={() =>
@@ -337,6 +370,8 @@ function TaskForm({ onSuccess }: { onSuccess: () => void }) {
               description,
               coinReward: parseInt(coinReward),
               type: "parent_created",
+              imageUrl: imageUrl || undefined,
+              taskLink: taskLink || undefined,
             })
           }
           disabled={!title || !coinReward || createTaskMutation.isPending}

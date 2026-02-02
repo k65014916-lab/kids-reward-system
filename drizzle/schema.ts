@@ -61,6 +61,8 @@ export const tasks = mysqlTable("tasks", {
   deadline: timestamp("deadline"),
   status: mysqlEnum("status", ["available", "selected", "completed", "verified", "failed"]).default("available").notNull(),
   childId: int("childId"),
+  imageUrl: text("imageUrl"),
+  taskLink: text("taskLink"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   completedAt: timestamp("completedAt"),
