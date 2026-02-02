@@ -311,3 +311,11 @@
 - [x] Child users see their own coin balance
 - [x] Game coin earning only works for child users
 - [x] All 11 tests passing
+
+
+## Feature: Parent Profile Page
+- [x] Create ParentProfile component for parent's personal cabinet
+- [x] Display parent name and profile information
+- [x] Add logout button to profile page
+- [x] Add PROFILE tab to parent panel navigation
+- [x] All 11 tests passing

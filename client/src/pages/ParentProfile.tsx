@@ -1,0 +1,129 @@
+import { useAuth } from "@/_core/hooks/useAuth";
+import { useLocation } from "wouter";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { User, LogOut, Mail, Calendar } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
+import { format } from "date-fns";
+
+export default function ParentProfile() {
+  const { user } = useAuth();
+  const [, navigate] = useLocation();
+  const logoutMutation = trpc.auth.logout.useMutation({
+    onSuccess: () => {
+      toast.success("Logged out successfully");
+      navigate("/");
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const handleLogout = () => {
+    logoutMutation.mutate();
+  };
+
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <p className="text-gray-400">Loading profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Profile Header */}
+      <Card className="border-green-500/20 bg-gradient-to-r from-slate-900 to-slate-800">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-3 text-green-400">
+            <User className="w-6 h-6" />
+            Parent Profile
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Name */}
+            <div className="space-y-2">
+              <p className="text-sm text-gray-400">Full Name</p>
+              <p className="text-lg font-semibold text-white">
+                {user.name || "Not set"}
+              </p>
+            </div>
+
+            {/* Email */}
+            <div className="space-y-2">
+              <p className="text-sm text-gray-400 flex items-center gap-2">
+                <Mail className="w-4 h-4" />
+                Email
+              </p>
+              <p className="text-lg font-semibold text-white">
+                {user.email || "Not set"}
+              </p>
+            </div>
+
+            {/* User ID */}
+            <div className="space-y-2">
+              <p className="text-sm text-gray-400">User ID</p>
+              <p className="text-sm font-mono text-gray-300">{user.id}</p>
+            </div>
+
+            {/* Account Type */}
+            <div className="space-y-2">
+              <p className="text-sm text-gray-400">Account Type</p>
+              <p className="text-lg font-semibold text-green-400 capitalize">
+                {user.status || "parent"}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Account Settings */}
+      <Card className="border-slate-700">
+        <CardHeader>
+          <CardTitle className="text-gray-200">Account Settings</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between p-3 rounded-lg bg-slate-800/50">
+              <div>
+                <p className="font-medium text-white">Session</p>
+                <p className="text-sm text-gray-400">
+                  You are logged in as a parent account
+                </p>
+              </div>
+              <div className="text-green-400 text-sm font-semibold">Active</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Logout Button */}
+      <div className="flex gap-3">
+        <Button
+          onClick={handleLogout}
+          disabled={logoutMutation.isPending}
+          variant="destructive"
+          className="w-full md:w-auto gap-2"
+        >
+          <LogOut className="w-4 h-4" />
+          {logoutMutation.isPending ? "Logging out..." : "Logout"}
+        </Button>
+      </div>
+
+      {/* Info Message */}
+      <Card className="border-blue-500/20 bg-blue-950/20">
+        <CardContent className="pt-6">
+          <p className="text-sm text-blue-200">
+            💡 <strong>Tip:</strong> You can manage your children's tasks and rewards from the other tabs.
+            Visit the ADMIN tab to add new children or manage rewards.
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
