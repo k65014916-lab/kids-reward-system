@@ -173,6 +173,9 @@ export default function Tasks() {
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
+        {task.imageUrl && (
+          <img src={task.imageUrl} alt={task.title} className="w-full h-40 object-cover rounded border border-border" />
+        )}
         {task.description && (
           <p className="text-xs text-muted-foreground">{task.description}</p>
         )}

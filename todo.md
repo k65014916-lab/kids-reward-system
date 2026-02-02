@@ -388,3 +388,11 @@
 - [x] Display fire emoji 🔥 on hot tasks in Tasks/Missions page (bottom right)
 - [x] Style hot tasks with orange glow border and shadow
 - [x] All 11 tests passing
+
+
+## Bug Fix: Task Images Not Displaying in Missions
+- [x] Check if imageUrl is being saved to database correctly
+- [x] Verify TaskCard component is rendering imageUrl
+- [x] Add image display to TaskCard in Tasks.tsx
+- [x] Test image display in missions page
+- [x] All 11 tests passing
