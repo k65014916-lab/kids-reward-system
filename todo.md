@@ -494,3 +494,16 @@
 - [x] Add sound preview with audio controls
 - [x] Test custom sound playback with different formats
 - [x] All 11 tests passing
+
+
+## Feature: Radio Record Mini Player
+- [x] Create RadioPlayer component with minimal design
+- [x] Add Play/Stop button (small, unobtrusive) with Music icon
+- [x] Position in bottom-right corner with fixed positioning (z-40)
+- [x] Integrate Radio Record stream URL (air.radiorecord.ru:443/rr_320)
+- [x] Add volume control with slider (0-100%)
+- [x] Persist playback state across page navigation
+- [x] Add fade-in/fade-out animations for volume control
+- [x] Add status indicator when playing (pulsing badge)
+- [x] Graceful error handling for stream failures
+- [x] All 11 tests passing
