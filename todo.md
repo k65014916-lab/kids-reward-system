@@ -107,3 +107,10 @@
 - [x] Make VERIFY proof cards expandable/collapsible (click to expand/collapse)
 - [x] Add download button for proof photos (Download Photo button with functionality)
 - [x] Show full proof text in expandable cards (full comment displayed when expanded)
+
+
+## COMMAND CENTER Refactoring
+- [x] Convert COMMAND CENTER from modal dialog to regular page (already implemented)
+- [x] Add COMMAND route to App.tsx navigation (already in Layout.tsx)
+- [x] Move parent panel content from dialog to page layout (ParentPanel uses Tabs component)
+- [x] Test navigation between pages (COMMAND opens as regular page with full-width layout)
