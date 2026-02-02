@@ -211,3 +211,12 @@
 - [x] Enhance admin dashboard with full user management and statistics
 - [x] Add admin user list with role assignment interface
 - [x] Add admin statistics (total users, total coins in system, etc)
+
+
+## Restructure Dashboard System
+- [x] Move AdminDashboard to COMMAND tab (CommandCenter.tsx)
+- [x] Restore old pages (Home, Tasks, Rewards, History) as default routes
+- [x] Fix role assignment logic - show normal pages for all users initially
+- [x] Show role-specific dashboards only after role is assigned
+- [x] Update App.tsx routing to support both modes
+- [x] Remove UndefinedUser page redirect for non-admin users

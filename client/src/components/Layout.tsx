@@ -28,7 +28,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }
 
   if (user?.role === "admin") {
-    navItems.push({ path: "/parent", label: "Command", icon: Settings });
+    navItems.push({ path: "/command", label: "Command", icon: Settings });
   }
 
   return (
