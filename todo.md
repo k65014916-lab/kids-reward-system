@@ -158,3 +158,6 @@
 - [x] Create achievements modal/info page with achievement details
 - [x] Integrate progress bar into layout header
 - [x] Test achievements display and modal functionality
+- [x] Redesign progress bar with wavy SVG divider
+- [x] Move progress bar between nav and content
+- [x] Remove rank card from home page

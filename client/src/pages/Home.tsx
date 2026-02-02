@@ -94,29 +94,6 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Rank Display */}
-        {firstChild && (
-          <Card className="pixel-border bg-gradient-to-r from-purple-900 to-indigo-900">
-            <CardHeader>
-              <CardTitle className="text-center text-2xl text-yellow-300">
-                {getRankName(firstChild.rating)}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="text-center text-muted-foreground">
-                <p className="text-sm">Rating: {firstChild.rating}</p>
-                <p className="text-xs mt-1">Points to next rank: {getPointsToNextRank(firstChild.rating)}</p>
-              </div>
-              <div className="w-full bg-black/30 rounded border border-yellow-400/30 h-4 overflow-hidden">
-                <div 
-                  className="h-full bg-gradient-to-r from-yellow-400 to-yellow-300 transition-all duration-300"
-                  style={{width: `${getProgressToNextRank(firstChild.rating)}%`}}
-                />
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {stats.map((stat, index) => {
