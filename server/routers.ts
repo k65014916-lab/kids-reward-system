@@ -451,6 +451,29 @@ export const appRouter = router({
         );
         return { url };
       }),
+
+    childAvatar: protectedProcedure
+      .input(z.object({
+        filename: z.string(),
+        base64: z.string(),
+        mimeType: z.string(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const buffer = Buffer.from(input.base64, 'base64');
+        const { url } = await storagePut(
+          `child-avatars/${ctx.user.id}-${Date.now()}-${input.filename}`,
+          buffer,
+          input.mimeType
+        );
+        
+        // Update child profile with avatar URL
+        const child = await db.getChildByUserId(ctx.user.id);
+        if (child) {
+          await db.updateChild(child.id, { avatarUrl: url });
+        }
+        
+        return { url };
+      }),
   }),
 
   // ============= TASK PROOF ROUTES =============

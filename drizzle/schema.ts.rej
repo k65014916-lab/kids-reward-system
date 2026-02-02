@@ -1,0 +1,10 @@
+--- drizzle/schema.ts
++++ drizzle/schema.ts
+@@ -42,6 +42,7 @@ export const children = mysqlTable("children", {
+   parentId: int("parentId").notNull(),
+   userId: int("userId"),  // Link to user account (for child login)
+   name: varchar("name", { length: 255 }).notNull(),
++  avatarUrl: text("avatarUrl"),  // Profile avatar image
+   coinBalance: int("coinBalance").default(0).notNull(),
+   rating: int("rating").default(0).notNull(),
+   rank: int("rank").default(0).notNull(),

@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Trophy, Coins, Gamepad2, History, LogOut } from "lucide-react";
+import { User, Trophy, Coins, Gamepad2, History, LogOut, Camera, CheckCircle2, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Layout from "@/components/Layout";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -9,11 +9,27 @@ import { trpc } from "@/lib/trpc";
 import { RANKS } from "@shared/ranks";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
+import { useState, useRef } from "react";
 
 export default function ChildProfile() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const utils = trpc.useUtils();
+  
   const { data: child, isLoading } = trpc.child.getProfile.useQuery();
+  const uploadAvatarMutation = trpc.upload.childAvatar.useMutation({
+    onSuccess: () => {
+      toast.success("Avatar updated!");
+      utils.child.getProfile.invalidate();
+      setAvatarPreview(null);
+    },
+    onError: () => {
+      toast.error("Failed to upload avatar");
+    },
+  });
+
   const logoutMutation = trpc.auth.logout.useMutation({
     onSuccess: () => {
       toast.success("Logged out successfully");
@@ -23,6 +39,26 @@ export default function ChildProfile() {
       toast.error("Failed to logout");
     },
   });
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const base64 = event.target?.result as string;
+      const base64Data = base64.split(',')[1];
+      
+      setAvatarPreview(base64);
+      
+      await uploadAvatarMutation.mutateAsync({
+        filename: file.name,
+        base64: base64Data,
+        mimeType: file.type,
+      });
+    };
+    reader.readAsDataURL(file);
+  };
 
   if (isLoading) {
     return (
@@ -57,22 +93,55 @@ export default function ChildProfile() {
   return (
     <Layout>
       <div className="space-y-6">
-        {/* Header Card */}
+        {/* Header Card with Avatar */}
         <Card className="pixel-border bg-gradient-to-r from-purple-900 to-blue-900">
           <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-3xl text-primary mb-2">{child.name}</CardTitle>
-                <div className="flex items-center gap-2">
-                  <Trophy className="w-5 h-5 text-yellow-400" />
-                  <span className="text-xl text-yellow-400">{currentRank.name}</span>
+            <div className="flex items-center justify-between gap-6">
+              <div className="flex items-center gap-4">
+                {/* Avatar */}
+                <div className="relative">
+                  <div className="w-24 h-24 rounded-full bg-gray-700 border-4 border-yellow-400 flex items-center justify-center overflow-hidden">
+                    {child.avatarUrl || avatarPreview ? (
+                      <img 
+                        src={avatarPreview || child.avatarUrl || ""} 
+                        alt={child.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <User className="w-12 h-12 text-gray-400" />
+                    )}
+                  </div>
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadAvatarMutation.isPending}
+                    className="absolute bottom-0 right-0 bg-blue-500 hover:bg-blue-600 p-2 rounded-full border-2 border-yellow-400 transition-colors"
+                  >
+                    <Camera className="w-4 h-4 text-white" />
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarChange}
+                    className="hidden"
+                  />
+                </div>
+
+                <div>
+                  <CardTitle className="text-3xl text-primary mb-2">{child.name}</CardTitle>
+                  <div className="flex items-center gap-2">
+                    <Trophy className="w-5 h-5 text-yellow-400" />
+                    <span className="text-xl text-yellow-400">{currentRank.name}</span>
+                  </div>
                 </div>
               </div>
+
               <div className="text-right">
-                <div className="flex items-center gap-2 justify-end mb-2">
+                <div className="flex items-center gap-2 justify-end mb-4">
                   <Coins className="w-6 h-6 text-orange-400" />
-                  <span className="text-3xl text-orange-400">{child.coinBalance}</span>
+                  <span className="text-4xl text-orange-400 font-bold">{child.coinBalance}</span>
                 </div>
+                <p className="text-sm text-gray-300">Total Coins</p>
               </div>
             </div>
           </CardHeader>
@@ -83,16 +152,16 @@ export default function ChildProfile() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Trophy className="w-5 h-5" />
-              Rating Progress
+              Rank Progress
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
               <div className="flex justify-between mb-2">
-                <span className="text-sm">Current: {child.rating} pts</span>
-                <span className="text-sm">Next: {nextRank?.minRating || "Max"} pts</span>
+                <span className="text-sm font-semibold">{currentRank.name}</span>
+                <span className="text-sm font-semibold">{nextRank?.name || "Max Rank"}</span>
               </div>
-              <div className="w-full bg-gray-800 border-2 border-gray-600 h-6 relative overflow-hidden">
+              <div className="w-full bg-gray-800 border-2 border-gray-600 h-8 relative overflow-hidden rounded">
                 <div
                   className="bg-gradient-to-r from-green-500 to-yellow-400 h-full transition-all"
                   style={{ width: `${Math.min(progressPercent, 100)}%` }}
@@ -102,9 +171,19 @@ export default function ChildProfile() {
                 </div>
               </div>
             </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-gray-900 p-3 rounded border border-gray-700">
+                <p className="text-xs text-gray-400">Current Rating</p>
+                <p className="text-2xl font-bold text-primary">{child.rating}</p>
+              </div>
+              <div className="bg-gray-900 p-3 rounded border border-gray-700">
+                <p className="text-xs text-gray-400">Next Milestone</p>
+                <p className="text-2xl font-bold text-yellow-400">{nextRank?.minRating || "—"}</p>
+              </div>
+            </div>
             {nextRank && (
-              <p className="text-sm text-muted-foreground">
-                {nextRank.minRating - child.rating} points to {nextRank.name}
+              <p className="text-sm text-blue-400 font-semibold">
+                🎯 {nextRank.minRating - child.rating} points to {nextRank.name}
               </p>
             )}
           </CardContent>
@@ -128,7 +207,7 @@ export default function ChildProfile() {
           <TabsList className="grid w-full grid-cols-3 pixel-border">
             <TabsTrigger value="stats">Stats</TabsTrigger>
             <TabsTrigger value="history">History</TabsTrigger>
-            <TabsTrigger value="game">Game</TabsTrigger>
+            <TabsTrigger value="tasks">Tasks</TabsTrigger>
           </TabsList>
 
           {/* Stats Tab */}
@@ -136,26 +215,29 @@ export default function ChildProfile() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <Card className="pixel-border">
                 <CardContent className="pt-6 text-center">
-                  <div className="text-3xl font-bold text-primary mb-2">{child.rating}</div>
-                  <div className="text-xs text-muted-foreground">Rating</div>
-                </CardContent>
-              </Card>
-              <Card className="pixel-border">
-                <CardContent className="pt-6 text-center">
-                  <div className="text-3xl font-bold text-yellow-400 mb-2">{child.rank}</div>
+                  <Trophy className="w-8 h-8 mx-auto mb-2 text-yellow-400" />
+                  <div className="text-3xl font-bold text-primary mb-2">{child.rank}</div>
                   <div className="text-xs text-muted-foreground">Rank Level</div>
                 </CardContent>
               </Card>
               <Card className="pixel-border">
                 <CardContent className="pt-6 text-center">
+                  <Coins className="w-8 h-8 mx-auto mb-2 text-orange-400" />
                   <div className="text-3xl font-bold text-orange-400 mb-2">{child.coinBalance}</div>
-                  <div className="text-xs text-muted-foreground">Coins</div>
+                  <div className="text-xs text-muted-foreground">Total Coins</div>
                 </CardContent>
               </Card>
               <Card className="pixel-border">
                 <CardContent className="pt-6 text-center">
-                  <div className="text-3xl font-bold text-green-400 mb-2">0</div>
-                  <div className="text-xs text-muted-foreground">Achievements</div>
+                  <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-green-400" />
+                  <div className="text-3xl font-bold text-green-400 mb-2">{child.rating}</div>
+                  <div className="text-xs text-muted-foreground">Rating Points</div>
+                </CardContent>
+              </Card>
+              <Card className="pixel-border">
+                <CardContent className="pt-6 text-center">
+                  <Badge className="mx-auto mb-2">{currentRank.name}</Badge>
+                  <div className="text-xs text-muted-foreground">Current Rank</div>
                 </CardContent>
               </Card>
             </div>
@@ -166,9 +248,9 @@ export default function ChildProfile() {
             <TaskHistory childId={child.id} />
           </TabsContent>
 
-          {/* Game Tab */}
-          <TabsContent value="game" className="space-y-4">
-            <GameStats />
+          {/* Tasks Tab */}
+          <TabsContent value="tasks" className="space-y-4">
+            <TaskStats childId={child.id} />
           </TabsContent>
         </Tabs>
       </div>
@@ -183,7 +265,7 @@ function TaskHistory({ childId }: { childId: number }) {
     return (
       <Card className="pixel-border">
         <CardContent className="pt-6 text-center text-muted-foreground">
-          No task history yet
+          No transaction history yet
         </CardContent>
       </Card>
     );
@@ -212,30 +294,78 @@ function TaskHistory({ childId }: { childId: number }) {
   );
 }
 
-function GameStats() {
+function TaskStats({ childId }: { childId: number }) {
+  const { data: tasks } = trpc.task.listByChild.useQuery({ childId });
+
+  if (!tasks) {
+    return (
+      <Card className="pixel-border">
+        <CardContent className="pt-6 text-center text-muted-foreground">
+          Loading tasks...
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const completed = tasks.filter(t => t.status === 'verified').length;
+  const available = tasks.filter(t => t.status === 'available').length;
+  const selected = tasks.filter(t => t.status === 'selected').length;
+  const total = tasks.length;
+
   return (
-    <Card className="pixel-border">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Gamepad2 className="w-5 h-5" />
-          Galaxy Shooter
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="text-sm text-muted-foreground mb-2">High Score</p>
-            <p className="text-2xl font-bold text-yellow-400">0</p>
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground mb-2">Total Coins Earned</p>
-            <p className="text-2xl font-bold text-orange-400">0</p>
-          </div>
-        </div>
-        <button className="w-full py-3 px-4 bg-gradient-to-r from-green-500 to-green-600 text-black font-bold pixel-border hover:from-green-600 hover:to-green-700 transition-all">
-          ▶ PLAY GAME
-        </button>
-      </CardContent>
-    </Card>
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <Card className="pixel-border">
+          <CardContent className="pt-6 text-center">
+            <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-green-400" />
+            <div className="text-3xl font-bold text-green-400 mb-2">{completed}</div>
+            <div className="text-xs text-muted-foreground">Completed</div>
+          </CardContent>
+        </Card>
+        <Card className="pixel-border">
+          <CardContent className="pt-6 text-center">
+            <Clock className="w-8 h-8 mx-auto mb-2 text-blue-400" />
+            <div className="text-3xl font-bold text-blue-400 mb-2">{selected}</div>
+            <div className="text-xs text-muted-foreground">In Progress</div>
+          </CardContent>
+        </Card>
+        <Card className="pixel-border">
+          <CardContent className="pt-6 text-center">
+            <Trophy className="w-8 h-8 mx-auto mb-2 text-yellow-400" />
+            <div className="text-3xl font-bold text-yellow-400 mb-2">{available}</div>
+            <div className="text-xs text-muted-foreground">Available</div>
+          </CardContent>
+        </Card>
+        <Card className="pixel-border">
+          <CardContent className="pt-6 text-center">
+            <History className="w-8 h-8 mx-auto mb-2 text-purple-400" />
+            <div className="text-3xl font-bold text-purple-400 mb-2">{total}</div>
+            <div className="text-xs text-muted-foreground">Total Tasks</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {total > 0 && (
+        <Card className="pixel-border">
+          <CardHeader>
+            <CardTitle className="text-lg">Task Completion Progress</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="w-full bg-gray-800 border-2 border-gray-600 h-8 relative overflow-hidden rounded">
+              <div
+                className="bg-gradient-to-r from-green-500 to-blue-400 h-full transition-all"
+                style={{ width: `${(completed / total) * 100}%` }}
+              />
+              <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-black">
+                {Math.round((completed / total) * 100)}% Complete
+              </div>
+            </div>
+            <p className="text-sm text-gray-400 mt-3">
+              {completed} of {total} tasks completed
+            </p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
   );
 }

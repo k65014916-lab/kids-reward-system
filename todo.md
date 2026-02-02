@@ -251,3 +251,15 @@
 - [x] Fix task.listByChild to allow child users to see their own tasks
 - [x] Add logout button to profile/cabinet page
 - [x] All 11 tests passing
+
+
+## Feature: Enhanced Child Profile Page
+- [x] Add avatar field to children table in database
+- [x] Create avatar upload endpoint
+- [x] Update ChildProfile page with avatar display and upload
+- [x] Add task completion statistics (completed/total tasks)
+- [x] Add task stats tab with available/selected/completed/total counts
+- [x] Display rank progress with visual bar
+- [x] Add logout button
+- [x] Add task completion progress bar
+- [x] All 11 tests passing

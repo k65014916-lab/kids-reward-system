@@ -1,4 +1,4 @@
-import { eq, desc, and, inArray } from "drizzle-orm";
+import { eq, desc, and, inArray, gte } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, User, users, 
@@ -557,4 +557,38 @@ export async function linkUserToChild(childId: number, userId: number): Promise<
   if (!db) throw new Error("Database not available");
   
   await db.update(children).set({ userId }).where(eq(children.id, childId));
+}
+
+
+// ============= TASK STATISTICS FUNCTIONS =============
+export async function getTaskStatsByChild(childId: number): Promise<{
+  totalTasks: number;
+  completedTasks: number;
+  availableTasks: number;
+  selectedTasks: number;
+}> {
+  const db = await getDb();
+  if (!db) return { totalTasks: 0, completedTasks: 0, availableTasks: 0, selectedTasks: 0 };
+  
+  const allTasks = await db.select().from(tasks).where(eq(tasks.childId, childId));
+  
+  return {
+    totalTasks: allTasks.length,
+    completedTasks: allTasks.filter(t => t.status === 'verified').length,
+    availableTasks: allTasks.filter(t => t.status === 'available').length,
+    selectedTasks: allTasks.filter(t => t.status === 'selected').length,
+  };
+}
+
+export async function getCoinEarningsThisWeek(childId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const txs = await db.select()
+    .from(transactions)
+    .where(and(eq(transactions.childId, childId), gte(transactions.createdAt, weekAgo)))
+    .orderBy(desc(transactions.createdAt));
+  
+  return txs.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);
 }
