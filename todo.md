@@ -84,3 +84,8 @@
 - [x] Ensure all dialogs fit within viewport with proper margins
 - [x] Test on various mobile screen sizes
 - [x] Remove conflicting global CSS and rely on Tailwind classes in DialogContent
+
+## Dialog Size Optimization
+- [x] Reduce dialog max-width to make them more compact (max-width: 28rem, 90vw)
+- [x] Ensure perfect center alignment on all screen sizes (using inline styles)
+- [x] Test on mobile and desktop viewports (all dialogs perfectly centered)

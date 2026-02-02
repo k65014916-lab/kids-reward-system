@@ -304,7 +304,6 @@
 
 /* Dialog/Modal fixes - ensure proper overflow handling */
 [data-slot="dialog-content"] {
-  max-height: 85vh !important;
   overflow-y: auto !important;
   box-sizing: border-box !important;
 }
