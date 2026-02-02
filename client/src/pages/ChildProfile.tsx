@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import Layout from "@/components/Layout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { RANKS } from "@shared/ranks";
+import { RANKS, getRankByRating, getProgressToNextRank } from "@shared/ranks";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { useState, useRef } from "react";
@@ -83,12 +83,9 @@ export default function ChildProfile() {
     );
   }
 
-  const rankIndex = child.rank - 1;
-  const currentRank = RANKS[rankIndex];
-  const nextRank = RANKS[rankIndex + 1];
-  const progressPercent = nextRank 
-    ? ((child.rating - currentRank.minRating) / (nextRank.minRating - currentRank.minRating)) * 100
-    : 100;
+  const currentRank = getRankByRating(child.rating);
+  const nextRank = RANKS[currentRank.rank + 1];
+  const progressPercent = getProgressToNextRank(child.rating);
 
   return (
     <Layout>
