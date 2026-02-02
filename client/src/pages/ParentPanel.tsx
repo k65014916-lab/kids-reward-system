@@ -66,13 +66,13 @@ export default function ParentPanel() {
         </div>
 
         <Tabs defaultValue="rewards" className="w-full">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className={`grid w-full ${user?.role === 'admin' ? 'grid-cols-6' : 'grid-cols-5'}`}>
             <TabsTrigger value="rewards">REWARDS</TabsTrigger>
             <TabsTrigger value="tasks">TASKS</TabsTrigger>
             <TabsTrigger value="verify">VERIFY</TabsTrigger>
             <TabsTrigger value="coins">COINS</TabsTrigger>
             <TabsTrigger value="settings">SETTINGS</TabsTrigger>
-            <TabsTrigger value="admin">ADMIN</TabsTrigger>
+            {user?.role === 'admin' && <TabsTrigger value="admin">ADMIN</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="rewards">
