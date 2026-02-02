@@ -25,6 +25,13 @@ export const appRouter = router({
       if (user && user.id) {
         // Ensure parent exists for this user
         await db.getOrCreateParent(user.id, user.name || 'Parent', user.email || undefined);
+        
+        // If user is admin, set status to parent automatically
+        if (user.role === 'admin' && user.status === 'undefined') {
+          await db.updateUserStatus(user.id, 'parent');
+          // Update the user object to reflect the new status
+          user.status = 'parent';
+        }
       }
       return user;
     }),

@@ -199,3 +199,4 @@
 - [x] Add admin panel for assigning user roles (parent/child)
 - [x] Add child filter to ParentPanel for task management
 - [x] Update Tasks.tsx to use task.listByChild for data isolation
+- [x] Auto-assign parent status to admin users on first login

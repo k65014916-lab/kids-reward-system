@@ -100,6 +100,8 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
+
+
 // ============= CHILD FUNCTIONS =============
 export async function createChild(child: InsertChild): Promise<Child> {
   const db = await getDb();
