@@ -169,3 +169,11 @@
 - [x] Update verify mutation to detect rank changes and trigger notifications
 - [x] Add notification display to layout
 - [x] Test rank-up notifications with different ranks
+
+## Child Profile/Cabinet
+- [x] Create child profile page layout with navigation
+- [x] Display current rank, rating progress, and coins balance
+- [x] Add task history section with completed/rejected tasks
+- [x] Add game progress statistics and high scores
+- [x] Style with pixel art aesthetic to match app theme
+- [x] Test profile page functionality

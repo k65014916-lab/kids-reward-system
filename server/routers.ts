@@ -72,6 +72,11 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         return await db.deleteChild(input.id);
       }),
+
+    getProfile: publicProcedure.query(async ({ ctx }) => {
+      if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+      return await db.getChildById(ctx.user.id);
+    }),
   }),
 
   // ============= REWARD ROUTES =============
@@ -284,6 +289,11 @@ export const appRouter = router({
   // ============= TRANSACTION ROUTES =============
   transaction: router({
     listByChild: publicProcedure
+      .input(z.object({ childId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getTransactionsByChild(input.childId);
+      }),
+    getByChild: publicProcedure
       .input(z.object({ childId: z.number() }))
       .query(async ({ input }) => {
         return await db.getTransactionsByChild(input.childId);

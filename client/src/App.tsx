@@ -9,6 +9,7 @@ import RewardStore from "./pages/RewardStore";
 import Tasks from "./pages/Tasks";
 import TransactionHistory from "./pages/TransactionHistory";
 import ParentPanel from "./pages/ParentPanel";
+import ChildProfile from "./pages/ChildProfile";
 
 function Router() {
   return (
@@ -17,6 +18,7 @@ function Router() {
       <Route path={"/rewards"} component={RewardStore} />
       <Route path={"/tasks"} component={Tasks} />
       <Route path={"/history"} component={TransactionHistory} />
+      <Route path={"/profile"} component={ChildProfile} />
       <Route path={"/parent"} component={ParentPanel} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />

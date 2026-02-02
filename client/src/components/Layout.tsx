@@ -1,6 +1,6 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Coins, Gift, ListTodo, History, Settings } from "lucide-react";
+import { Coins, Gift, ListTodo, History, Settings, User } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "./ui/button";
 import { getLoginUrl } from "@/const";
@@ -22,6 +22,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { path: "/tasks", label: "Missions", icon: ListTodo },
     { path: "/history", label: "Log", icon: History },
   ];
+
+  if (user?.role !== "admin") {
+    navItems.push({ path: "/profile", label: "Profile", icon: User });
+  }
 
   if (user?.role === "admin") {
     navItems.push({ path: "/parent", label: "Command", icon: Settings });
