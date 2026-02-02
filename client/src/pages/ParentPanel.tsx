@@ -31,7 +31,7 @@ import Layout from "@/components/Layout";
 import { RankUpNotification } from "@/components/RankUpNotification";
 
 export default function ParentPanel() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const utils = trpc.useUtils();
   const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
 
@@ -60,10 +60,7 @@ export default function ParentPanel() {
             <h1 className="text-2xl text-primary">⚙️ COMMAND CENTER</h1>
             <p className="text-muted-foreground">Manage rewards, tasks, and your child's progress</p>
           </div>
-          <Button variant="destructive" onClick={() => {
-            const logoutMutation = trpc.auth.logout.useMutation();
-            logoutMutation.mutate();
-          }}>
+          <Button variant="destructive" onClick={logout}>
             🚪 LOGOUT
           </Button>
         </div>
