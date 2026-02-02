@@ -11,9 +11,12 @@ import Layout from "@/components/Layout";
 
 export default function Tasks() {
   const utils = trpc.useUtils();
-  const { data: tasks, isLoading } = trpc.task.list.useQuery();
   const { data: childrenList } = trpc.child.list.useQuery();
   const firstChild = childrenList?.[0];
+  const { data: tasks, isLoading } = trpc.task.listByChild.useQuery(
+    { childId: firstChild?.id || 0 },
+    { enabled: !!firstChild?.id }
+  );
   
   const [showProofDialog, setShowProofDialog] = useState(false);
   const [selectedTask, setSelectedTask] = useState<any>(null);
@@ -24,7 +27,7 @@ export default function Tasks() {
   const selectMutation = trpc.task.select.useMutation({
     onSuccess: () => {
       toast.success("Task selected! Start working on it.");
-      utils.task.list.invalidate();
+      utils.task.listByChild.invalidate();
     },
     onError: (error) => {
       toast.error(error.message);
@@ -34,7 +37,7 @@ export default function Tasks() {
   const completeMutation = trpc.task.complete.useMutation({
     onSuccess: () => {
       toast.success("Task marked as completed! Waiting for parent verification.");
-      utils.task.list.invalidate();
+      utils.task.listByChild.invalidate();
     },
     onError: (error) => {
       toast.error(error.message);
@@ -51,7 +54,7 @@ export default function Tasks() {
       setProofImage(null);
       setPreviewUrl("");
       setSelectedTask(null);
-      utils.task.list.invalidate();
+      utils.task.listByChild.invalidate();
     },
     onError: (error) => {
       toast.error(error.message);

@@ -190,8 +190,12 @@
 
 
 ## Critical: Multi-User Data Isolation
-- [ ] Add parent table to database and link children to parents
-- [ ] Update all queries to filter children by parent ID
-- [ ] Create parent setup flow for new users
-- [ ] Ensure each parent only sees their own children's data
-- [ ] Test data isolation with multiple accounts
+- [x] Add parent table to database and link children to parents
+- [x] Update all queries to filter children by parent ID
+- [x] Create parent setup flow for new users
+- [x] Ensure each parent only sees their own children's data
+- [x] Test data isolation with multiple accounts
+- [x] Implement UndefinedUser page for new users awaiting role assignment
+- [x] Add admin panel for assigning user roles (parent/child)
+- [x] Add child filter to ParentPanel for task management
+- [x] Update Tasks.tsx to use task.listByChild for data isolation

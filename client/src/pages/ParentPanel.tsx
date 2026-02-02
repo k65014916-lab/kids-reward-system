@@ -185,8 +185,11 @@ function RewardsManagement() {
 // Tasks Management Component
 function TasksManagement() {
   const { data: tasks } = trpc.task.list.useQuery();
+  const { data: children } = trpc.child.list.useQuery();
   const utils = trpc.useUtils();
   const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
+  const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
+  const filteredTasks = selectedChildId ? tasks?.filter(t => t.childId === selectedChildId) : tasks;
 
   const deleteTaskMutation = trpc.task.delete.useMutation({
     onSuccess: () => {
@@ -262,9 +265,31 @@ function TasksManagement() {
         </CardContent>
       </Card>
 
+      {/* Child Filter */}
+      {children && children.length > 0 && (
+        <Card className="pixel-border">
+          <CardContent className="pt-6">
+            <Label>Filter by Child</Label>
+            <Select value={selectedChildId?.toString() || ""} onValueChange={(v) => setSelectedChildId(v ? Number(v) : null)}>
+              <SelectTrigger>
+                <SelectValue placeholder="All children" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All children</SelectItem>
+                {children.map((child) => (
+                  <SelectItem key={child.id} value={child.id.toString()}>
+                    {child.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </CardContent>
+        </Card>
+      )}
+
       {/* All Tasks */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {tasks?.map((task) => (
+        {filteredTasks?.map((task) => (
           <Card key={task.id} className="pixel-border">
             <CardHeader>
               <CardTitle className="text-sm">{task.title}</CardTitle>

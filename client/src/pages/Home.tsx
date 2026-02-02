@@ -12,7 +12,6 @@ import { AchievementsModal } from "@/components/AchievementsModal";
 export default function Home() {
   const { data: childrenList } = trpc.child.list.useQuery();
   const { data: rewards } = trpc.reward.list.useQuery();
-  const { data: tasks } = trpc.task.list.useQuery();
   const [isPlayingGame, setIsPlayingGame] = useState(false);
   const [showAchievementsModal, setShowAchievementsModal] = useState(false);
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
@@ -25,6 +24,7 @@ export default function Home() {
     onSuccess: () => {
       utils.child.list.invalidate();
       utils.transaction.listAll.invalidate();
+      utils.task.listByChild.invalidate();
     },
   });
   
@@ -35,8 +35,12 @@ export default function Home() {
   });
   
   const selectedChild = selectedChildId ? childrenList?.find(c => c.id === selectedChildId) : childrenList?.[0];
+  const { data: tasks } = trpc.task.listByChild.useQuery(
+    { childId: selectedChild?.id || 0 },
+    { enabled: !!selectedChild?.id }
+  );
   const firstChild = selectedChild;
-  const availableTasks = tasks?.filter(t => t.status === "available" && t.childId === selectedChild?.id) || [];
+  const availableTasks = tasks?.filter(t => t.status === "available") || [];
   const availableRewards = rewards?.filter(r => r.isAvailable) || [];
   
   const stats = [
