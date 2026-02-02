@@ -241,3 +241,5 @@
 ## Bug Fixes
 - [x] Fix user linking bug - admin cannot link user as child, shows "User not found" error (fixed: dropdown now shows allUsers instead of parents)
 - [x] Fix Select.Item empty value error when clicking on tasks (changed empty string to 'all')
+- [x] Fix task visibility for child users - Лиза cannot see tasks assigned to her child profile (added getChildByUserId and updated child.list)
+- [x] Fix BAD_REQUEST error when creating child profile from user (cleaned orphaned parentChildren records)

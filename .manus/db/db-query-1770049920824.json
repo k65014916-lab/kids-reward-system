@@ -1,0 +1,18 @@
+{
+  "query": "SELECT id, name, userId FROM children; SELECT id, name FROM users WHERE status = 'child';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, name, userId FROM children; SELECT id, name FROM users WHERE status = 'child';",
+  "rows": [
+    {
+      "id": "60081",
+      "name": "Лиза",
+      "userId": "2"
+    }
+  ],
+  "messages": [
+    "id\tname",
+    "331135\tЛиза"
+  ],
+  "stdout": "id\tname\tuserId\n60081\tЛиза\t2\nid\tname\n331135\tЛиза\n",
+  "stderr": "",
+  "execution_time_ms": 72
+}

@@ -47,6 +47,12 @@ export const appRouter = router({
   // ============= CHILD ROUTES =============
   child: router({
     list: protectedProcedure.query(async ({ ctx }) => {
+      // If user is a child, return their own profile
+      if (ctx.user.status === 'child') {
+        const childProfile = await db.getChildByUserId(ctx.user.id);
+        return childProfile ? [childProfile] : [];
+      }
+      // If user is a parent/admin, return their children
       const parent = await db.getParentByUserId(ctx.user.id);
       if (!parent) return [];
       return await db.getChildrenByParent(parent.id);

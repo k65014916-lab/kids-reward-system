@@ -40,6 +40,7 @@ export type InsertParent = typeof parents.$inferInsert;
 export const children = mysqlTable("children", {
   id: int("id").autoincrement().primaryKey(),
   parentId: int("parentId").notNull(),
+  userId: int("userId"),  // Link to user account (for child login)
   name: varchar("name", { length: 255 }).notNull(),
   coinBalance: int("coinBalance").default(0).notNull(),
   rating: int("rating").default(0).notNull(),

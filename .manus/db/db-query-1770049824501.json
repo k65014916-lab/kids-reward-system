@@ -1,0 +1,25 @@
+{
+  "query": "SELECT * FROM tasks WHERE childId = 60081;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT * FROM tasks WHERE childId = 60081;",
+  "rows": [
+    {
+      "id": "150030",
+      "title": "оаал",
+      "description": "шошщш",
+      "coinReward": "10",
+      "type": "parent_created",
+      "deadline": "NULL",
+      "status": "available",
+      "childId": "60081",
+      "createdAt": "2026-02-02 16:19:34",
+      "updatedAt": "2026-02-02 16:19:34",
+      "completedAt": "NULL",
+      "imageUrl": "NULL",
+      "taskLink": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdescription\tcoinReward\ttype\tdeadline\tstatus\tchildId\tcreatedAt\tupdatedAt\tcompletedAt\timageUrl\ttaskLink\n150030\tоаал\tшошщш\t10\tparent_created\tNULL\tavailable\t60081\t2026-02-02 16:19:34\t2026-02-02 16:19:34\tNULL\tNULL\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 54
+}
