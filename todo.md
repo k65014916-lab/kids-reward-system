@@ -418,16 +418,16 @@
 - [x] All 11 tests passing
 
 
-## Feature: Purchase Effect with Neon Lightning & Congratulations Text
-- [x] Remove reward image from center
-- [x] Remove geometric shapes and borders
-- [x] Add neon lightning bolts (cyan/orange) radiating from center
-- [x] Add animated lightning strike effects with jagged paths
-- [x] Display "ПОЗДРАВЛЯЮ!" text in center with neon glow
-- [x] Make text pulsate and glow with cyan/orange gradient
+## Feature: Purchase Effect with Lightning, Image & Congratulations Text
+- [x] Add reward image back to center
+- [x] Position image above congratulations text
+- [x] Add neon glow around image (cyan/orange)
+- [x] Keep neon lightning bolts radiating from center
+- [x] Keep "ПОЗДРАВЛЯЮ!" text below image
 - [x] Keep particle effects and energy waves
 - [x] Keep sci-fi sound effects
-- [x] Add dynamic lightning generation every 15 frames
+- [x] Keep dynamic lightning generation
+- [x] Test layout with different image sizes
 - [x] All 11 tests passing
 
 

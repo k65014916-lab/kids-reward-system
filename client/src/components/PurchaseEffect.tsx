@@ -227,35 +227,51 @@ export function PurchaseEffect({ reward, onComplete }: { reward: any; onComplete
         </svg>
       </div>
 
-      {/* Center text - ПОЗДРАВЛЯЮ! */}
+      {/* Center content - Image + Text */}
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="relative">
-          {/* Text glow background */}
-          <div className="absolute inset-0 blur-3xl bg-gradient-to-r from-cyan-500 via-orange-500 to-cyan-500 opacity-60 animate-pulse"></div>
+        <div className="relative flex flex-col items-center gap-4">
+          {/* Reward image with neon glow */}
+          {reward?.imageUrl && (
+            <div className="relative w-48 h-48 rounded-lg overflow-hidden border-4 border-cyan-400 animate-pulse" style={{
+              boxShadow: `0 0 40px rgba(34, 211, 238, 1), 0 0 80px rgba(34, 211, 238, 0.6), inset 0 0 40px rgba(34, 211, 238, 0.3)`,
+            }}>
+              <img
+                src={reward.imageUrl}
+                alt={reward.title}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
 
-          {/* Main text */}
-          <div
-            className="relative text-center text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-cyan-400 to-orange-400 animate-pulse"
-            style={{
-              textShadow: `
-                0 0 20px rgba(34, 211, 238, 0.8),
-                0 0 40px rgba(34, 211, 238, 0.6),
-                0 0 60px rgba(249, 115, 22, 0.6),
-                0 0 80px rgba(249, 115, 22, 0.4)
-              `,
-              letterSpacing: "0.1em",
-            }}
-          >
-            ПОЗДРАВЛЯЮ!
+          {/* Congratulations text */}
+          <div className="relative">
+            {/* Text glow background */}
+            <div className="absolute inset-0 blur-3xl bg-gradient-to-r from-cyan-500 via-orange-500 to-cyan-500 opacity-60 animate-pulse"></div>
+
+            {/* Main text */}
+            <div
+              className="relative text-center text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-cyan-400 to-orange-400 animate-pulse"
+              style={{
+                textShadow: `
+                  0 0 20px rgba(34, 211, 238, 0.8),
+                  0 0 40px rgba(34, 211, 238, 0.6),
+                  0 0 60px rgba(249, 115, 22, 0.6),
+                  0 0 80px rgba(249, 115, 22, 0.4)
+                `,
+                letterSpacing: "0.1em",
+              }}
+            >
+              ПОЗДРАВЛЯЮ!
+            </div>
+
+            {/* Pulsing border around text */}
+            <div
+              className="absolute -inset-8 border-2 border-cyan-400 rounded-lg animate-pulse"
+              style={{
+                boxShadow: `0 0 30px rgba(34, 211, 238, 0.8), inset 0 0 30px rgba(34, 211, 238, 0.4)`,
+              }}
+            ></div>
           </div>
-
-          {/* Pulsing border around text */}
-          <div
-            className="absolute -inset-8 border-2 border-cyan-400 rounded-lg animate-pulse"
-            style={{
-              boxShadow: `0 0 30px rgba(34, 211, 238, 0.8), inset 0 0 30px rgba(34, 211, 238, 0.4)`,
-            }}
-          ></div>
         </div>
       </div>
 
