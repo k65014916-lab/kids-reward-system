@@ -28,10 +28,12 @@ import { useState } from "react";
 import { RewardForm } from "@/components/RewardForm";
 import { useAuth } from "@/_core/hooks/useAuth";
 import Layout from "@/components/Layout";
+import { RankUpNotification } from "@/components/RankUpNotification";
 
 export default function ParentPanel() {
   const { user } = useAuth();
   const utils = trpc.useUtils();
+  const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
 
   // Redirect if not admin
   if (user?.role !== "admin") {
@@ -94,6 +96,7 @@ export default function ParentPanel() {
 function RewardsManagement() {
   const { data: rewards } = trpc.reward.list.useQuery();
   const utils = trpc.useUtils();
+  const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
 
   const deleteRewardMutation = trpc.reward.delete.useMutation({
     onSuccess: () => {
@@ -171,6 +174,7 @@ function RewardsManagement() {
 function TasksManagement() {
   const { data: tasks } = trpc.task.list.useQuery();
   const utils = trpc.useUtils();
+  const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
 
   const deleteTaskMutation = trpc.task.delete.useMutation({
     onSuccess: () => {
@@ -387,12 +391,16 @@ function TaskForm({ onSuccess }: { onSuccess: () => void }) {
 function TaskVerification() {
   const { data: tasks } = trpc.task.listPendingProofs.useQuery();
   const utils = trpc.useUtils();
+  const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
   const [expandedTaskId, setExpandedTaskId] = useState<number | null>(null);
 
   const verifyMutation = trpc.task.verify.useMutation({
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast.success("Task verified!");
       utils.task.listPendingProofs.invalidate();
+      if (data.rankUp) {
+        setRankUpNotification({ show: true, rankIndex: data.newRankIndex });
+      }
     },
     onError: (error) => toast.error(error.message),
   });
@@ -406,28 +414,36 @@ function TaskVerification() {
   }
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl text-primary">VERIFY COMPLETED TASKS</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {tasks.map((task) => (
-          <TaskVerificationCard
-            key={task.id}
-            task={task}
-            isExpanded={expandedTaskId === task.id}
-            onToggleExpand={() =>
-              setExpandedTaskId(expandedTaskId === task.id ? null : task.id)
-            }
-            onApprove={(taskId) =>
-              verifyMutation.mutate({ taskId, approved: true })
-            }
-            onReject={(taskId) =>
-              verifyMutation.mutate({ taskId, approved: false })
-            }
-            isVerifying={verifyMutation.isPending}
-          />
-        ))}
+    <>
+      <RankUpNotification
+        rankIndex={rankUpNotification.rankIndex}
+        isVisible={rankUpNotification.show}
+        onClose={() => setRankUpNotification({ show: false, rankIndex: 0 })}
+      />
+
+      <div className="space-y-4">
+        <h2 className="text-xl text-primary">VERIFY COMPLETED TASKS</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {tasks.map((task) => (
+            <TaskVerificationCard
+              key={task.id}
+              task={task}
+              isExpanded={expandedTaskId === task.id}
+              onToggleExpand={() =>
+                setExpandedTaskId(expandedTaskId === task.id ? null : task.id)
+              }
+              onApprove={(taskId) =>
+                verifyMutation.mutate({ taskId, approved: true })
+              }
+              onReject={(taskId) =>
+                verifyMutation.mutate({ taskId, approved: false })
+              }
+              isVerifying={verifyMutation.isPending}
+            />
+          ))}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -530,6 +546,7 @@ function CoinsManagement() {
   const [operation, setOperation] = useState<"add" | "subtract">("add");
   const { data: children } = trpc.child.list.useQuery();
   const utils = trpc.useUtils();
+  const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
 
   const addCoinsMutation = trpc.transaction.manual.useMutation({
     onSuccess: () => {
@@ -619,6 +636,7 @@ function SettingsManagement() {
   const [exchangeRate, setExchangeRate] = useState("");
   const { data: settings } = trpc.settings.get.useQuery({ key: "exchange_rate" });
   const utils = trpc.useUtils();
+  const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
 
   const updateSettingMutation = trpc.settings.set.useMutation({
     onSuccess: () => {

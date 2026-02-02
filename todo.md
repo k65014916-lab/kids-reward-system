@@ -163,3 +163,9 @@
 - [x] Remove rank card from home page
 - [x] Move thin progress bar to Your Progress section
 - [x] Remove wavy progress bar from between nav and content
+
+## Rank-Up Notifications
+- [x] Create rank-up notification component with congratulations message
+- [x] Update verify mutation to detect rank changes and trigger notifications
+- [x] Add notification display to layout
+- [x] Test rank-up notifications with different ranks
