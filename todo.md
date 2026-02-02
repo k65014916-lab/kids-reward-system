@@ -240,3 +240,4 @@
 
 ## Bug Fixes
 - [x] Fix user linking bug - admin cannot link user as child, shows "User not found" error (fixed: dropdown now shows allUsers instead of parents)
+- [x] Fix Select.Item empty value error when clicking on tasks (changed empty string to 'all')

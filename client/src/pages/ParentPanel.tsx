@@ -270,12 +270,12 @@ function TasksManagement() {
         <Card className="pixel-border">
           <CardContent className="pt-6">
             <Label>Filter by Child</Label>
-            <Select value={selectedChildId?.toString() || ""} onValueChange={(v) => setSelectedChildId(v ? Number(v) : null)}>
+            <Select value={selectedChildId?.toString() || "all"} onValueChange={(v) => setSelectedChildId(v === "all" ? null : Number(v))}>
               <SelectTrigger>
                 <SelectValue placeholder="All children" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All children</SelectItem>
+                <SelectItem value="all">All children</SelectItem>
                 {children.map((child) => (
                   <SelectItem key={child.id} value={child.id.toString()}>
                     {child.name}
