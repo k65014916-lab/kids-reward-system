@@ -79,7 +79,8 @@
 - [x] Optimize all dialogs for mobile screens
 - [x] Test all dialogs on mobile viewport
 
-## Dialog Positioning Issues (Follow-up)
+## Dialog Positioning Issues (Follow-up) - FINAL FIX
 - [x] Fix Add Task dialog going off-screen on mobile (left side cut off)
 - [x] Ensure all dialogs fit within viewport with proper margins
 - [x] Test on various mobile screen sizes
+- [x] Remove conflicting global CSS and rely on Tailwind classes in DialogContent
