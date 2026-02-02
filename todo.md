@@ -143,3 +143,11 @@
 - [x] Update task form to allow image upload and link input
 - [x] Display images and links in task cards
 - [x] Test image upload and link functionality
+
+## Rating and Rank System
+- [x] Update database schema to add rating and rank fields to children table
+- [x] Create rank calculation logic with 32 ranks and exponential progression
+- [x] Update task verification to add/subtract rating points
+- [x] Display rating and rank on child profile
+- [x] Display rank progress bar on home page
+- [x] Test rank progression and level up notifications

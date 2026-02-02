@@ -25,6 +25,8 @@ export const children = mysqlTable("children", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
   coinBalance: int("coinBalance").default(0).notNull(),
+  rating: int("rating").default(0).notNull(),
+  rank: int("rank").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

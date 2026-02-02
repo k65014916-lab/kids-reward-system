@@ -369,3 +369,32 @@ export async function updateTaskProofStatus(taskId: number, status: 'submitted' 
   
   await db.update(taskProofs).set({ status, reviewedAt: new Date() }).where(eq(taskProofs.taskId, taskId));
 }
+
+export async function updateChildRating(childId: number, ratingDelta: number): Promise<{ oldRating: number; newRating: number; oldRank: number; newRank: number; rankUp: boolean }> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const child = await getChildById(childId);
+  if (!child) throw new Error("Child not found");
+  
+  const oldRating = child.rating;
+  const newRating = Math.max(0, oldRating + ratingDelta);
+  const oldRank = child.rank;
+  
+  // Calculate new rank based on rating
+  const { getRankNumber } = await import("../shared/ranks");
+  const newRank = getRankNumber(newRating);
+  
+  await db.update(children).set({ 
+    rating: newRating,
+    rank: newRank
+  }).where(eq(children.id, childId));
+  
+  return {
+    oldRating,
+    newRating,
+    oldRank,
+    newRank,
+    rankUp: newRank > oldRank
+  };
+}

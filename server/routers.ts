@@ -324,11 +324,17 @@ export const appRouter = router({
         }
         
         if (input.approved) {
-          // Award coins
+          // Award coins and rating
           const child = await db.getChildById(task.childId!);
           if (child) {
             const newBalance = child.coinBalance + task.coinReward;
             await db.updateChildBalance(child.id, newBalance);
+            
+            // Import rating constants
+            const { TASK_COMPLETION_POINTS } = await import("../shared/ranks");
+            
+            // Update rating
+            const ratingUpdate = await db.updateChildRating(child.id, TASK_COMPLETION_POINTS);
             
             await db.createTransaction({
               childId: child.id,
@@ -337,6 +343,16 @@ export const appRouter = router({
               description: `Completed task: ${task.title}`,
               relatedTaskId: task.id,
             });
+            
+            // Notify if rank up
+            if (ratingUpdate.rankUp) {
+              const { getRankName } = await import("../shared/ranks");
+              const newRankName = getRankName(ratingUpdate.newRating);
+              await notifyOwner({
+                title: `${child.name} reached new rank!`,
+                content: `${child.name} has been promoted to ${newRankName}! Rating: ${ratingUpdate.newRating}`
+              });
+            }
           }
           
           await db.updateTask(input.taskId, { status: 'verified' });
@@ -344,6 +360,13 @@ export const appRouter = router({
           // Update proof status to approved
           await db.updateTaskProofStatus(input.taskId, 'approved');
         } else {
+          // Deduct rating points
+          const child = await db.getChildById(task.childId!);
+          if (child) {
+            const { TASK_REJECTION_POINTS } = await import("../shared/ranks");
+            await db.updateChildRating(child.id, TASK_REJECTION_POINTS);
+          }
+          
           // Return task to available status so child can redo it
           await db.updateTask(input.taskId, { status: 'available' });
           
