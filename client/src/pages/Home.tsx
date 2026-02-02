@@ -2,13 +2,32 @@ import Layout from "@/components/Layout";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Coins, Gift, ListTodo, TrendingUp } from "lucide-react";
-import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { GalaxyShooter, GameBanner } from "@/components/GalaxyShooter";
+import { toast } from "sonner";
 
 export default function Home() {
   const { data: childrenList } = trpc.child.list.useQuery();
   const { data: rewards } = trpc.reward.list.useQuery();
   const { data: tasks } = trpc.task.list.useQuery();
+  const { data: gameStats } = trpc.game.getStats.useQuery();
+  
+  const [isPlayingGame, setIsPlayingGame] = useState(false);
+  
+  const utils = trpc.useUtils();
+  
+  const earnCoinsMutation = trpc.game.earnCoins.useMutation({
+    onSuccess: () => {
+      utils.child.list.invalidate();
+      utils.transaction.listAll.invalidate();
+    },
+  });
+  
+  const updateHighScoreMutation = trpc.game.updateHighScore.useMutation({
+    onSuccess: () => {
+      utils.game.getStats.invalidate();
+    },
+  });
   
   const firstChild = childrenList?.[0];
   const availableTasks = tasks?.filter(t => t.status === "available") || [];
@@ -34,6 +53,25 @@ export default function Home() {
       color: "text-accent",
     },
   ];
+
+  const handleGameEnd = async (score: number, coinsEarned: number) => {
+    // Update high score if needed
+    if (score > (gameStats?.highScore || 0)) {
+      await updateHighScoreMutation.mutateAsync({ score });
+    }
+    
+    // Add earned coins to child's balance
+    if (coinsEarned > 0 && firstChild) {
+      await earnCoinsMutation.mutateAsync({
+        childId: firstChild.id,
+        score: score,
+        coinsEarned: coinsEarned,
+      });
+      toast.success(`+${coinsEarned} coins earned from Galaxy Shooter!`);
+    }
+    
+    setIsPlayingGame(false);
+  };
 
   return (
     <Layout>
@@ -71,41 +109,21 @@ export default function Home() {
           })}
         </div>
 
-        {/* Quick Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card className="pixel-border-primary bg-primary/10">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-primary">
-                <ListTodo className="w-5 h-5" />
-                Start Earning
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                Browse available tasks and start completing them to earn coins!
-              </p>
-              <Button asChild variant="default" className="w-full">
-                <Link href="/tasks">View Tasks</Link>
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card className="pixel-border bg-accent/10">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-accent">
-                <Gift className="w-5 h-5" />
-                Claim Rewards
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                Check out the reward store and see what you can claim with your coins!
-              </p>
-              <Button asChild variant="outline" className="w-full bg-transparent">
-                <Link href="/rewards">Browse Rewards</Link>
-              </Button>
-            </CardContent>
-          </Card>
+        {/* Galaxy Shooter Game Section */}
+        <div className="w-full">
+          {isPlayingGame ? (
+            <div className="h-[500px] md:h-[600px]">
+              <GalaxyShooter 
+                onGameEnd={handleGameEnd}
+                highScore={gameStats?.highScore || 0}
+              />
+            </div>
+          ) : (
+            <GameBanner 
+              onPlay={() => setIsPlayingGame(true)}
+              highScore={gameStats?.highScore || 0}
+            />
+          )}
         </div>
 
         {/* Recent Activity Preview */}
@@ -131,6 +149,12 @@ export default function Home() {
                   <span className="text-muted-foreground">Rewards in Store:</span>
                   <span className="text-accent">{availableRewards.length}</span>
                 </div>
+                {gameStats?.highScore ? (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Game High Score:</span>
+                    <span className="text-yellow-500">{gameStats.highScore}</span>
+                  </div>
+                ) : null}
               </div>
             </CardContent>
           </Card>

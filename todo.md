@@ -37,3 +37,15 @@
 ## Deployment
 - [x] Save checkpoint
 - [x] Deliver to user
+
+## Galaxy Shooter Game
+- [x] Create Galaxy Shooter game component with HTML5 Canvas
+- [x] Implement player ship controls (touch/keyboard)
+- [x] Add enemy ships with movement patterns
+- [x] Implement shooting mechanics and collision detection
+- [x] Add score system and game over logic
+- [x] Create game banner with PLAY button on Home page
+- [x] Replace "Start Earning" and "Claim Rewards" cards with game banner
+- [x] Integrate coin earning (1 coin per 500 points)
+- [x] Save high scores to database
+- [x] Add 8-bit pixel art graphics matching app theme

@@ -350,6 +350,61 @@ export const appRouter = router({
       }),
   }),
 
+  // ============= GAME ROUTES =============
+  game: router({
+    getStats: publicProcedure.query(async () => {
+      const highScore = await db.getSetting('game_high_score');
+      const totalGamesPlayed = await db.getSetting('game_total_played');
+      return {
+        highScore: highScore ? parseInt(highScore) : 0,
+        totalGamesPlayed: totalGamesPlayed ? parseInt(totalGamesPlayed) : 0,
+      };
+    }),
+    
+    updateHighScore: publicProcedure
+      .input(z.object({ score: z.number() }))
+      .mutation(async ({ input }) => {
+        const currentHighScore = await db.getSetting('game_high_score');
+        const current = currentHighScore ? parseInt(currentHighScore) : 0;
+        
+        if (input.score > current) {
+          await db.setSetting('game_high_score', input.score.toString());
+        }
+        
+        // Increment games played
+        const totalPlayed = await db.getSetting('game_total_played');
+        const total = totalPlayed ? parseInt(totalPlayed) : 0;
+        await db.setSetting('game_total_played', (total + 1).toString());
+        
+        return { success: true, newHighScore: input.score > current };
+      }),
+    
+    earnCoins: publicProcedure
+      .input(z.object({
+        childId: z.number(),
+        score: z.number(),
+        coinsEarned: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        if (input.coinsEarned <= 0) return { success: true, coinsAdded: 0 };
+        
+        const child = await db.getChildById(input.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        
+        const newBalance = child.coinBalance + input.coinsEarned;
+        await db.updateChildBalance(input.childId, newBalance);
+        
+        await db.createTransaction({
+          childId: input.childId,
+          amount: input.coinsEarned,
+          type: 'game_reward',
+          description: `Galaxy Shooter - Score: ${input.score}`,
+        });
+        
+        return { success: true, coinsAdded: input.coinsEarned };
+      }),
+  }),
+
   // ============= SETTINGS ROUTES =============
   settings: router({
     get: publicProcedure

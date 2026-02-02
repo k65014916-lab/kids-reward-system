@@ -76,7 +76,7 @@ export const transactions = mysqlTable("transactions", {
   id: int("id").autoincrement().primaryKey(),
   childId: int("childId").notNull(),
   amount: int("amount").notNull(), // positive for credit, negative for debit
-  type: mysqlEnum("type", ["task_completion", "manual_credit", "manual_debit", "reward_claim", "penalty"]).notNull(),
+  type: mysqlEnum("type", ["task_completion", "manual_credit", "manual_debit", "reward_claim", "penalty", "game_reward"]).notNull(),
   description: text("description").notNull(),
   relatedTaskId: int("relatedTaskId"),
   relatedRewardId: int("relatedRewardId"),
