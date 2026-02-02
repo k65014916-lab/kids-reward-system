@@ -31,6 +31,7 @@ import Layout from "@/components/Layout";
 import { RankUpNotification } from "@/components/RankUpNotification";
 import { RewardVerification } from "./RewardVerification";
 import ParentProfile from "./ParentProfile";
+import ParentDashboard from "./ParentDashboard";
 
 export default function ParentPanel() {
   const { user, logout } = useAuth();
@@ -68,7 +69,8 @@ export default function ParentPanel() {
         </div>
 
         <Tabs defaultValue="rewards" className="w-full">
-          <TabsList className={`grid w-full ${user?.role === 'admin' ? 'grid-cols-7' : 'grid-cols-6'}`}>
+          <TabsList className={`grid w-full ${user?.role === 'admin' ? 'grid-cols-8' : 'grid-cols-7'}`}>
+            <TabsTrigger value="dashboard">DASHBOARD</TabsTrigger>
             <TabsTrigger value="profile">PROFILE</TabsTrigger>
             <TabsTrigger value="rewards">REWARDS</TabsTrigger>
             <TabsTrigger value="tasks">TASKS</TabsTrigger>
@@ -78,6 +80,9 @@ export default function ParentPanel() {
             {user?.role === 'admin' && <TabsTrigger value="admin">ADMIN</TabsTrigger>}
           </TabsList>
 
+          <TabsContent value="dashboard">
+            <ParentDashboard />
+          </TabsContent>
           <TabsContent value="profile">
             <ParentProfile />
           </TabsContent>

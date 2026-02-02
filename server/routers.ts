@@ -140,6 +140,21 @@ export const appRouter = router({
         await db.assignChildToParent(input.parentId, child.id);
         return child;
       }),
+
+    getAnalytics: protectedProcedure
+      .input(z.object({ childId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN' });
+        const rel = await db.getParentChildRelationship(parent.id, input.childId);
+        if (!rel) throw new TRPCError({ code: 'FORBIDDEN' });
+        const child = await db.getChildById(input.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND' });
+        const tasks = await db.getTasksByChild(input.childId);
+        const completedCount = tasks.filter(t => t.status === 'completed').length;
+        const pendingCount = tasks.filter(t => t.status === 'available' || t.status === 'selected').length;
+        return { childId: child.id, name: child.name, coinBalance: child.coinBalance, rating: child.rating, rank: child.rank, totalTasks: tasks.length, completedTasks: completedCount, pendingTasks: pendingCount };
+      }),
   }),
 
   // ============= REWARD ROUTES =============
