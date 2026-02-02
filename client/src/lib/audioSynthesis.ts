@@ -1,5 +1,5 @@
 /**
- * Audio synthesis for sci-fi sound effects
+ * Audio synthesis for celebratory sound effects
  * Uses Web Audio API to generate sounds programmatically
  */
 
@@ -13,119 +13,51 @@ function getAudioContext(): AudioContext {
 }
 
 /**
- * Play energy surge sound - ascending frequency sweep
- * Used at the start of purchase animation
+ * Play triumphant fanfare - ascending major chord
+ * Used at the start of achievement animation
  */
-export function playSurgeSound(duration: number = 0.5) {
+export function playFanfareSound(duration: number = 0.6) {
   try {
     const ctx = getAudioContext();
     const now = ctx.currentTime;
     
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    
-    // Frequency sweep from 200Hz to 800Hz
-    osc.frequency.setValueAtTime(200, now);
-    osc.frequency.exponentialRampToValueAtTime(800, now + duration);
-    
-    // Volume envelope
-    gain.gain.setValueAtTime(0.3, now);
-    gain.gain.exponentialRampToValueAtTime(0.05, now + duration);
-    
-    osc.start(now);
-    osc.stop(now + duration);
-  } catch (e) {
-    console.warn("Audio synthesis not available:", e);
-  }
-}
-
-/**
- * Play digital chime sound - bright, resonant tone
- * Used for confirmation of purchase
- */
-export function playChimeSound(delay: number = 0.3, duration: number = 0.5) {
-  try {
-    const ctx = getAudioContext();
-    const now = ctx.currentTime + delay;
-    
-    // Main tone
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
+    // Create three oscillators for major chord (C-E-G)
+    const osc1 = ctx.createOscillator(); // C5 (261.63 Hz)
+    const osc2 = ctx.createOscillator(); // E5 (329.63 Hz)
+    const osc3 = ctx.createOscillator(); // G5 (392 Hz)
     const gain = ctx.createGain();
     
     osc1.connect(gain);
     osc2.connect(gain);
+    osc3.connect(gain);
     gain.connect(ctx.destination);
     
-    // Two frequencies for richer sound
-    osc1.frequency.setValueAtTime(1046.5, now); // C6
-    osc2.frequency.setValueAtTime(1318.5, now); // E6
+    // Set frequencies for major chord
+    osc1.frequency.setValueAtTime(261.63, now);
+    osc2.frequency.setValueAtTime(329.63, now);
+    osc3.frequency.setValueAtTime(392, now);
     
-    // Volume envelope - quick attack, slow decay
-    gain.gain.setValueAtTime(0.4, now);
-    gain.gain.exponentialRampToValueAtTime(0.05, now + duration);
+    // Volume envelope - quick attack, medium decay
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.4, now + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.1, now + duration);
     
     osc1.start(now);
     osc2.start(now);
+    osc3.start(now);
     osc1.stop(now + duration);
     osc2.stop(now + duration);
+    osc3.stop(now + duration);
   } catch (e) {
     console.warn("Audio synthesis not available:", e);
   }
 }
 
 /**
- * Play wave expansion whoosh sound
- * Used when energy waves expand outward
+ * Play sparkle/twinkle sound - high frequency burst
+ * Used for confetti and celebratory moments
  */
-export function playWhooshSound(delay: number = 0.5, duration: number = 0.4) {
-  try {
-    const ctx = getAudioContext();
-    const now = ctx.currentTime + delay;
-    
-    // Use noise for whoosh effect
-    const bufferSize = ctx.sampleRate * duration;
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    
-    // Generate white noise
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
-    
-    const source = ctx.createBufferSource();
-    const gain = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
-    
-    source.buffer = buffer;
-    source.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    
-    // Filter to make it sound more whoosh-like
-    filter.type = "highpass";
-    filter.frequency.setValueAtTime(800, now);
-    filter.frequency.exponentialRampToValueAtTime(2000, now + duration);
-    
-    // Volume envelope
-    gain.gain.setValueAtTime(0.25, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
-    
-    source.start(now);
-    source.stop(now + duration);
-  } catch (e) {
-    console.warn("Audio synthesis not available:", e);
-  }
-}
-
-/**
- * Play power-up sound - ascending tones
- * Used for energy wave pulses
- */
-export function playPowerUpSound(delay: number = 0.5, duration: number = 0.3) {
+export function playSparkleSound(delay: number = 0.2, duration: number = 0.3) {
   try {
     const ctx = getAudioContext();
     const now = ctx.currentTime + delay;
@@ -136,13 +68,13 @@ export function playPowerUpSound(delay: number = 0.5, duration: number = 0.3) {
     osc.connect(gain);
     gain.connect(ctx.destination);
     
-    // Quick frequency sweep up
-    osc.frequency.setValueAtTime(400, now);
-    osc.frequency.exponentialRampToValueAtTime(1200, now + duration);
+    // High frequency sparkle (C7 - 2093 Hz)
+    osc.frequency.setValueAtTime(2093, now);
+    osc.frequency.exponentialRampToValueAtTime(3000, now + duration * 0.7);
     
     // Quick attack, quick decay
-    gain.gain.setValueAtTime(0.35, now);
-    gain.gain.exponentialRampToValueAtTime(0.02, now + duration);
+    gain.gain.setValueAtTime(0.3, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
     
     osc.start(now);
     osc.stop(now + duration);
@@ -152,27 +84,164 @@ export function playPowerUpSound(delay: number = 0.5, duration: number = 0.3) {
 }
 
 /**
- * Play complete sci-fi sound sequence for purchase animation
- * Coordinates all sounds with proper timing
+ * Play confetti burst sound - cheerful upward sweep
+ * Used when confetti explodes
+ */
+export function playConfettiBurstSound(delay: number = 0.3, duration: number = 0.4) {
+  try {
+    const ctx = getAudioContext();
+    const now = ctx.currentTime + delay;
+    
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    
+    // Cheerful upward sweep (G4 to G5)
+    osc.frequency.setValueAtTime(392, now);
+    osc.frequency.exponentialRampToValueAtTime(784, now + duration);
+    
+    // Volume envelope
+    gain.gain.setValueAtTime(0.35, now);
+    gain.gain.exponentialRampToValueAtTime(0.05, now + duration);
+    
+    osc.start(now);
+    osc.stop(now + duration);
+  } catch (e) {
+    console.warn("Audio synthesis not available:", e);
+  }
+}
+
+/**
+ * Play success bell - pleasant resonant tone
+ * Used for confirmation and celebration
+ */
+export function playSuccessBellSound(delay: number = 0.5, duration: number = 0.8) {
+  try {
+    const ctx = getAudioContext();
+    const now = ctx.currentTime + delay;
+    
+    // Create multiple oscillators for bell-like sound
+    const osc1 = ctx.createOscillator(); // Fundamental
+    const osc2 = ctx.createOscillator(); // Harmonic
+    const osc3 = ctx.createOscillator(); // Overtone
+    const gain = ctx.createGain();
+    
+    osc1.connect(gain);
+    osc2.connect(gain);
+    osc3.connect(gain);
+    gain.connect(ctx.destination);
+    
+    // Bell frequencies (D5, A5, D6)
+    osc1.frequency.setValueAtTime(587.33, now);
+    osc2.frequency.setValueAtTime(880, now);
+    osc3.frequency.setValueAtTime(1174.66, now);
+    
+    // Volume envelope - slow decay for bell resonance
+    gain.gain.setValueAtTime(0.3, now);
+    gain.gain.exponentialRampToValueAtTime(0.02, now + duration);
+    
+    osc1.start(now);
+    osc2.start(now);
+    osc3.start(now);
+    osc1.stop(now + duration);
+    osc2.stop(now + duration);
+    osc3.stop(now + duration);
+  } catch (e) {
+    console.warn("Audio synthesis not available:", e);
+  }
+}
+
+/**
+ * Play celebratory chime cascade - descending tones
+ * Used for achievement unlocks
+ */
+export function playChimeCascadeSound(delay: number = 0.1) {
+  try {
+    // Play a cascade of chimes descending
+    const frequencies = [1046.5, 932.33, 830.61, 739.99]; // C6, A5, G#5, F#5
+    
+    frequencies.forEach((freq, index) => {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime + delay + (index * 0.1);
+      
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      
+      osc.frequency.setValueAtTime(freq, now);
+      
+      // Each chime gets shorter
+      const duration = 0.4 - (index * 0.08);
+      gain.gain.setValueAtTime(0.3, now);
+      gain.gain.exponentialRampToValueAtTime(0.05, now + duration);
+      
+      osc.start(now);
+      osc.stop(now + duration);
+    });
+  } catch (e) {
+    console.warn("Audio synthesis not available:", e);
+  }
+}
+
+/**
+ * Play complete celebratory sequence for achievement animation
+ * Coordinates all sounds with proper timing for festive feel
+ */
+export function playAchievementSequence() {
+  try {
+    // Triumphant fanfare at start (0-0.6s)
+    playFanfareSound(0.6);
+    
+    // Success bell confirmation (0.5-1.3s)
+    playSuccessBellSound(0.5, 0.8);
+    
+    // Chime cascade for achievement (0.1-0.5s)
+    playChimeCascadeSound(0.1);
+    
+    // Sparkle sounds for confetti
+    playSparkleSound(0.3, 0.3);
+    playSparkleSound(0.6, 0.3);
+    playSparkleSound(0.9, 0.3);
+    playSparkleSound(1.2, 0.3);
+    
+    // Confetti burst sounds
+    playConfettiBurstSound(0.4, 0.4);
+    playConfettiBurstSound(1.0, 0.4);
+    playConfettiBurstSound(1.6, 0.4);
+  } catch (e) {
+    console.warn("Failed to play achievement sequence:", e);
+  }
+}
+
+/**
+ * Play celebratory purchase sequence - festive version
+ * Used for reward purchases with confetti
  */
 export function playPurchaseSequence() {
   try {
-    // Initial energy surge (0-0.5s)
-    playSurgeSound(0.5);
+    // Triumphant fanfare (0-0.6s)
+    playFanfareSound(0.6);
     
-    // Digital chime confirmation (0.3-0.8s)
-    playChimeSound(0.3, 0.5);
+    // Chime cascade (0.1-0.5s)
+    playChimeCascadeSound(0.1);
     
-    // Wave expansion whooshes
-    playWhooshSound(0.5, 0.4);  // First wave
-    playWhooshSound(1.0, 0.4);  // Second wave
-    playWhooshSound(1.5, 0.4);  // Third wave
-    playWhooshSound(2.0, 0.4);  // Fourth wave
+    // Sparkle sounds for confetti
+    playSparkleSound(0.4, 0.3);
+    playSparkleSound(0.7, 0.3);
+    playSparkleSound(1.0, 0.3);
+    playSparkleSound(1.3, 0.3);
     
-    // Power-up pulses with waves
-    playPowerUpSound(0.6, 0.3);
-    playPowerUpSound(1.1, 0.3);
-    playPowerUpSound(1.6, 0.3);
+    // Confetti burst sounds
+    playConfettiBurstSound(0.5, 0.4);
+    playConfettiBurstSound(1.1, 0.4);
+    playConfettiBurstSound(1.7, 0.4);
+    
+    // Success bell at end (0.8-1.6s)
+    playSuccessBellSound(0.8, 0.8);
   } catch (e) {
     console.warn("Failed to play purchase sequence:", e);
   }

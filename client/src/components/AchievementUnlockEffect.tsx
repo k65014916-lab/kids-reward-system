@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { playPurchaseSequence, resumeAudioContext } from "@/lib/audioSynthesis";
+import { playAchievementSequence, resumeAudioContext } from "@/lib/audioSynthesis";
 
 interface Particle {
   id: number;
@@ -58,9 +58,9 @@ export function AchievementUnlockEffect({
       return;
     }
 
-    // Resume audio context and play sound sequence
+    // Resume audio context and play celebratory sound sequence
     resumeAudioContext();
-    playPurchaseSequence();
+    playAchievementSequence();
 
     // Generate gold and silver particles
     const newParticles: Particle[] = Array.from({ length: 200 }, (_, i) => {
