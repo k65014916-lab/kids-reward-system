@@ -1,0 +1,25 @@
+{
+  "query": "SELECT COUNT(*) as parent_count FROM parents; SELECT COUNT(*) as child_count FROM children; SELECT COUNT(*) as rel_count FROM parentChildren;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT COUNT(*) as parent_count FROM parents; SELECT COUNT(*) as child_count FROM children; SELECT COUNT(*) as rel_count FROM parentChildren;",
+  "rows": [
+    {
+      "parent_count": "2"
+    },
+    {
+      "parent_count": "child_count"
+    },
+    {
+      "parent_count": "0"
+    },
+    {
+      "parent_count": "rel_count"
+    },
+    {
+      "parent_count": "18"
+    }
+  ],
+  "messages": [],
+  "stdout": "parent_count\n2\nchild_count\n0\nrel_count\n18\n",
+  "stderr": "",
+  "execution_time_ms": 65
+}

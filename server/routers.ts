@@ -91,6 +91,30 @@ export const appRouter = router({
       if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
       return await db.getChildById(ctx.user.id);
     }),
+    
+    createFromUser: adminProcedure
+      .input(z.object({
+        userId: z.number(),
+        parentId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const user = await db.getUserById(input.userId);
+        if (!user) throw new TRPCError({ code: 'NOT_FOUND', message: 'User not found' });
+        
+        const parent = await db.getParentById(input.parentId);
+        if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent not found' });
+        
+        const child = await db.createChild({
+          parentId: input.parentId,
+          name: user.name || 'Child',
+          coinBalance: 0,
+          rating: 0,
+          rank: 1,
+        });
+        
+        await db.assignChildToParent(input.parentId, child.id);
+        return child;
+      }),
   }),
 
   // ============= REWARD ROUTES =============

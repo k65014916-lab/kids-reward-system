@@ -1,7 +1,7 @@
 import { eq, desc, and, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
-  InsertUser, users, 
+  InsertUser, User, users, 
   parents, Parent, InsertParent,
   children, InsertChild, Child,
   rewards, InsertReward, Reward,
@@ -512,4 +512,13 @@ export async function getAllParents(): Promise<Parent[]> {
   if (!db) return [];
   
   return await db.select().from(parents).orderBy(desc(parents.createdAt));
+}
+
+
+export async function getUserById(userId: number): Promise<User | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  return result[0];
 }

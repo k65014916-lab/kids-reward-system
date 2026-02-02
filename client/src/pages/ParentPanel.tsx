@@ -704,7 +704,19 @@ function AdminManagement() {
   const utils = trpc.useUtils();
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [parentChildren, setParentChildren] = useState<any[]>([]);
+  
+  const createFromUserMutation = trpc.child.createFromUser.useMutation({
+    onSuccess: () => {
+      toast.success("Child profile created and assigned!");
+      setSelectedUserId(null);
+      setSelectedParentId(null);
+      utils.child.list.invalidate();
+      utils.admin.listAllParents.invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
 
   const assignMutation = trpc.admin.assignChildToParent.useMutation({
     onSuccess: () => {
@@ -745,6 +757,14 @@ function AdminManagement() {
 
   const handleRemoveChild = (parentId: number, childId: number) => {
     removeMutation.mutate({ parentId, childId });
+  };
+  
+  const handleCreateFromUser = () => {
+    if (!selectedParentId || !selectedUserId) {
+      toast.error("Please select both parent and user");
+      return;
+    }
+    createFromUserMutation.mutate({ parentId: selectedParentId, userId: selectedUserId });
   };
 
   return (
@@ -791,6 +811,52 @@ function AdminManagement() {
           <Button onClick={handleAssignChild} disabled={!selectedParentId || !selectedChildId} className="w-full">
             <Plus className="w-4 h-4 mr-2" />
             Assign Child to Parent
+          </Button>
+        </CardContent>
+      </Card>
+      
+      <Card className="pixel-border">
+        <CardHeader>
+          <CardTitle className="text-primary">👤 CREATE CHILD PROFILE FROM USER</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label>Select Parent</Label>
+              <Select value={selectedParentId?.toString() || ""} onValueChange={(v) => setSelectedParentId(Number(v))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose parent..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {parents?.map((parent) => (
+                    <SelectItem key={parent.id} value={parent.id.toString()}>
+                      {parent.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <Label>Select User to Convert</Label>
+              <Select value={selectedUserId?.toString() || ""} onValueChange={(v) => setSelectedUserId(Number(v))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose user..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {parents?.map((parent) => (
+                    <SelectItem key={parent.id} value={parent.id.toString()}>
+                      {parent.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          
+          <Button onClick={handleCreateFromUser} disabled={!selectedParentId || !selectedUserId} className="w-full">
+            <Plus className="w-4 h-4 mr-2" />
+            Create Child Profile
           </Button>
         </CardContent>
       </Card>
