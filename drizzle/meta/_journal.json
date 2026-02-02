@@ -43,6 +43,13 @@
       "when": 1770032680679,
       "tag": "0005_clever_moondragon",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1770036531507,
+      "tag": "0006_aspiring_cargill",
+      "breakpoints": true
     }
   ]
 }

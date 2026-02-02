@@ -2,6 +2,7 @@ import { eq, desc, and, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, users, 
+  parents, Parent, InsertParent,
   children, InsertChild, Child,
   rewards, InsertReward, Reward,
   tasks, InsertTask, Task,
@@ -110,10 +111,13 @@ export async function createChild(child: InsertChild): Promise<Child> {
   return inserted[0]!;
 }
 
-export async function getChildren(): Promise<Child[]> {
+export async function getChildren(parentId?: number): Promise<Child[]> {
   const db = await getDb();
   if (!db) return [];
   
+  if (parentId) {
+    return await db.select().from(children).where(eq(children.parentId, parentId));
+  }
   return await db.select().from(children);
 }
 
@@ -397,4 +401,52 @@ export async function updateChildRating(childId: number, ratingDelta: number): P
     newRank,
     rankUp: newRank > oldRank
   };
+}
+
+
+// ============= PARENT FUNCTIONS =============
+export async function getOrCreateParent(userId: number, userName: string, userEmail?: string): Promise<Parent> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Check if parent already exists
+  const existing = await db.select().from(parents).where(eq(parents.userId, userId)).limit(1);
+  if (existing[0]) {
+    return existing[0];
+  }
+  
+  // Create new parent
+  const result = await db.insert(parents).values({
+    userId,
+    name: userName,
+    email: userEmail,
+  });
+  
+  const insertedId = result[0].insertId as number;
+  const inserted = await db.select().from(parents).where(eq(parents.id, insertedId)).limit(1);
+  return inserted[0]!;
+}
+
+export async function getParentByUserId(userId: number): Promise<Parent | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(parents).where(eq(parents.userId, userId)).limit(1);
+  return result[0];
+}
+
+export async function getParentById(id: number): Promise<Parent | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(parents).where(eq(parents.id, id)).limit(1);
+  return result[0];
+}
+
+
+export async function getTasksByChild(childId: number): Promise<Task[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(tasks).where(eq(tasks.childId, childId)).orderBy(desc(tasks.createdAt));
 }

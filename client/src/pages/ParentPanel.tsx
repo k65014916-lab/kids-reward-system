@@ -242,14 +242,11 @@ function TasksManagement() {
                 variant="outline"
                 size="sm"
                 className="justify-start text-left h-auto py-2 px-3"
-                onClick={() =>
-                  createQuickTaskMutation.mutate({
-                    title: task.title,
-                    description: task.description,
-                    coinReward: task.reward,
-                    type: "mandatory",
-                  })
-                }
+                onClick={() => {
+                  // Quick tasks need to be created for a specific child
+                  // This should be handled via a dialog or selection
+                  toast.info("Please create tasks through the Add Task dialog");
+                }}
                 disabled={createQuickTaskMutation.isPending}
               >
                 <Plus className="w-3 h-3 mr-2 flex-shrink-0" />
@@ -308,7 +305,7 @@ function TasksManagement() {
 }
 
 // Task Form Component
-function TaskForm({ onSuccess }: { onSuccess: () => void }) {
+function TaskForm({ onSuccess, selectedChildId = 0 }: { onSuccess: () => void; selectedChildId?: number }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [coinReward, setCoinReward] = useState("10");
@@ -383,7 +380,7 @@ function TaskForm({ onSuccess }: { onSuccess: () => void }) {
               title,
               description,
               coinReward: parseInt(coinReward),
-              type: "parent_created",
+              childId: selectedChildId || 0,
               imageUrl: imageUrl || undefined,
               taskLink: taskLink || undefined,
             })
@@ -644,7 +641,7 @@ function CoinsManagement() {
 // Settings Management Component
 function SettingsManagement() {
   const [exchangeRate, setExchangeRate] = useState("");
-  const { data: settings } = trpc.settings.get.useQuery({ key: "exchange_rate" });
+  const { data: settings } = trpc.settings.getExchangeRate.useQuery();
   const utils = trpc.useUtils();
   const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
 

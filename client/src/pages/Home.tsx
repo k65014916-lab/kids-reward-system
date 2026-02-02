@@ -13,25 +13,12 @@ export default function Home() {
   const { data: childrenList } = trpc.child.list.useQuery();
   const { data: rewards } = trpc.reward.list.useQuery();
   const { data: tasks } = trpc.task.list.useQuery();
-  const { data: gameStats } = trpc.game.getStats.useQuery();
-  
   const [isPlayingGame, setIsPlayingGame] = useState(false);
   const [showAchievementsModal, setShowAchievementsModal] = useState(false);
   
   const utils = trpc.useUtils();
   
-  const earnCoinsMutation = trpc.game.earnCoins.useMutation({
-    onSuccess: () => {
-      utils.child.list.invalidate();
-      utils.transaction.listAll.invalidate();
-    },
-  });
-  
-  const updateHighScoreMutation = trpc.game.updateHighScore.useMutation({
-    onSuccess: () => {
-      utils.game.getStats.invalidate();
-    },
-  });
+  // Game functionality removed - not implemented
   
   const firstChild = childrenList?.[0];
   const availableTasks = tasks?.filter(t => t.status === "available") || [];
@@ -64,24 +51,7 @@ export default function Home() {
     },
   ];
 
-  const handleGameEnd = async (score: number, coinsEarned: number) => {
-    // Update high score if needed
-    if (score > (gameStats?.highScore || 0)) {
-      await updateHighScoreMutation.mutateAsync({ score });
-    }
-    
-    // Add earned coins to child's balance
-    if (coinsEarned > 0 && firstChild) {
-      await earnCoinsMutation.mutateAsync({
-        childId: firstChild.id,
-        score: score,
-        coinsEarned: coinsEarned,
-      });
-      toast.success(`+${coinsEarned} coins earned from Galaxy Shooter!`);
-    }
-    
-    setIsPlayingGame(false);
-  };
+  // Game end handler removed
 
   return (
     <Layout>
@@ -119,22 +89,7 @@ export default function Home() {
           })}
         </div>
 
-        {/* Galaxy Shooter Game Section */}
-        <div className="w-full">
-          {isPlayingGame ? (
-            <div className="h-[500px] md:h-[600px]">
-              <GalaxyShooter 
-                onGameEnd={handleGameEnd}
-                highScore={gameStats?.highScore || 0}
-              />
-            </div>
-          ) : (
-            <GameBanner 
-              onPlay={() => setIsPlayingGame(true)}
-              highScore={gameStats?.highScore || 0}
-            />
-          )}
-        </div>
+        {/* Game functionality removed */}
 
         {/* Recent Activity Preview */}
         {firstChild && (
@@ -177,12 +132,7 @@ export default function Home() {
                     <span className="text-muted-foreground">Rewards in Store:</span>
                     <span className="text-accent">{availableRewards.length}</span>
                   </div>
-                  {gameStats?.highScore ? (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Game High Score:</span>
-                      <span className="text-yellow-500">{gameStats.highScore}</span>
-                    </div>
-                  ) : null}
+                  {/* Game stats removed */}
                 </div>
               </div>
             </CardContent>

@@ -34,8 +34,9 @@ export default function ChildProfile() {
     );
   }
 
-  const currentRank = RANKS[child.rankIndex];
-  const nextRank = RANKS[child.rankIndex + 1];
+  const rankIndex = child.rank - 1;
+  const currentRank = RANKS[rankIndex];
+  const nextRank = RANKS[rankIndex + 1];
   const progressPercent = nextRank 
     ? ((child.rating - currentRank.minRating) / (nextRank.minRating - currentRank.minRating)) * 100
     : 100;
@@ -115,7 +116,7 @@ export default function ChildProfile() {
               </Card>
               <Card className="pixel-border">
                 <CardContent className="pt-6 text-center">
-                  <div className="text-3xl font-bold text-yellow-400 mb-2">{child.rankIndex + 1}</div>
+                  <div className="text-3xl font-bold text-yellow-400 mb-2">{child.rank}</div>
                   <div className="text-xs text-muted-foreground">Rank Level</div>
                 </CardContent>
               </Card>

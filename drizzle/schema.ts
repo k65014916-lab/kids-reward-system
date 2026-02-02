@@ -19,10 +19,26 @@ export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
 /**
- * Child profiles - each child has their own coin balance
+ * Parent profiles - link users to their children
+ */
+export const parents = mysqlTable("parents", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().unique(),
+  name: varchar("name", { length: 255 }).notNull(),
+  email: varchar("email", { length: 320 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Parent = typeof parents.$inferSelect;
+export type InsertParent = typeof parents.$inferInsert;
+
+/**
+ * Child profiles - each child has their own coin balance and is linked to a parent
  */
 export const children = mysqlTable("children", {
   id: int("id").autoincrement().primaryKey(),
+  parentId: int("parentId").notNull(),
   name: varchar("name", { length: 255 }).notNull(),
   coinBalance: int("coinBalance").default(0).notNull(),
   rating: int("rating").default(0).notNull(),

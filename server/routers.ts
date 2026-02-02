@@ -20,7 +20,14 @@ const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
 export const appRouter = router({
   system: systemRouter,
   auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
+    me: publicProcedure.query(async opts => {
+      const user = opts.ctx.user;
+      if (user && user.id) {
+        // Ensure parent exists for this user
+        await db.getOrCreateParent(user.id, user.name || 'Parent', user.email || undefined);
+      }
+      return user;
+    }),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
@@ -32,14 +39,22 @@ export const appRouter = router({
 
   // ============= CHILD ROUTES =============
   child: router({
-    list: publicProcedure.query(async () => {
-      return await db.getChildren();
+    list: protectedProcedure.query(async ({ ctx }) => {
+      const parent = await db.getParentByUserId(ctx.user.id);
+      if (!parent) return [];
+      return await db.getChildren(parent.id);
     }),
     
-    get: publicProcedure
+    get: protectedProcedure
       .input(z.object({ id: z.number() }))
-      .query(async ({ input }) => {
-        return await db.getChildById(input.id);
+      .query(async ({ input, ctx }) => {
+        const child = await db.getChildById(input.id);
+        if (!child) return undefined;
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent || child.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        }
+        return child;
       }),
     
     create: adminProcedure
@@ -47,8 +62,13 @@ export const appRouter = router({
         name: z.string().min(1),
         coinBalance: z.number().default(0),
       }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
+        }
         return await db.createChild({
+          parentId: parent.id,
           name: input.name,
           coinBalance: input.coinBalance,
           rating: 0,
@@ -67,12 +87,6 @@ export const appRouter = router({
         return await db.updateChild(id, updates);
       }),
 
-    delete: adminProcedure
-      .input(z.object({ id: z.number() }))
-      .mutation(async ({ input }) => {
-        return await db.deleteChild(input.id);
-      }),
-
     getProfile: publicProcedure.query(async ({ ctx }) => {
       if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
       return await db.getChildById(ctx.user.id);
@@ -89,7 +103,7 @@ export const appRouter = router({
       .input(z.object({
         title: z.string().min(1),
         description: z.string().optional(),
-        coinCost: z.number().min(1),
+        coinPrice: z.number().min(1),
       }))
       .mutation(async ({ input }) => {
         return await db.createReward(input);
@@ -110,17 +124,17 @@ export const appRouter = router({
         const child = await db.getChildById(input.childId);
         if (!child) throw new TRPCError({ code: 'NOT_FOUND' });
 
-        if (child.coinBalance < reward.coinCost) {
+        if (child.coinBalance < reward.coinPrice) {
           throw new TRPCError({ code: 'BAD_REQUEST', message: 'Insufficient coins' });
         }
 
-        const newBalance = child.coinBalance - reward.coinCost;
+        const newBalance = child.coinBalance - reward.coinPrice;
         await db.updateChildBalance(input.childId, newBalance);
 
         await db.createTransaction({
           childId: input.childId,
-          amount: -reward.coinCost,
-          type: 'reward_purchase',
+          amount: -reward.coinPrice,
+          type: 'reward_claim',
           description: `Purchased reward: ${reward.title}`,
           relatedRewardId: input.rewardId,
         });
@@ -135,9 +149,15 @@ export const appRouter = router({
       return await db.getTasks();
     }),
 
-    listByChild: publicProcedure
+    listByChild: protectedProcedure
       .input(z.object({ childId: z.number() }))
-      .query(async ({ input }) => {
+      .query(async ({ input, ctx }) => {
+        const child = await db.getChildById(input.childId);
+        if (!child) return [];
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent || child.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        }
         return await db.getTasksByChild(input.childId);
       }),
 
@@ -150,12 +170,21 @@ export const appRouter = router({
         imageUrl: z.string().optional(),
         taskLink: z.string().optional(),
       }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
+        const child = await db.getChildById(input.childId);
+        if (!child) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        }
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent || child.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        }
         return await db.createTask({
           title: input.title,
           description: input.description,
           coinReward: input.coinReward,
           childId: input.childId,
+          type: 'parent_created',
           status: 'available',
           imageUrl: input.imageUrl,
           taskLink: input.taskLink,
@@ -186,6 +215,18 @@ export const appRouter = router({
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
         return await db.updateTask(input.id, { status: 'completed' });
+      }),
+
+    select: publicProcedure
+      .input(z.object({ taskId: z.number(), childId: z.number() }))
+      .mutation(async ({ input }) => {
+        return await db.updateTask(input.taskId, { status: 'selected' });
+      }),
+
+    complete: publicProcedure
+      .input(z.object({ taskId: z.number(), childId: z.number() }))
+      .mutation(async ({ input }) => {
+        return await db.updateTask(input.taskId, { status: 'completed' });
       }),
 
     submitProof: publicProcedure
@@ -286,6 +327,81 @@ export const appRouter = router({
       }),
   }),
 
+  // ============= SETTINGS ROUTES =============
+  settings: router({
+    get: publicProcedure.query(async () => {
+      return await db.getSetting('exchangeRate') || 1;
+    }),
+
+    getExchangeRate: publicProcedure.query(async () => {
+      return await db.getSetting('exchangeRate') || 1;
+    }),
+
+    set: adminProcedure
+      .input(z.object({ key: z.string(), value: z.any() }))
+      .mutation(async ({ input }) => {
+        await db.setSetting(input.key, String(input.value));
+        return { success: true };
+      }),
+  }),
+
+  // ============= UPLOAD ROUTES =============
+  upload: router({
+    rewardImage: protectedProcedure
+      .input(z.object({
+        filename: z.string(),
+        base64: z.string(),
+        mimeType: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const buffer = Buffer.from(input.base64, 'base64');
+        const { url } = await storagePut(
+          `reward-images/${Date.now()}-${input.filename}`,
+          buffer,
+          input.mimeType
+        );
+        return { url };
+      }),
+
+    taskProof: protectedProcedure
+      .input(z.object({
+        filename: z.string(),
+        base64: z.string(),
+        mimeType: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const buffer = Buffer.from(input.base64, 'base64');
+        const { url } = await storagePut(
+          `task-proofs/${Date.now()}-${input.filename}`,
+          buffer,
+          input.mimeType
+        );
+        return { url };
+      }),
+  }),
+
+  // ============= TASK PROOF ROUTES =============
+  taskProof: router({
+    submit: protectedProcedure
+      .input(z.object({
+        taskId: z.number(),
+        photoUrl: z.string().optional(),
+        comment: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const task = await db.getTaskById(input.taskId);
+        if (!task) throw new TRPCError({ code: 'NOT_FOUND' });
+        
+        return await db.createTaskProof({
+          taskId: input.taskId,
+          childId: ctx.user.id,
+          photoUrl: input.photoUrl,
+          comment: input.comment || '',
+          status: 'submitted',
+        });
+      }),
+  }),
+
   // ============= TRANSACTION ROUTES =============
   transaction: router({
     listByChild: publicProcedure
@@ -302,6 +418,29 @@ export const appRouter = router({
     listAll: publicProcedure.query(async () => {
       return await db.getAllTransactions();
     }),
+
+    manual: adminProcedure
+      .input(z.object({
+        childId: z.number(),
+        amount: z.number(),
+        description: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const child = await db.getChildById(input.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND' });
+
+        const newBalance = child.coinBalance + input.amount;
+        await db.updateChildBalance(input.childId, newBalance);
+
+        await db.createTransaction({
+          childId: input.childId,
+          amount: input.amount,
+          type: input.amount > 0 ? 'manual_credit' : 'manual_debit',
+          description: input.description,
+        });
+
+        return { success: true, newBalance };
+      }),
   }),
 
 

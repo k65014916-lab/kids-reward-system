@@ -22,7 +22,7 @@ export default function RewardStore() {
   
   const [selectedReward, setSelectedReward] = useState<any>(null);
   
-  const claimMutation = trpc.reward.claim.useMutation({
+  const claimMutation = trpc.reward.purchase.useMutation({
     onSuccess: () => {
       toast.success("Reward claimed successfully! Parent will be notified.");
       utils.child.list.invalidate();

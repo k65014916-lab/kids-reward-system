@@ -187,3 +187,11 @@
 
 ## Bug Fixes
 - [x] Hide coin balance display when user is not authenticated
+
+
+## Critical: Multi-User Data Isolation
+- [ ] Add parent table to database and link children to parents
+- [ ] Update all queries to filter children by parent ID
+- [ ] Create parent setup flow for new users
+- [ ] Ensure each parent only sees their own children's data
+- [ ] Test data isolation with multiple accounts
