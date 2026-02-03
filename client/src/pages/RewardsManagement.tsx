@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
@@ -9,11 +12,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Coins, Plus, Trash2, Edit } from "lucide-react";
+import { Coins, Plus, Trash2, Edit, Gift } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { RewardForm } from "@/components/RewardForm";
-import { Card as UICard, CardContent as UICardContent } from "@/components/ui/card";
 
 // Rewards Management Component
 export function RewardsManagement() {
@@ -137,7 +139,7 @@ export function RewardsManagement() {
 
       {/* Edit Reward Dialog */}
       <Dialog open={editRewardOpen} onOpenChange={setEditRewardOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit Reward</DialogTitle>
           </DialogHeader>
@@ -190,13 +192,101 @@ function EditRewardForm({ reward, onSuccess }: { reward: any; onSuccess: () => v
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Form fields would go here */}
-      <Button type="submit" disabled={updateRewardMutation.isPending}>
-        Update Reward
+      {/* Title */}
+      <div className="space-y-2">
+        <Label htmlFor="edit-title">Title</Label>
+        <Input
+          id="edit-title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Reward title"
+          required
+        />
+      </div>
+
+      {/* Description */}
+      <div className="space-y-2">
+        <Label htmlFor="edit-description">Description</Label>
+        <Textarea
+          id="edit-description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Reward description"
+          rows={3}
+        />
+      </div>
+
+      {/* Coin Price */}
+      <div className="space-y-2">
+        <Label htmlFor="edit-price">Coin Price</Label>
+        <Input
+          id="edit-price"
+          type="number"
+          value={coinPrice}
+          onChange={(e) => setCoinPrice(e.target.value)}
+          placeholder="Price in coins"
+          required
+          min="1"
+        />
+      </div>
+
+      {/* Image URL */}
+      <div className="space-y-2">
+        <Label htmlFor="edit-image">Image URL</Label>
+        <Input
+          id="edit-image"
+          value={imageUrl}
+          onChange={(e) => setImageUrl(e.target.value)}
+          placeholder="https://example.com/image.jpg"
+        />
+        {imageUrl && (
+          <img
+            src={imageUrl}
+            alt="Preview"
+            className="w-full h-32 object-cover rounded border border-border"
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = 'none';
+            }}
+          />
+        )}
+      </div>
+
+      {/* Custom Sound */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            id="edit-has-sound"
+            checked={hasCustomSound}
+            onChange={(e) => setHasCustomSound(e.target.checked)}
+            className="rounded border-border cursor-pointer"
+          />
+          <Label htmlFor="edit-has-sound" className="cursor-pointer">Use Custom Sound</Label>
+        </div>
+        {hasCustomSound && (
+          <Input
+            value={customSoundUrl}
+            onChange={(e) => setCustomSoundUrl(e.target.value)}
+            placeholder="https://example.com/sound.mp3"
+          />
+        )}
+      </div>
+
+      {/* Availability */}
+      <div className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          id="edit-available"
+          checked={isAvailable}
+          onChange={(e) => setIsAvailable(e.target.checked)}
+          className="rounded border-border cursor-pointer"
+        />
+        <Label htmlFor="edit-available" className="cursor-pointer">Available</Label>
+      </div>
+
+      <Button type="submit" disabled={updateRewardMutation.isPending} className="w-full">
+        {updateRewardMutation.isPending ? "Updating..." : "Update Reward"}
       </Button>
     </form>
   );
 }
-
-// Import Gift icon
-import { Gift } from "lucide-react";
