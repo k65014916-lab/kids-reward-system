@@ -1,12 +1,11 @@
 import Layout from "@/components/Layout";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Coins, Gift, ListTodo, TrendingUp, Zap } from "lucide-react";
+import { Coins, Gift, ListTodo, Zap } from "lucide-react";
 import { useState } from "react";
 import { GalaxyShooter, GameBanner } from "@/components/GalaxyShooter";
 import { toast } from "sonner";
 import { getRankName, getProgressToNextRank, getPointsToNextRank } from "@shared/ranks";
-import { getCurrentAchievement, getProgressToNextAchievement, getPointsToNextAchievement } from "@shared/achievements";
 import { AchievementsModal } from "@/components/AchievementsModal";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -94,6 +93,17 @@ export default function Home() {
   return (
     <Layout>
       <div className="space-y-8">
+        {/* Welcome Section - Centered */}
+        <div className="text-center space-y-4 pixel-float py-8">
+          <h1 className="text-5xl font-bold text-primary">
+            WELCOME PLAYER!
+          </h1>
+          <p className="text-muted-foreground max-w-2xl mx-auto">
+            Complete tasks to earn coins and unlock awesome rewards. 
+            Be responsible, honest, and careful to maximize your earnings!
+          </p>
+        </div>
+
         {childrenList && childrenList.length > 1 && (
           <Card className="pixel-border bg-gradient-to-r from-purple-900/20 to-blue-900/20">
             <CardContent className="pt-6">
@@ -118,16 +128,6 @@ export default function Home() {
             </CardContent>
           </Card>
         )}
-        {/* Welcome Section */}
-        <div className="text-center space-y-4 pixel-float">
-          <h1 className="text-4xl text-primary">
-            WELCOME PLAYER!
-          </h1>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Complete tasks to earn coins and unlock awesome rewards. 
-            Be responsible, honest, and careful to maximize your earnings!
-          </p>
-        </div>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -168,65 +168,7 @@ export default function Home() {
           )}
         </div>
 
-        {/* Recent Activity Preview */}
-        {firstChild && (
-          <Card className="pixel-border bg-card/50">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-secondary" />
-                Your Progress
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {/* Achievement Progress */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground text-sm">Current Achievement:</span>
-                    <span className="text-sm font-bold text-yellow-300">{getCurrentAchievement(firstChild.rating).icon} {getCurrentAchievement(firstChild.rating).name}</span>
-                  </div>
-                  <div className="w-full bg-black/30 rounded border border-yellow-400/30 h-2 overflow-hidden cursor-pointer hover:border-yellow-300 transition-colors" onClick={() => setShowAchievementsModal(true)}>
-                    <div 
-                      className="h-full bg-gradient-to-r from-yellow-400 to-yellow-300 transition-all duration-300"
-                      style={{width: `${getProgressToNextAchievement(firstChild.rating)}%`}}
-                    />
-                  </div>
-                  <div className="text-xs text-muted-foreground text-right">{getPointsToNextAchievement(firstChild.rating)} points to next</div>
-                </div>
 
-                <hr className="border-border/50" />
-
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Current Balance:</span>
-                    <span className="coin-display">{firstChild.coinBalance} COINS</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Tasks Available:</span>
-                    <span className="text-primary">{availableTasks.length}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Rewards in Store:</span>
-                    <span className="text-accent">{availableRewards.length}</span>
-                  </div>
-                  {gameStats && (
-                    <>
-                      <hr className="border-border/30" />
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Total Kills:</span>
-                        <span className="text-red-400 font-bold">💀 {gameStats.totalGamesPlayed * 5}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">High Score:</span>
-                        <span className="text-yellow-400 font-bold">🏆 {gameStats.highScore}</span>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
         
         {/* Achievements Modal */}
         {firstChild && (

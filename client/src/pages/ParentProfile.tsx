@@ -2,14 +2,16 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { User, LogOut, Mail, Coins } from "lucide-react";
+import { User, LogOut, Mail, Coins, TrendingUp } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { useState } from "react";
 
 export default function ParentProfile() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
   const { data: parentProfile } = trpc.parent.getProfile.useQuery();
+  const { data: childrenList } = trpc.child.list.useQuery();
   const logoutMutation = trpc.auth.logout.useMutation({
     onSuccess: () => {
       toast.success("Logged out successfully");
@@ -92,6 +94,44 @@ export default function ParentProfile() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Children Progress Overview */}
+      {childrenList && childrenList.length > 0 && (
+        <Card className="border-purple-500/20 bg-gradient-to-r from-purple-900/20 to-blue-900/20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-3 text-purple-400">
+              <TrendingUp className="w-6 h-6" />
+              Children's Progress
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {childrenList.map((child) => (
+                <div key={child.id} className="p-4 border border-border rounded-lg bg-card/50">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-lg font-semibold text-primary">{child.name}</h3>
+                    <span className="text-sm text-muted-foreground">Rating: {child.rating}</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 text-sm">
+                    <div>
+                      <p className="text-muted-foreground">Coin Balance</p>
+                      <p className="text-lg font-bold text-yellow-400">{child.coinBalance}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Rank</p>
+                      <p className="text-lg font-bold text-primary">#{child.rank}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Status</p>
+                      <p className="text-lg font-bold text-green-400">Active</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Account Settings */}
       <Card className="border-slate-700">

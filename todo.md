@@ -580,3 +580,13 @@
 - [ ] Integrate achievement unlock animations
 - [ ] Test all achievement unlock conditions
 - [ ] All tests passing
+
+
+## Feature: UI Layout Refactoring
+- [x] Move "Your Progress" section from Home to parent/child profiles
+- [x] Remove [object Object] and "Your Progress" from Home.tsx
+- [x] Center "WELCOME PLAYER!" heading between header and content blocks
+- [x] Shift all content blocks lower on Home page
+- [x] Add progress display to ParentPanel profile section (Children's Progress)
+- [x] Add progress display to ChildDashboard profile section (Achievements)
+- [x] Test responsive layout on different screen sizes
