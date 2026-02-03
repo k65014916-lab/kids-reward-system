@@ -716,3 +716,10 @@
 - [x] Add empty states for empty lists
 - [ ] Test on various mobile screen sizes
 - [ ] Test on desktop to ensure no regression
+
+
+## COMMAND CENTER Tabs Optimization (BUG FIX)
+- [x] Fix overlapping tabs in COMMAND CENTER on mobile (tabs stack horizontally and overlap)
+- [x] Make tabs responsive - 2 columns on mobile, 8 on desktop
+- [x] Reduce font size and padding on mobile tabs
+- [x] Ensure tabs are readable and clickable on mobile

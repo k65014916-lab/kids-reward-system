@@ -70,15 +70,15 @@ export default function ParentPanel() {
         </div>
 
         <Tabs defaultValue="rewards" className="w-full">
-          <TabsList className={`grid w-full ${user?.role === 'admin' ? 'grid-cols-8' : 'grid-cols-7'}`}>
-            <TabsTrigger value="dashboard">DASHBOARD</TabsTrigger>
-            <TabsTrigger value="profile">PROFILE</TabsTrigger>
-            <TabsTrigger value="rewards">REWARDS</TabsTrigger>
-            <TabsTrigger value="tasks">TASKS</TabsTrigger>
-            <TabsTrigger value="verify">VERIFY</TabsTrigger>
-            <TabsTrigger value="coins">COINS</TabsTrigger>
-            <TabsTrigger value="settings">SETTINGS</TabsTrigger>
-            {user?.role === 'admin' && <TabsTrigger value="admin">ADMIN</TabsTrigger>}
+          <TabsList className={`grid w-full gap-1 md:gap-2 ${user?.role === 'admin' ? 'grid-cols-2 md:grid-cols-8' : 'grid-cols-2 md:grid-cols-7'}`}>
+            <TabsTrigger value="dashboard" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">DASHBOARD</TabsTrigger>
+            <TabsTrigger value="profile" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">PROFILE</TabsTrigger>
+            <TabsTrigger value="rewards" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">REWARDS</TabsTrigger>
+            <TabsTrigger value="tasks" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">TASKS</TabsTrigger>
+            <TabsTrigger value="verify" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">VERIFY</TabsTrigger>
+            <TabsTrigger value="coins" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">COINS</TabsTrigger>
+            <TabsTrigger value="settings" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">SETTINGS</TabsTrigger>
+            {user?.role === 'admin' && <TabsTrigger value="admin" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">ADMIN</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="dashboard">
