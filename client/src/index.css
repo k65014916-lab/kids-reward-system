@@ -302,6 +302,26 @@
   background: oklch(0.70 0.15 200);
 }
 
+/* Touch-friendly button sizes for mobile */
+@media (max-width: 767px) {
+  button,
+  [role="button"],
+  [type="button"],
+  [type="submit"],
+  [type="reset"],
+  a[href] {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 12px;
+  }
+  
+  /* Ensure buttons in nav have proper spacing */
+  nav button {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+}
+
 /* Dialog/Modal fixes - ensure proper overflow handling */
 [data-slot="dialog-content"] {
   overflow-y: auto !important;

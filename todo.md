@@ -705,3 +705,16 @@
 - [x] Add streak bonus calculation logic
 - [ ] Write vitest tests for daily challenge system
 - [ ] Test daily challenge system end-to-end
+
+
+## Mobile Optimization (Current Sprint)
+- [x] Implement bottom navigation bar for mobile
+- [x] Add hamburger menu for secondary navigation (LOG, COMMAND)
+- [x] Increase button sizes to 44x44px minimum
+- [ ] Increase font sizes to 16px on mobile
+- [ ] Add responsive padding to cards
+- [ ] Adapt status bar to 2-column grid on mobile
+- [ ] Add safe-area-inset for notch devices
+- [ ] Optimize modal windows for mobile
+- [ ] Test on various mobile screen sizes
+- [ ] Test on desktop to ensure no regression
