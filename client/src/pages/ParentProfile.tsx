@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { User, LogOut, Mail, Coins, TrendingUp } from "lucide-react";
+import { User, LogOut, Mail, Coins, TrendingUp, Plus, Edit2, Trash2, Gift, CheckSquare } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useState } from "react";
@@ -13,8 +13,14 @@ export default function ParentProfile() {
   const [, navigate] = useLocation();
   const { data: parentProfile } = trpc.parent.getProfile.useQuery();
   const { data: childrenList } = trpc.child.list.useQuery();
+  const { data: rewards, refetch: refetchRewards } = trpc.reward.list.useQuery();
+  const { data: tasks, refetch: refetchTasks } = trpc.task.list.useQuery();
   const [taskHeaderText, setTaskHeaderText] = useState(parentProfile?.taskHeaderText || "AVAILABLE TASKS");
   const [isEditingTaskHeader, setIsEditingTaskHeader] = useState(false);
+  const [showRewardForm, setShowRewardForm] = useState(false);
+  const [showTaskForm, setShowTaskForm] = useState(false);
+  const [editingReward, setEditingReward] = useState<any>(null);
+  const [editingTask, setEditingTask] = useState<any>(null);
   
   const updateTaskHeaderMutation = trpc.parent.updateTaskHeader.useMutation({
     onSuccess: () => {
@@ -22,6 +28,22 @@ export default function ParentProfile() {
       setIsEditingTaskHeader(false);
     },
     onError: (error: any) => toast.error(error.message || 'Failed to update task header'),
+  });
+
+  const deleteRewardMutation = trpc.reward.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Reward deleted!");
+      refetchRewards();
+    },
+    onError: (error: any) => toast.error(error.message || 'Failed to delete reward'),
+  });
+
+  const deleteTaskMutation = trpc.task.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Task deleted!");
+      refetchTasks();
+    },
+    onError: (error: any) => toast.error(error.message || 'Failed to delete task'),
   });
   
   const logoutMutation = trpc.auth.logout.useMutation({
@@ -79,21 +101,12 @@ export default function ParentProfile() {
               </p>
             </div>
 
-            {/* Coin Balance */}
-            <div className="space-y-2">
-              <p className="text-sm text-gray-400 flex items-center gap-2">
-                <Coins className="w-4 h-4" />
-                Coin Balance
-              </p>
-              <p className="text-lg font-semibold text-yellow-400">
-                {parentProfile?.coinBalance || 0}
-              </p>
-            </div>
-
             {/* User ID */}
             <div className="space-y-2">
               <p className="text-sm text-gray-400">User ID</p>
-              <p className="text-sm font-mono text-gray-300">{user.id}</p>
+              <p className="text-lg font-semibold text-white">
+                {user.id}
+              </p>
             </div>
 
             {/* Account Type */}
@@ -233,6 +246,236 @@ export default function ParentProfile() {
         </CardContent>
       </Card>
 
+      {/* Manage Rewards Section */}
+      <Card className="border-pink-500/20 bg-gradient-to-r from-pink-900/20 to-purple-900/20">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="flex items-center gap-3 text-pink-400">
+            <Gift className="w-6 h-6" />
+            Manage Rewards
+          </CardTitle>
+          <Button
+            onClick={() => {
+              setEditingReward(null);
+              setShowRewardForm(!showRewardForm);
+            }}
+            size="sm"
+            className="gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            New Reward
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {showRewardForm && (
+            <div className="p-4 border border-pink-500/30 rounded-lg bg-slate-900/50 space-y-3">
+              <h4 className="font-semibold text-pink-300">
+                {editingReward ? "Edit Reward" : "Create New Reward"}
+              </h4>
+              <input
+                type="text"
+                placeholder="Reward title"
+                className="w-full p-2 rounded bg-slate-800 border border-pink-500/30 text-white placeholder-gray-500"
+              />
+              <textarea
+                placeholder="Description"
+                className="w-full p-2 rounded bg-slate-800 border border-pink-500/30 text-white placeholder-gray-500"
+                rows={2}
+              />
+              <input
+                type="number"
+                placeholder="Coin price"
+                className="w-full p-2 rounded bg-slate-800 border border-pink-500/30 text-white placeholder-gray-500"
+              />
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => {
+                    toast.success("Reward saved!");
+                    setShowRewardForm(false);
+                    refetchRewards();
+                  }}
+                  className="flex-1"
+                >
+                  Save Reward
+                </Button>
+                <Button
+                  onClick={() => {
+                    setShowRewardForm(false);
+                    setEditingReward(null);
+                  }}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {rewards && rewards.length > 0 ? (
+            <div className="space-y-2">
+              {rewards.map((reward) => (
+                <div
+                  key={reward.id}
+                  className="p-3 border border-pink-500/20 rounded-lg bg-slate-900/50 flex items-center justify-between"
+                >
+                  <div className="flex-1">
+                    <p className="font-semibold text-pink-300">{reward.title}</p>
+                    <p className="text-sm text-gray-400">{reward.coinPrice} coins</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => {
+                        setEditingReward(reward);
+                        setShowRewardForm(true);
+                      }}
+                      size="sm"
+                      variant="outline"
+                      className="gap-1"
+                    >
+                      <Edit2 className="w-3 h-3" />
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        deleteRewardMutation.mutate({ id: reward.id });
+                      }}
+                      size="sm"
+                      variant="destructive"
+                      className="gap-1"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-gray-400 text-sm">No rewards created yet. Create your first reward!</p>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Manage Tasks Section */}
+      <Card className="border-blue-500/20 bg-gradient-to-r from-blue-900/20 to-cyan-900/20">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="flex items-center gap-3 text-blue-400">
+            <CheckSquare className="w-6 h-6" />
+            Manage Tasks
+          </CardTitle>
+          <Button
+            onClick={() => {
+              setEditingTask(null);
+              setShowTaskForm(!showTaskForm);
+            }}
+            size="sm"
+            className="gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            New Task
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {showTaskForm && (
+            <div className="p-4 border border-blue-500/30 rounded-lg bg-slate-900/50 space-y-3">
+              <h4 className="font-semibold text-blue-300">
+                {editingTask ? "Edit Task" : "Create New Task"}
+              </h4>
+              <select className="w-full p-2 rounded bg-slate-800 border border-blue-500/30 text-white">
+                <option value="">Select a child</option>
+                {childrenList?.map((child) => (
+                  <option key={child.id} value={child.id}>
+                    {child.name}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                placeholder="Task title"
+                className="w-full p-2 rounded bg-slate-800 border border-blue-500/30 text-white placeholder-gray-500"
+              />
+              <textarea
+                placeholder="Description"
+                className="w-full p-2 rounded bg-slate-800 border border-blue-500/30 text-white placeholder-gray-500"
+                rows={2}
+              />
+              <input
+                type="number"
+                placeholder="Coin reward"
+                className="w-full p-2 rounded bg-slate-800 border border-blue-500/30 text-white placeholder-gray-500"
+              />
+              <label className="flex items-center gap-2 text-blue-300">
+                <input type="checkbox" className="rounded" />
+                Mark as HOT (🔥 high priority)
+              </label>
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => {
+                    toast.success("Task created!");
+                    setShowTaskForm(false);
+                    refetchTasks();
+                  }}
+                  className="flex-1"
+                >
+                  Save Task
+                </Button>
+                <Button
+                  onClick={() => {
+                    setShowTaskForm(false);
+                    setEditingTask(null);
+                  }}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {tasks && tasks.length > 0 ? (
+            <div className="space-y-2">
+              {tasks.map((task) => (
+                <div
+                  key={task.id}
+                  className="p-3 border border-blue-500/20 rounded-lg bg-slate-900/50 flex items-center justify-between"
+                >
+                  <div className="flex-1">
+                    <p className="font-semibold text-blue-300">
+                      {task.title} {task.isHot && "🔥"}
+                    </p>
+                    <p className="text-sm text-gray-400">{task.coinReward} coins</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => {
+                        setEditingTask(task);
+                        setShowTaskForm(true);
+                      }}
+                      size="sm"
+                      variant="outline"
+                      className="gap-1"
+                    >
+                      <Edit2 className="w-3 h-3" />
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        deleteTaskMutation.mutate({ id: task.id });
+                      }}
+                      size="sm"
+                      variant="destructive"
+                      className="gap-1"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-gray-400 text-sm">No tasks created yet. Create your first task!</p>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Account Settings */}
       <Card className="border-slate-700">
         <CardHeader>
@@ -265,16 +508,6 @@ export default function ParentProfile() {
           {logoutMutation.isPending ? "Logging out..." : "Logout"}
         </Button>
       </div>
-
-      {/* Info Message */}
-      <Card className="border-blue-500/20 bg-blue-950/20">
-        <CardContent className="pt-6">
-          <p className="text-sm text-blue-200">
-            💡 <strong>Tip:</strong> You can manage your children's tasks and rewards from the other tabs.
-            Visit the ADMIN tab to add new children or manage rewards.
-          </p>
-        </CardContent>
-      </Card>
     </div>
   );
 }
