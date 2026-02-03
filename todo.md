@@ -518,3 +518,16 @@
 - [x] Add onCanPlay handler to clear errors
 - [x] Display error messages in UI for debugging
 - [x] All 11 tests passing
+
+
+## Feature: Custom Audio Upload UI Improvements
+- [x] Add "🎵 Custom Sound Effect" checkbox to enable/disable audio upload
+- [x] Add file upload input for MP3, WAV, OGG files (max 5MB)
+- [x] Keep URL input field as alternative to file upload
+- [x] Add audio preview player for uploaded/URL sounds
+- [x] Show file upload UI only when checkbox is enabled
+- [x] Support both file upload and URL input methods
+- [x] Audio preview shows only when checkbox enabled
+- [x] File upload converts to data URL for preview
+- [x] URL validation before preview
+- [x] All 11 tests passing

@@ -25,6 +25,7 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
   const [imageUrl, setImageUrl] = useState<string>("");
   const [soundPreview, setSoundPreview] = useState<string | null>(null);
   const [customSoundUrl, setCustomSoundUrl] = useState<string>("");
+  const [useCustomSound, setUseCustomSound] = useState(false);
 
   const createMutation = trpc.reward.create.useMutation({
     onSuccess: () => {
@@ -162,28 +163,65 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
         </div>
       )}
 
-      <div>
-        <Label htmlFor="customSoundUrl">Custom Sound Effect (optional)</Label>
-        <Input
-          id="customSoundUrl"
-          type="url"
-          placeholder="https://example.com/sound.mp3"
-          className="mt-1"
-          value={customSoundUrl}
-          onChange={(e) => {
-            const url = e.currentTarget.value;
-            setCustomSoundUrl(url);
-            if (url) {
-              setSoundPreview(url);
-            } else {
-              setSoundPreview(null);
-            }
-          }}
+      <div className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          id="useCustomSound"
+          checked={useCustomSound}
+          onChange={(e) => setUseCustomSound(e.target.checked)}
+          className="w-4 h-4 cursor-pointer"
         />
-        <p className="text-xs text-muted-foreground mt-1">MP3, WAV, OGG (max 5MB)</p>
+        <Label htmlFor="useCustomSound" className="cursor-pointer">🎵 Custom Sound Effect</Label>
       </div>
 
-      {soundPreview && (
+      {useCustomSound && (
+        <>
+          <div>
+            <Label htmlFor="soundFile">Upload Sound File</Label>
+            <Input
+              id="soundFile"
+              name="soundFile"
+              type="file"
+              accept="audio/mpeg,audio/wav,audio/ogg"
+              className="mt-1"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  const reader = new FileReader();
+                  reader.onload = (event) => {
+                    setSoundPreview(event.target?.result as string);
+                    setCustomSoundUrl(event.target?.result as string);
+                  };
+                  reader.readAsDataURL(file);
+                }
+              }}
+            />
+            <p className="text-xs text-muted-foreground mt-1">MP3, WAV, OGG (max 5MB)</p>
+          </div>
+
+          <div>
+            <Label htmlFor="customSoundUrl">Or Paste Sound URL</Label>
+            <Input
+              id="customSoundUrl"
+              type="url"
+              placeholder="https://example.com/sound.mp3"
+              className="mt-1"
+              value={customSoundUrl}
+              onChange={(e) => {
+                const url = e.currentTarget.value;
+                setCustomSoundUrl(url);
+                if (url && isValidUrl(url)) {
+                  setSoundPreview(url);
+                } else if (!url) {
+                  setSoundPreview(null);
+                }
+              }}
+            />
+          </div>
+        </>
+      )}
+
+      {soundPreview && useCustomSound && (
         <div className="mt-4 rounded border-2 border-primary/50 p-2 bg-primary/5">
           <p className="text-xs font-semibold text-primary mb-2">🔊 Sound Preview:</p>
           <audio controls className="w-full" src={soundPreview} />
