@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { playAchievementSequence, resumeAudioContext } from "@/lib/audioSynthesis";
 import { playCustomSound } from "@/lib/customSoundPlayer";
+import { useSound } from "@/contexts/SoundContext";
 
 interface Particle {
   id: number;
@@ -49,6 +50,7 @@ export function TaskCompletionEffect({
   customSoundUrl,
   onComplete,
 }: TaskCompletionEffectProps) {
+  const { soundsPermissionGranted } = useSound();
   const [particles, setParticles] = useState<Particle[]>([]);
   const [stars, setStars] = useState<Star[]>([]);
   const [lightnings, setLightnings] = useState<Lightning[]>([]);
@@ -61,12 +63,14 @@ export function TaskCompletionEffect({
       return;
     }
 
-    // Resume audio context and play celebratory sound sequence
-    resumeAudioContext();
-    if (customSoundUrl && customSoundUrl.trim()) {
-      playCustomSound(customSoundUrl);
-    } else {
-      playAchievementSequence();
+    // Resume audio context and play celebratory sound sequence only if sounds are enabled
+    if (soundsPermissionGranted) {
+      resumeAudioContext();
+      if (customSoundUrl && customSoundUrl.trim()) {
+        playCustomSound(customSoundUrl);
+      } else {
+        playAchievementSequence();
+      }
     }
 
     // Generate gold and silver particles
