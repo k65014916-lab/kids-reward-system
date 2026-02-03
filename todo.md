@@ -887,7 +887,10 @@
 
 ## Moderation System (CRITICAL - RESTORE)
 - [x] Fix task creation error (added better error messages)
-- [ ] Test task creation to verify it works now
+- [x] Fix task.create to auto-assign child if not already assigned
+- [x] Hide audio players from LOOT section
+- [ ] Test task creation with Лиза and Полина
+- [ ] Debug child assignment in admin panel
 - [ ] Add moderation_status column to tasks table (pending, approved, rejected)
 - [ ] Add moderation_status column to rewards table (pending, approved, rejected)
 - [ ] Add moderation_status column to task_completions table (pending, approved, rejected)
