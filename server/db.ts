@@ -1273,3 +1273,19 @@ export async function createParent(input: InsertParent): Promise<Parent> {
   const inserted = await db.select().from(parents).where(eq(parents.id, insertedId)).limit(1);
   return inserted[0]!;
 }
+
+
+// ============= ADMIN FUNCTIONS =============
+export async function getAllTasks() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(tasks);
+}
+
+export async function getAllRewards() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(rewards);
+}
