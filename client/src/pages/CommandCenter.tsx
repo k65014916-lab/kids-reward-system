@@ -6,6 +6,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Users, Settings, BarChart3, TrendingUp } from "lucide-react";
 import Layout from "@/components/Layout";
 import { toast } from "sonner";
+import { AdminSetupWizard } from "@/components/AdminSetupWizard";
+import { UserManagementPanel } from "@/components/UserManagementPanel";
 import {
   Select,
   SelectContent,
@@ -63,11 +65,23 @@ export default function CommandCenter() {
           </div>
         </div>
 
-        <Tabs defaultValue="admin" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+        <Tabs defaultValue="setup" className="w-full">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="setup">Setup Wizard</TabsTrigger>
+            <TabsTrigger value="manage">Manage Users</TabsTrigger>
             <TabsTrigger value="admin">Admin Panel</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
+
+          {/* Setup Wizard Tab */}
+          <TabsContent value="setup" className="space-y-6">
+            <AdminSetupWizard />
+          </TabsContent>
+          
+          {/* User Management Tab */}
+          <TabsContent value="manage" className="space-y-6">
+            <UserManagementPanel />
+          </TabsContent>
 
           {/* Admin Panel Tab */}
           <TabsContent value="admin" className="space-y-6">

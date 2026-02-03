@@ -804,6 +804,55 @@ export const appRouter = router({
       return await db.getAllUsers();
     }),
     
+    listAllUsers: adminProcedure.query(async () => {
+      return await db.getAllUsers();
+    }),
+    
+    assignRole: adminProcedure
+      .input(z.object({
+        userId: z.number(),
+        status: z.enum(['parent', 'child']),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateUserStatus(input.userId, input.status);
+        if (input.status === 'parent') {
+          const user = await db.getUserById(input.userId);
+          if (user) {
+            await db.getOrCreateParent(user.id, user.name || 'Parent', user.email || undefined);
+          }
+        }
+        return { success: true };
+      }),
+    
+    linkChildToParent: adminProcedure
+      .input(z.object({
+        userId: z.number(),
+        parentId: z.number(),
+        childName: z.string().min(1),
+      }))
+      .mutation(async ({ input }) => {
+        const user = await db.getUserById(input.userId);
+        if (!user) throw new TRPCError({ code: 'NOT_FOUND', message: 'User not found' });
+        
+        const parent = await db.getParentById(input.parentId);
+        if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent not found' });
+        
+        // Create child profile
+        const child = await db.createChild({
+          parentId: input.parentId,
+          userId: input.userId,
+          name: input.childName,
+          coinBalance: 0,
+          rating: 0,
+          rank: 1,
+        });
+        
+        // Link child to parent
+        await db.assignChildToParent(input.parentId, child.id);
+        
+        return child;
+      }),
+    
     getSystemStats: adminProcedure.query(async () => {
       const users = await db.getAllUsers();
       const parents = await db.getAllParents();
@@ -831,6 +880,96 @@ export const appRouter = router({
             await db.getOrCreateParent(user.id, user.name || 'Parent', user.email || undefined);
           }
         }
+        return { success: true };
+      }),
+    
+    linkChildToParentDirect: adminProcedure
+      .input(z.object({
+        parentId: z.number(),
+        childId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const parent = await db.getParentById(input.parentId);
+        if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent not found' });
+        
+        const child = await db.getChildById(input.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        
+        const existing = await db.getParentChildRelationship(input.parentId, input.childId);
+        if (existing) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Child already linked to this parent' });
+        
+        return await db.assignChildToParent(input.parentId, input.childId);
+      }),
+    
+    removeRole: adminProcedure
+      .input(z.object({
+        userId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const user = await db.getUserById(input.userId);
+        if (!user) throw new TRPCError({ code: 'NOT_FOUND', message: 'User not found' });
+        
+        if (user.status === 'parent') {
+          const parent = await db.getParentByUserId(input.userId);
+          if (parent) {
+            const children = await db.getChildrenByParent(parent.id);
+            for (const child of children) {
+              await db.removeChildFromParent(parent.id, child.id);
+            }
+          }
+        }
+        
+        await db.updateUserStatus(input.userId, 'undefined');
+        return { success: true };
+      }),
+    
+    reassignRole: adminProcedure
+      .input(z.object({
+        userId: z.number(),
+        newStatus: z.enum(['parent', 'child']),
+      }))
+      .mutation(async ({ input }) => {
+        const user = await db.getUserById(input.userId);
+        if (!user) throw new TRPCError({ code: 'NOT_FOUND', message: 'User not found' });
+        
+        if (user.status === 'parent' && input.newStatus === 'child') {
+          const parent = await db.getParentByUserId(input.userId);
+          if (parent) {
+            const children = await db.getChildrenByParent(parent.id);
+            for (const child of children) {
+              await db.removeChildFromParent(parent.id, child.id);
+            }
+          }
+        }
+        
+        await db.updateUserStatus(input.userId, input.newStatus);
+        
+        if (input.newStatus === 'parent') {
+          await db.getOrCreateParent(input.userId, user.name || 'Parent', user.email || undefined);
+        }
+        
+        return { success: true };
+      }),
+    
+    reassignChild: adminProcedure
+      .input(z.object({
+        childId: z.number(),
+        newParentId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const child = await db.getChildById(input.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        
+        const newParent = await db.getParentById(input.newParentId);
+        if (!newParent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent not found' });
+        
+        const oldParent = await db.getParentById(child.parentId);
+        if (oldParent) {
+          await db.removeChildFromParent(oldParent.id, input.childId);
+        }
+        
+        await db.assignChildToParent(input.newParentId, input.childId);
+        
         return { success: true };
       }),
     
@@ -887,6 +1026,29 @@ export const appRouter = router({
 
   // ============= PARENT ROUTES =============
   parent: router({
+    list: adminProcedure.query(async () => {
+      return await db.getAllParents();
+    }),
+    
+    create: adminProcedure
+      .input(z.object({
+        userId: z.number(),
+        name: z.string().min(1),
+        email: z.string().email().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const user = await db.getUserById(input.userId);
+        if (!user) throw new TRPCError({ code: 'NOT_FOUND', message: 'User not found' });
+        
+        // Update user status to parent
+        await db.updateUserStatus(input.userId, 'parent');
+        
+        // Create or update parent profile
+        const parent = await db.getOrCreateParent(input.userId, input.name, input.email);
+        
+        return parent;
+      }),
+    
     getProfile: protectedProcedure.query(async ({ ctx }) => {
       if (ctx.user.status !== 'parent' && ctx.user.role !== 'admin') {
         throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can access this' });

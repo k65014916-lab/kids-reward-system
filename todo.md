@@ -785,3 +785,29 @@
 - [x] Verify parent can access /parent route after role assignment
 - [x] Test parent dashboard displays correctly
 - [x] Ensure parent sees only their own children
+
+
+## Feature: Admin Setup Wizard (Step-by-Step Guide)
+- [ ] Create AdminSetupWizard component with visual step-by-step instructions
+- [ ] Step 1: Select user from list and assign role (parent or child)
+- [ ] Step 2: If parent - create parent profile with name and email
+- [ ] Step 3: If child - select parent and link child to parent
+- [ ] Step 4: Verification - show success message and summary
+- [ ] Add validation for each step (no empty fields, no duplicate links)
+- [ ] Add "Back" button to go to previous step
+- [ ] Add "Complete" button to finish setup
+- [ ] Test full workflow from start to finish
+- [ ] Verify parent can access dashboard after setup
+- [ ] Verify child sees parent's tasks after setup
+
+
+## Feature: Role Management & Child Reassignment
+- [x] Add removeRole endpoint - remove parent/child status and return to undefined
+- [x] Add reassignRole endpoint - change user from parent to child or vice versa
+- [x] Add reassignChild endpoint - move child from one parent to another
+- [x] Add UI for removing roles in Setup Wizard (UserManagementPanel)
+- [x] Add UI for reassigning roles in Setup Wizard (UserManagementPanel)
+- [x] Add UI for reassigning children in Setup Wizard (UserManagementPanel)
+- [ ] Test role removal workflow
+- [ ] Test role reassignment workflow
+- [ ] Test child reassignment workflow
