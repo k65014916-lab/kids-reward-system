@@ -31,8 +31,46 @@ export default function ParentProfile() {
     },
   });
 
+  const rewardDeleteMutation = trpc.reward.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Reward deleted!");
+      refetchRewards();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const taskDeleteMutation = trpc.task.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Task deleted!");
+      refetchTasks();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
   const handleLogout = () => {
     logoutMutation.mutate();
+  };
+
+  const handleEditReward = (reward: any) => {
+    setEditingReward(reward);
+    setShowRewardForm(true);
+  };
+
+  const handleDeleteReward = (reward: any) => {
+    if (confirm(`Delete reward "${reward.title}"?`)) {
+      rewardDeleteMutation.mutate({ id: reward.id });
+    }
+  };
+
+  const handleEditTask = (task: any) => {
+    setEditingTask(task);
+    setShowTaskForm(true);
+  };
+
+  const handleDeleteTask = (task: any) => {
+    if (confirm(`Delete task "${task.title}"?`)) {
+      taskDeleteMutation.mutate({ id: task.id });
+    }
   };
 
   return (
@@ -130,7 +168,10 @@ export default function ParentProfile() {
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-2xl font-bold text-purple-400">MANAGE REWARDS</h2>
                 <Button
-                  onClick={() => setShowRewardForm(true)}
+                  onClick={() => {
+                    setEditingReward(null);
+                    setShowRewardForm(true);
+                  }}
                   className="gap-2 bg-green-500 hover:bg-green-600 text-black font-bold"
                 >
                   <Plus size={18} />
@@ -138,18 +179,16 @@ export default function ParentProfile() {
                 </Button>
               </div>
 
-              {showRewardForm && (
-                <Card className="border-purple-500/20 bg-gradient-to-r from-purple-900/20 to-blue-900/20">
-                  <CardContent className="pt-6">
-                    <RewardForm
-                      onSuccess={() => {
-                        refetchRewards();
-                        setShowRewardForm(false);
-                      }}
-                    />
-                  </CardContent>
-                </Card>
-              )}
+              {/* Reward Form Dialog */}
+              <RewardForm
+                isOpen={showRewardForm}
+                onOpenChange={setShowRewardForm}
+                editingReward={editingReward}
+                onSuccess={() => {
+                  refetchRewards();
+                  setEditingReward(null);
+                }}
+              />
 
               {/* Rewards Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -171,10 +210,20 @@ export default function ParentProfile() {
                       <div className="flex items-center justify-between">
                         <span className="text-yellow-400 font-bold">{reward.coinPrice} 🪙</span>
                         <div className="flex gap-2">
-                          <Button size="sm" variant="ghost" className="text-blue-400 hover:bg-blue-500/20">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-blue-400 hover:bg-blue-500/20"
+                            onClick={() => handleEditReward(reward)}
+                          >
                             <Edit2 size={14} />
                           </Button>
-                          <Button size="sm" variant="ghost" className="text-red-400 hover:bg-red-500/20">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-red-400 hover:bg-red-500/20"
+                            onClick={() => handleDeleteReward(reward)}
+                          >
                             <Trash2 size={14} />
                           </Button>
                         </div>
@@ -192,7 +241,10 @@ export default function ParentProfile() {
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-2xl font-bold text-cyan-400">MANAGE TASKS</h2>
                 <Button
-                  onClick={() => setShowTaskForm(true)}
+                  onClick={() => {
+                    setEditingTask(null);
+                    setShowTaskForm(true);
+                  }}
                   className="gap-2 bg-green-500 hover:bg-green-600 text-black font-bold"
                 >
                   <Plus size={18} />
@@ -200,18 +252,16 @@ export default function ParentProfile() {
                 </Button>
               </div>
 
-              {showTaskForm && (
-                <Card className="border-cyan-500/20 bg-gradient-to-r from-slate-900 to-slate-800">
-                  <CardContent className="pt-6">
-                    <TaskForm
-                      onSuccess={() => {
-                        refetchTasks();
-                        setShowTaskForm(false);
-                      }}
-                    />
-                  </CardContent>
-                </Card>
-              )}
+              {/* Task Form Dialog */}
+              <TaskForm
+                isOpen={showTaskForm}
+                onOpenChange={setShowTaskForm}
+                editingTask={editingTask}
+                onSuccess={() => {
+                  refetchTasks();
+                  setEditingTask(null);
+                }}
+              />
 
               {/* Tasks Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -233,10 +283,20 @@ export default function ParentProfile() {
                       <div className="flex items-center justify-between">
                         <span className="text-yellow-400 font-bold">{task.coinReward} 🪙</span>
                         <div className="flex gap-2">
-                          <Button size="sm" variant="ghost" className="text-blue-400 hover:bg-blue-500/20">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-blue-400 hover:bg-blue-500/20"
+                            onClick={() => handleEditTask(task)}
+                          >
                             <Edit2 size={14} />
                           </Button>
-                          <Button size="sm" variant="ghost" className="text-red-400 hover:bg-red-500/20">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-red-400 hover:bg-red-500/20"
+                            onClick={() => handleDeleteTask(task)}
+                          >
                             <Trash2 size={14} />
                           </Button>
                         </div>

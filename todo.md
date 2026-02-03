@@ -842,6 +842,20 @@
 - [ ] Save checkpoint with child assignment/reassignment features
 
 
+## Form Design & Edit/Delete Functionality (URGENT)
+- [x] Redesign RewardForm and TaskForm with better styling (not pixel-border)
+- [x] Wrap forms in Dialog/Modal component for proper closing
+- [x] Add close button (X) to forms
+- [x] Allow closing by clicking outside form (backdrop)
+- [x] Auto-close form after successful creation/update
+- [x] Reduce form size (not full width/height)
+- [x] Fix label overlapping issues
+- [x] Implement Edit button functionality for reward cards
+- [x] Implement Edit button functionality for task cards
+- [x] Implement Delete button functionality for reward cards
+- [x] Implement Delete button functionality for task cards
+- [ ] Test edit/delete workflows in browser
+
 ## Parent-Only Task Verification & Admin Logging (New Priority)
 - [x] Fix TaskForm isCompleted error (remove from create call)
 - [x] Create activity_logs table in database schema (userId, action, details, timestamp, parentId for filtering)
@@ -865,9 +879,6 @@
   - [ ] Activity log with filters (user, action type, date range)
   - [ ] Search functionality
   - [ ] Export logs to CSV
-- [ ] Update ParentProfile to pass editingReward/editingTask to forms
-- [ ] Test reward editing with child reassignment
-- [ ] Test task editing with child reassignment
 - [ ] Test parent-only verification workflow
 - [ ] Test admin logging for all actions
 - [ ] Save checkpoint with all features

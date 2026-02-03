@@ -10,16 +10,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogClose,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { X } from "lucide-react";
 
 interface RewardFormProps {
   editingReward?: any;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
-  onCancel?: () => void;
 }
 
-export function RewardForm({ editingReward, onSuccess, onCancel }: RewardFormProps) {
+export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: RewardFormProps) {
   const utils = trpc.useUtils();
   const [isLoading, setIsLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -41,13 +50,22 @@ export function RewardForm({ editingReward, onSuccess, onCancel }: RewardFormPro
       setSoundPreview(editingReward.customSoundUrl || null);
       setUseCustomSound(!!editingReward.customSoundUrl);
       setSelectedChildId(editingReward.childId?.toString() || "");
+    } else {
+      // Reset form for create mode
+      setImageUrl("");
+      setImagePreview(null);
+      setCustomSoundUrl("");
+      setSoundPreview(null);
+      setUseCustomSound(false);
+      setSelectedChildId("");
     }
-  }, [editingReward]);
+  }, [editingReward, isOpen]);
 
   const createMutation = trpc.reward.create.useMutation({
     onSuccess: () => {
       toast.success("Reward created successfully!");
       utils.reward.list.invalidate();
+      onOpenChange(false);
       onSuccess?.();
     },
     onError: (error) => toast.error(error.message),
@@ -57,6 +75,7 @@ export function RewardForm({ editingReward, onSuccess, onCancel }: RewardFormPro
     onSuccess: () => {
       toast.success("Reward updated successfully!");
       utils.reward.list.invalidate();
+      onOpenChange(false);
       onSuccess?.();
     },
     onError: (error) => toast.error(error.message),
@@ -94,6 +113,12 @@ export function RewardForm({ editingReward, onSuccess, onCancel }: RewardFormPro
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (!selectedChildId) {
+      toast.error("Please select a child");
+      return;
+    }
+
     setIsLoading(true);
 
     const formData = new FormData(e.currentTarget);
@@ -132,15 +157,14 @@ export function RewardForm({ editingReward, onSuccess, onCancel }: RewardFormPro
   const submitForm = (formData: FormData, uploadedImageUrl: string) => {
     const finalImageUrl = uploadedImageUrl || imageUrl || undefined;
     const soundUrl = customSoundUrl || undefined;
-    
+
     const data = {
+      childId: parseInt(selectedChildId),
       title: formData.get("title") as string,
       description: formData.get("description") as string,
       coinPrice: parseInt(formData.get("coinPrice") as string),
       imageUrl: finalImageUrl,
       customSoundUrl: soundUrl,
-      isAvailable: formData.get("isAvailable") === "true",
-      childId: selectedChildId ? parseInt(selectedChildId) : undefined,
     };
 
     if (editingReward) {
@@ -154,174 +178,218 @@ export function RewardForm({ editingReward, onSuccess, onCancel }: RewardFormPro
   const isSubmitting = isLoading || createMutation.isPending || updateMutation.isPending;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 bg-card p-6 pixel-border rounded">
-      <div>
-        <Label htmlFor="childId">Assign to Child *</Label>
-        <Select value={selectedChildId} onValueChange={setSelectedChildId}>
-          <SelectTrigger className="mt-1">
-            <SelectValue placeholder="Select a child..." />
-          </SelectTrigger>
-          <SelectContent>
-            {childrenList.map((child: any) => (
-              <SelectItem key={child.id} value={child.id.toString()}>
-                {child.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-purple-900/40 to-pink-900/40 border-purple-500/30">
+        <DialogHeader className="flex flex-row items-center justify-between">
+          <DialogTitle className="text-2xl font-bold text-purple-300">
+            {editingReward ? "Edit Reward" : "Create New Reward"}
+          </DialogTitle>
+          <DialogClose asChild>
+            <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
+              <X size={20} />
+            </Button>
+          </DialogClose>
+        </DialogHeader>
 
-      <div>
-        <Label htmlFor="title">Title *</Label>
-        <Input 
-          id="title" 
-          name="title" 
-          required 
-          className="mt-1" 
-          placeholder="PlayStation 5"
-          defaultValue={editingReward?.title || ""}
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="description">Description</Label>
-        <Textarea 
-          id="description" 
-          name="description" 
-          className="mt-1 h-20" 
-          placeholder="Describe the reward..."
-          defaultValue={editingReward?.description || ""}
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="coinPrice">Coin Price *</Label>
-        <Input 
-          id="coinPrice" 
-          name="coinPrice" 
-          type="number" 
-          min="1" 
-          required 
-          className="mt-1" 
-          placeholder="500"
-          defaultValue={editingReward?.coinPrice || ""}
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="imageUrl">Image URL (optional)</Label>
-        <Input
-          id="imageUrl"
-          name="imageUrl"
-          type="url"
-          placeholder="https://example.com/image.jpg"
-          className="mt-1"
-          value={imageUrl}
-          onChange={handleImageUrlChange}
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="imageFile">Or Upload Image</Label>
-        <Input id="imageFile" name="imageFile" type="file" accept="image/*" className="mt-1" onChange={handleImageChange} />
-        <p className="text-xs text-muted-foreground mt-1">JPG, PNG, WebP (max 5MB)</p>
-      </div>
-
-      {imagePreview && (
-        <div className="mt-4 rounded border-2 border-accent/50 p-2 bg-accent/5">
-          <p className="text-xs font-semibold text-accent mb-2">📸 Preview:</p>
-          <img src={imagePreview} alt="Preview" className="w-full h-auto max-h-40 object-cover rounded" />
-        </div>
-      )}
-
-      <div className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          id="useCustomSound"
-          checked={useCustomSound}
-          onChange={(e) => setUseCustomSound(e.target.checked)}
-          className="w-4 h-4 cursor-pointer"
-        />
-        <Label htmlFor="useCustomSound" className="cursor-pointer">🎵 Custom Sound Effect</Label>
-      </div>
-
-      {useCustomSound && (
-        <>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Child Selection */}
           <div>
-            <Label htmlFor="soundFile">Upload Sound File</Label>
-            <Input
-              id="soundFile"
-              name="soundFile"
-              type="file"
-              accept="audio/mpeg,audio/wav,audio/ogg"
-              className="mt-1"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  const reader = new FileReader();
-                  reader.onload = (event) => {
-                    setSoundPreview(event.target?.result as string);
-                    setCustomSoundUrl(event.target?.result as string);
-                  };
-                  reader.readAsDataURL(file);
-                }
-              }}
-            />
-            <p className="text-xs text-muted-foreground mt-1">MP3, WAV, OGG (max 5MB)</p>
+            <Label htmlFor="childId" className="text-purple-300 font-semibold">
+              Assign to Child *
+            </Label>
+            <Select value={selectedChildId} onValueChange={setSelectedChildId}>
+              <SelectTrigger className="mt-2 bg-slate-800/50 border-purple-500/30 text-white">
+                <SelectValue placeholder="Choose a child..." />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-900 border-purple-500/30">
+                {childrenList?.map((child) => (
+                  <SelectItem key={child.id} value={child.id.toString()} className="text-white">
+                    {child.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
+          {/* Title */}
           <div>
-            <Label htmlFor="customSoundUrl">Or Paste Sound URL</Label>
+            <Label htmlFor="title" className="text-purple-300 font-semibold">
+              Reward Title *
+            </Label>
             <Input
-              id="customSoundUrl"
+              id="title"
+              name="title"
+              required
+              className="mt-2 bg-slate-800/50 border-purple-500/30 text-white placeholder:text-gray-500"
+              placeholder="PlayStation 5"
+              defaultValue={editingReward?.title || ""}
+            />
+          </div>
+
+          {/* Description */}
+          <div>
+            <Label htmlFor="description" className="text-purple-300 font-semibold">
+              Description
+            </Label>
+            <Textarea
+              id="description"
+              name="description"
+              className="mt-2 bg-slate-800/50 border-purple-500/30 text-white placeholder:text-gray-500 h-20"
+              placeholder="Describe the reward..."
+              defaultValue={editingReward?.description || ""}
+            />
+          </div>
+
+          {/* Coin Price */}
+          <div>
+            <Label htmlFor="coinPrice" className="text-purple-300 font-semibold">
+              Coin Price *
+            </Label>
+            <Input
+              id="coinPrice"
+              name="coinPrice"
+              type="number"
+              min="1"
+              required
+              className="mt-2 bg-slate-800/50 border-purple-500/30 text-white placeholder:text-gray-500"
+              placeholder="500"
+              defaultValue={editingReward?.coinPrice || ""}
+            />
+          </div>
+
+          {/* Image URL */}
+          <div>
+            <Label htmlFor="imageUrl" className="text-purple-300 font-semibold">
+              Image URL (optional)
+            </Label>
+            <Input
+              id="imageUrl"
+              name="imageUrl"
               type="url"
-              placeholder="https://example.com/sound.mp3"
-              className="mt-1"
-              value={customSoundUrl}
-              onChange={(e) => {
-                const url = e.currentTarget.value;
-                setCustomSoundUrl(url);
-                if (url && isValidUrl(url)) {
-                  setSoundPreview(url);
-                } else if (!url) {
-                  setSoundPreview(null);
-                }
-              }}
+              placeholder="https://example.com/image.jpg"
+              className="mt-2 bg-slate-800/50 border-purple-500/30 text-white placeholder:text-gray-500"
+              value={imageUrl}
+              onChange={handleImageUrlChange}
             />
           </div>
-        </>
-      )}
 
-      {soundPreview && useCustomSound && (
-        <div className="mt-4 rounded border-2 border-primary/50 p-2 bg-primary/5">
-          <p className="text-xs font-semibold text-primary mb-2">🔊 Sound Preview:</p>
-          <audio controls className="w-full" src={soundPreview} />
-        </div>
-      )}
+          {/* Image Upload */}
+          <div>
+            <Label htmlFor="imageFile" className="text-purple-300 font-semibold">
+              Or Upload Image
+            </Label>
+            <Input
+              id="imageFile"
+              name="imageFile"
+              type="file"
+              accept="image/*"
+              className="mt-2 bg-slate-800/50 border-purple-500/30 text-white"
+              onChange={handleImageChange}
+            />
+            <p className="text-xs text-gray-400 mt-1">JPG, PNG, WebP (max 5MB)</p>
+          </div>
 
-      <div>
-        <Label htmlFor="isAvailable">Availability</Label>
-        <Select name="isAvailable" defaultValue={editingReward?.isAvailable !== false ? "true" : "false"}>
-          <SelectTrigger className="mt-1">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="true">Available</SelectItem>
-            <SelectItem value="false">Hidden</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+          {/* Image Preview */}
+          {imagePreview && (
+            <div className="mt-4 rounded border-2 border-purple-500/50 p-3 bg-purple-900/20">
+              <p className="text-xs font-semibold text-purple-300 mb-2">📸 Preview:</p>
+              <img src={imagePreview} alt="Preview" className="w-full h-auto max-h-40 object-cover rounded" />
+            </div>
+          )}
 
-      <div className="flex gap-2 pt-4">
-        <Button type="submit" disabled={isSubmitting} className="flex-1">
-          {isSubmitting ? (editingReward ? "Updating..." : "Creating...") : (editingReward ? "Update Reward" : "Create Reward")}
-        </Button>
-        {onCancel && (
-          <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
-            Cancel
-          </Button>
-        )}
-      </div>
-    </form>
+          {/* Custom Sound */}
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="useCustomSound"
+              checked={useCustomSound}
+              onChange={(e) => setUseCustomSound(e.target.checked)}
+              className="w-4 h-4 cursor-pointer accent-purple-500"
+            />
+            <Label htmlFor="useCustomSound" className="cursor-pointer text-purple-300 font-semibold">
+              🎵 Custom Sound Effect
+            </Label>
+          </div>
+
+          {useCustomSound && (
+            <>
+              <div>
+                <Label htmlFor="soundFile" className="text-purple-300 font-semibold">
+                  Upload Sound File
+                </Label>
+                <Input
+                  id="soundFile"
+                  name="soundFile"
+                  type="file"
+                  accept="audio/mpeg,audio/wav,audio/ogg"
+                  className="mt-2 bg-slate-800/50 border-purple-500/30 text-white"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      const reader = new FileReader();
+                      reader.onload = (event) => {
+                        setSoundPreview(event.target?.result as string);
+                        setCustomSoundUrl(event.target?.result as string);
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                />
+                <p className="text-xs text-gray-400 mt-1">MP3, WAV, OGG (max 5MB)</p>
+              </div>
+
+              <div>
+                <Label htmlFor="customSoundUrl" className="text-purple-300 font-semibold">
+                  Or Paste Sound URL
+                </Label>
+                <Input
+                  id="customSoundUrl"
+                  type="url"
+                  placeholder="https://example.com/sound.mp3"
+                  className="mt-2 bg-slate-800/50 border-purple-500/30 text-white placeholder:text-gray-500"
+                  value={customSoundUrl}
+                  onChange={(e) => {
+                    const url = e.currentTarget.value;
+                    setCustomSoundUrl(url);
+                    if (url && isValidUrl(url)) {
+                      setSoundPreview(url);
+                    } else if (!url) {
+                      setSoundPreview(null);
+                    }
+                  }}
+                />
+              </div>
+            </>
+          )}
+
+          {/* Sound Preview */}
+          {soundPreview && useCustomSound && (
+            <div className="mt-4 rounded border-2 border-purple-500/50 p-3 bg-purple-900/20">
+              <p className="text-xs font-semibold text-purple-300 mb-2">🔊 Sound Preview:</p>
+              <audio controls className="w-full" src={soundPreview} />
+            </div>
+          )}
+
+          {/* Submit Buttons */}
+          <div className="flex gap-2 pt-4">
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold"
+            >
+              {isSubmitting ? (editingReward ? "Updating..." : "Creating...") : (editingReward ? "Update Reward" : "Create Reward")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              className="flex-1 border-purple-500/30 text-purple-300 hover:bg-purple-900/20"
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

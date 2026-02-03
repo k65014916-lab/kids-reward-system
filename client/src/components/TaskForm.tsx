@@ -10,27 +10,37 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogClose,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { X } from "lucide-react";
 
 interface TaskFormProps {
   editingTask?: any;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
-  onCancel?: () => void;
-  childId?: number;
 }
 
-export function TaskForm({ editingTask, onSuccess, onCancel, childId }: TaskFormProps) {
+export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskFormProps) {
   const utils = trpc.useUtils();
-  const { data: childrenList } = trpc.child.list.useQuery();
   const [isLoading, setIsLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string>("");
   const [soundPreview, setSoundPreview] = useState<string | null>(null);
   const [customSoundUrl, setCustomSoundUrl] = useState<string>("");
   const [useCustomSound, setUseCustomSound] = useState(false);
-  const [selectedChildId, setSelectedChildId] = useState<string>(childId?.toString() || "");
+  const [selectedChildId, setSelectedChildId] = useState<string>("");
   const [isHot, setIsHot] = useState(false);
+
+  // Fetch all children
+  const { data: childrenList = [] } = trpc.child.list.useQuery();
 
   // Initialize form with editing task data
   useEffect(() => {
@@ -42,13 +52,23 @@ export function TaskForm({ editingTask, onSuccess, onCancel, childId }: TaskForm
       setUseCustomSound(!!editingTask.customSoundUrl);
       setSelectedChildId(editingTask.childId?.toString() || "");
       setIsHot(editingTask.isHot || false);
+    } else {
+      // Reset form for create mode
+      setImageUrl("");
+      setImagePreview(null);
+      setCustomSoundUrl("");
+      setSoundPreview(null);
+      setUseCustomSound(false);
+      setSelectedChildId("");
+      setIsHot(false);
     }
-  }, [editingTask]);
+  }, [editingTask, isOpen]);
 
   const createMutation = trpc.task.create.useMutation({
     onSuccess: () => {
       toast.success("Task created successfully!");
       utils.task.list.invalidate();
+      onOpenChange(false);
       onSuccess?.();
     },
     onError: (error) => toast.error(error.message),
@@ -58,6 +78,7 @@ export function TaskForm({ editingTask, onSuccess, onCancel, childId }: TaskForm
     onSuccess: () => {
       toast.success("Task updated successfully!");
       utils.task.list.invalidate();
+      onOpenChange(false);
       onSuccess?.();
     },
     onError: (error) => toast.error(error.message),
@@ -95,7 +116,7 @@ export function TaskForm({ editingTask, onSuccess, onCancel, childId }: TaskForm
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
+
     if (!selectedChildId) {
       toast.error("Please select a child");
       return;
@@ -139,7 +160,7 @@ export function TaskForm({ editingTask, onSuccess, onCancel, childId }: TaskForm
   const submitForm = (formData: FormData, uploadedImageUrl: string) => {
     const finalImageUrl = uploadedImageUrl || imageUrl || undefined;
     const soundUrl = customSoundUrl || undefined;
-    
+
     const data = {
       childId: parseInt(selectedChildId),
       title: formData.get("title") as string,
@@ -161,172 +182,232 @@ export function TaskForm({ editingTask, onSuccess, onCancel, childId }: TaskForm
   const isSubmitting = isLoading || createMutation.isPending || updateMutation.isPending;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 bg-card p-6 pixel-border rounded">
-      <div>
-        <Label htmlFor="childId">Select Child *</Label>
-        <Select value={selectedChildId} onValueChange={setSelectedChildId}>
-          <SelectTrigger className="mt-1">
-            <SelectValue placeholder="Choose a child..." />
-          </SelectTrigger>
-          <SelectContent>
-            {childrenList?.map((child) => (
-              <SelectItem key={child.id} value={child.id.toString()}>
-                {child.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-cyan-900/40 to-blue-900/40 border-cyan-500/30">
+        <DialogHeader className="flex flex-row items-center justify-between">
+          <DialogTitle className="text-2xl font-bold text-cyan-300">
+            {editingTask ? "Edit Task" : "Create New Task"}
+          </DialogTitle>
+          <DialogClose asChild>
+            <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
+              <X size={20} />
+            </Button>
+          </DialogClose>
+        </DialogHeader>
 
-      <div>
-        <Label htmlFor="title">Task Title *</Label>
-        <Input 
-          id="title" 
-          name="title" 
-          required 
-          className="mt-1" 
-          placeholder="Clean Your Room"
-          defaultValue={editingTask?.title || ""}
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="description">Description</Label>
-        <Textarea 
-          id="description" 
-          name="description" 
-          className="mt-1 h-20" 
-          placeholder="Describe the task..."
-          defaultValue={editingTask?.description || ""}
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="coinReward">Coin Reward *</Label>
-        <Input 
-          id="coinReward" 
-          name="coinReward" 
-          type="number" 
-          min="1" 
-          required 
-          className="mt-1" 
-          placeholder="50"
-          defaultValue={editingTask?.coinReward || ""}
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="imageUrl">Image URL (optional)</Label>
-        <Input
-          id="imageUrl"
-          name="imageUrl"
-          type="url"
-          placeholder="https://example.com/image.jpg"
-          className="mt-1"
-          value={imageUrl}
-          onChange={handleImageUrlChange}
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="imageFile">Or Upload Image</Label>
-        <Input id="imageFile" name="imageFile" type="file" accept="image/*" className="mt-1" onChange={handleImageChange} />
-        <p className="text-xs text-muted-foreground mt-1">JPG, PNG, WebP (max 5MB)</p>
-      </div>
-
-      {imagePreview && (
-        <div className="mt-4 rounded border-2 border-accent/50 p-2 bg-accent/5">
-          <p className="text-xs font-semibold text-accent mb-2">📸 Preview:</p>
-          <img src={imagePreview} alt="Preview" className="w-full h-auto max-h-40 object-cover rounded" />
-        </div>
-      )}
-
-      <div className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          id="useCustomSound"
-          checked={useCustomSound}
-          onChange={(e) => setUseCustomSound(e.target.checked)}
-          className="w-4 h-4 cursor-pointer"
-        />
-        <Label htmlFor="useCustomSound" className="cursor-pointer">🎵 Custom Sound Effect</Label>
-      </div>
-
-      {useCustomSound && (
-        <>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Child Selection */}
           <div>
-            <Label htmlFor="soundFile">Upload Sound File</Label>
-            <Input
-              id="soundFile"
-              name="soundFile"
-              type="file"
-              accept="audio/mpeg,audio/wav,audio/ogg"
-              className="mt-1"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  const reader = new FileReader();
-                  reader.onload = (event) => {
-                    setSoundPreview(event.target?.result as string);
-                    setCustomSoundUrl(event.target?.result as string);
-                  };
-                  reader.readAsDataURL(file);
-                }
-              }}
-            />
-            <p className="text-xs text-muted-foreground mt-1">MP3, WAV, OGG (max 5MB)</p>
+            <Label htmlFor="childId" className="text-cyan-300 font-semibold">
+              Assign to Child *
+            </Label>
+            <Select value={selectedChildId} onValueChange={setSelectedChildId}>
+              <SelectTrigger className="mt-2 bg-slate-800/50 border-cyan-500/30 text-white">
+                <SelectValue placeholder="Choose a child..." />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-900 border-cyan-500/30">
+                {childrenList?.map((child) => (
+                  <SelectItem key={child.id} value={child.id.toString()} className="text-white">
+                    {child.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
+          {/* Title */}
           <div>
-            <Label htmlFor="customSoundUrl">Or Paste Sound URL</Label>
+            <Label htmlFor="title" className="text-cyan-300 font-semibold">
+              Task Title *
+            </Label>
             <Input
-              id="customSoundUrl"
+              id="title"
+              name="title"
+              required
+              className="mt-2 bg-slate-800/50 border-cyan-500/30 text-white placeholder:text-gray-500"
+              placeholder="Clean Your Room"
+              defaultValue={editingTask?.title || ""}
+            />
+          </div>
+
+          {/* Description */}
+          <div>
+            <Label htmlFor="description" className="text-cyan-300 font-semibold">
+              Description
+            </Label>
+            <Textarea
+              id="description"
+              name="description"
+              className="mt-2 bg-slate-800/50 border-cyan-500/30 text-white placeholder:text-gray-500 h-20"
+              placeholder="Describe the task..."
+              defaultValue={editingTask?.description || ""}
+            />
+          </div>
+
+          {/* Coin Reward */}
+          <div>
+            <Label htmlFor="coinReward" className="text-cyan-300 font-semibold">
+              Coin Reward *
+            </Label>
+            <Input
+              id="coinReward"
+              name="coinReward"
+              type="number"
+              min="1"
+              required
+              className="mt-2 bg-slate-800/50 border-cyan-500/30 text-white placeholder:text-gray-500"
+              placeholder="50"
+              defaultValue={editingTask?.coinReward || ""}
+            />
+          </div>
+
+          {/* Hot Task Checkbox */}
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="isHot"
+              checked={isHot}
+              onChange={(e) => setIsHot(e.target.checked)}
+              className="w-4 h-4 cursor-pointer accent-cyan-500"
+            />
+            <Label htmlFor="isHot" className="cursor-pointer text-cyan-300 font-semibold">
+              🔥 Hot Task (Urgent/High Priority)
+            </Label>
+          </div>
+
+          {/* Image URL */}
+          <div>
+            <Label htmlFor="imageUrl" className="text-cyan-300 font-semibold">
+              Image URL (optional)
+            </Label>
+            <Input
+              id="imageUrl"
+              name="imageUrl"
               type="url"
-              placeholder="https://example.com/sound.mp3"
-              className="mt-1"
-              value={customSoundUrl}
-              onChange={(e) => {
-                const url = e.currentTarget.value;
-                setCustomSoundUrl(url);
-                if (url && isValidUrl(url)) {
-                  setSoundPreview(url);
-                } else if (!url) {
-                  setSoundPreview(null);
-                }
-              }}
+              placeholder="https://example.com/image.jpg"
+              className="mt-2 bg-slate-800/50 border-cyan-500/30 text-white placeholder:text-gray-500"
+              value={imageUrl}
+              onChange={handleImageUrlChange}
             />
           </div>
-        </>
-      )}
 
-      {soundPreview && useCustomSound && (
-        <div className="mt-4 rounded border-2 border-primary/50 p-2 bg-primary/5">
-          <p className="text-xs font-semibold text-primary mb-2">🔊 Sound Preview:</p>
-          <audio controls className="w-full" src={soundPreview} />
-        </div>
-      )}
+          {/* Image Upload */}
+          <div>
+            <Label htmlFor="imageFile" className="text-cyan-300 font-semibold">
+              Or Upload Image
+            </Label>
+            <Input
+              id="imageFile"
+              name="imageFile"
+              type="file"
+              accept="image/*"
+              className="mt-2 bg-slate-800/50 border-cyan-500/30 text-white"
+              onChange={handleImageChange}
+            />
+            <p className="text-xs text-gray-400 mt-1">JPG, PNG, WebP (max 5MB)</p>
+          </div>
 
-      <div className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          id="isHot"
-          checked={isHot}
-          onChange={(e) => setIsHot(e.target.checked)}
-          className="w-4 h-4 cursor-pointer"
-        />
-        <Label htmlFor="isHot" className="cursor-pointer">🔥 Mark as HOT (High Priority)</Label>
-      </div>
+          {/* Image Preview */}
+          {imagePreview && (
+            <div className="mt-4 rounded border-2 border-cyan-500/50 p-3 bg-cyan-900/20">
+              <p className="text-xs font-semibold text-cyan-300 mb-2">📸 Preview:</p>
+              <img src={imagePreview} alt="Preview" className="w-full h-auto max-h-40 object-cover rounded" />
+            </div>
+          )}
 
-      <div className="flex gap-2 pt-4">
-        <Button type="submit" disabled={isSubmitting} className="flex-1">
-          {isSubmitting ? (editingTask ? "Updating..." : "Creating...") : (editingTask ? "Update Task" : "Create Task")}
-        </Button>
-        {onCancel && (
-          <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
-            Cancel
-          </Button>
-        )}
-      </div>
-    </form>
+          {/* Custom Sound */}
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="useCustomSound"
+              checked={useCustomSound}
+              onChange={(e) => setUseCustomSound(e.target.checked)}
+              className="w-4 h-4 cursor-pointer accent-cyan-500"
+            />
+            <Label htmlFor="useCustomSound" className="cursor-pointer text-cyan-300 font-semibold">
+              🎵 Custom Sound Effect
+            </Label>
+          </div>
+
+          {useCustomSound && (
+            <>
+              <div>
+                <Label htmlFor="soundFile" className="text-cyan-300 font-semibold">
+                  Upload Sound File
+                </Label>
+                <Input
+                  id="soundFile"
+                  name="soundFile"
+                  type="file"
+                  accept="audio/mpeg,audio/wav,audio/ogg"
+                  className="mt-2 bg-slate-800/50 border-cyan-500/30 text-white"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      const reader = new FileReader();
+                      reader.onload = (event) => {
+                        setSoundPreview(event.target?.result as string);
+                        setCustomSoundUrl(event.target?.result as string);
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                />
+                <p className="text-xs text-gray-400 mt-1">MP3, WAV, OGG (max 5MB)</p>
+              </div>
+
+              <div>
+                <Label htmlFor="customSoundUrl" className="text-cyan-300 font-semibold">
+                  Or Paste Sound URL
+                </Label>
+                <Input
+                  id="customSoundUrl"
+                  type="url"
+                  placeholder="https://example.com/sound.mp3"
+                  className="mt-2 bg-slate-800/50 border-cyan-500/30 text-white placeholder:text-gray-500"
+                  value={customSoundUrl}
+                  onChange={(e) => {
+                    const url = e.currentTarget.value;
+                    setCustomSoundUrl(url);
+                    if (url && isValidUrl(url)) {
+                      setSoundPreview(url);
+                    } else if (!url) {
+                      setSoundPreview(null);
+                    }
+                  }}
+                />
+              </div>
+            </>
+          )}
+
+          {/* Sound Preview */}
+          {soundPreview && useCustomSound && (
+            <div className="mt-4 rounded border-2 border-cyan-500/50 p-3 bg-cyan-900/20">
+              <p className="text-xs font-semibold text-cyan-300 mb-2">🔊 Sound Preview:</p>
+              <audio controls className="w-full" src={soundPreview} />
+            </div>
+          )}
+
+          {/* Submit Buttons */}
+          <div className="flex gap-2 pt-4">
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-bold"
+            >
+              {isSubmitting ? (editingTask ? "Updating..." : "Creating...") : (editingTask ? "Update Task" : "Create Task")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              className="flex-1 border-cyan-500/30 text-cyan-300 hover:bg-cyan-900/20"
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

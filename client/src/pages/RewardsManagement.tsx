@@ -48,7 +48,7 @@ export function RewardsManagement() {
             <DialogHeader>
               <DialogTitle>Create New Reward</DialogTitle>
             </DialogHeader>
-            <RewardForm onSuccess={() => utils.reward.list.invalidate()} />
+            <RewardForm isOpen={true} onOpenChange={() => {}} editingReward={null} onSuccess={() => utils.reward.list.invalidate()} />
           </DialogContent>
         </Dialog>
       </div>
