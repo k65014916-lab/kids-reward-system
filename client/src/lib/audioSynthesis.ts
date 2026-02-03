@@ -248,6 +248,36 @@ export function playPurchaseSequence() {
 }
 
 /**
+ * Play celebratory sequence for task completion
+ * Similar to purchase but with slightly different timing and emphasis
+ */
+export function playTaskCompletionSequence() {
+  try {
+    // Triumphant fanfare at start (0-0.6s)
+    playFanfareSound(0.6);
+    
+    // Chime cascade for task completion (0.1-0.5s)
+    playChimeCascadeSound(0.1);
+    
+    // Sparkle sounds for confetti
+    playSparkleSound(0.3, 0.3);
+    playSparkleSound(0.6, 0.3);
+    playSparkleSound(0.9, 0.3);
+    playSparkleSound(1.2, 0.3);
+    
+    // Confetti burst sounds
+    playConfettiBurstSound(0.4, 0.4);
+    playConfettiBurstSound(1.0, 0.4);
+    playConfettiBurstSound(1.6, 0.4);
+    
+    // Success bell at end (0.8-1.6s)
+    playSuccessBellSound(0.8, 0.8);
+  } catch (e) {
+    console.warn("Failed to play task completion sequence:", e);
+  }
+}
+
+/**
  * Resume audio context if suspended (required by browser autoplay policy)
  */
 export function resumeAudioContext() {
