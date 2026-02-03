@@ -1,0 +1,202 @@
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Coins, Plus, Trash2, Edit } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
+import { RewardForm } from "@/components/RewardForm";
+import { Card as UICard, CardContent as UICardContent } from "@/components/ui/card";
+
+// Rewards Management Component
+export function RewardsManagement() {
+  const { data: rewards } = trpc.reward.list.useQuery();
+  const utils = trpc.useUtils();
+  const [editingReward, setEditingReward] = useState<any>(null);
+  const [editRewardOpen, setEditRewardOpen] = useState(false);
+
+  const deleteRewardMutation = trpc.reward.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Reward deleted!");
+      utils.reward.list.invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  return (
+    <div className="space-y-4">
+      {/* Header with Add Button - Mobile optimized */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-4">
+        <h2 className="text-base md:text-xl text-primary font-bold">MANAGE REWARDS</h2>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button className="pixel-button w-full md:w-auto text-xs md:text-base py-2 md:py-2.5">
+              <Plus className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+              ADD REWARD
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Create New Reward</DialogTitle>
+            </DialogHeader>
+            <RewardForm onSuccess={() => utils.reward.list.invalidate()} />
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Rewards Grid - Mobile optimized */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-4">
+        {rewards?.map((reward) => (
+          <Card key={reward.id} className="pixel-border">
+            {/* Card Header - Compact on mobile */}
+            <CardHeader className="p-2 md:p-4">
+              <div className="flex items-start justify-between gap-2">
+                <CardTitle className="text-xs md:text-sm line-clamp-2 flex-1">{reward.title}</CardTitle>
+                <Badge 
+                  variant={reward.isAvailable ? "default" : "secondary"} 
+                  className="text-[9px] md:text-xs whitespace-nowrap flex-shrink-0"
+                >
+                  {reward.isAvailable ? "✓" : "✗"}
+                </Badge>
+              </div>
+            </CardHeader>
+
+            {/* Card Content - Compact on mobile */}
+            <CardContent className="space-y-1.5 md:space-y-3 p-2 md:p-4 pt-0 md:pt-0">
+              {/* Description */}
+              {reward.description && (
+                <p className="text-[9px] md:text-xs text-muted-foreground line-clamp-2">{reward.description}</p>
+              )}
+
+              {/* Image - Smaller on mobile */}
+              {reward.imageUrl && (
+                <img
+                  src={reward.imageUrl}
+                  alt={reward.title}
+                  className="w-full h-16 md:h-32 object-cover rounded border border-border"
+                />
+              )}
+
+              {/* Price */}
+              <div className="flex items-center justify-between bg-background/50 p-1.5 md:p-2 rounded">
+                <span className="text-[9px] md:text-xs text-muted-foreground">Price:</span>
+                <div className="coin-display flex items-center gap-0.5 md:gap-1">
+                  <Coins className="w-3 h-3 md:w-4 md:h-4" />
+                  <span className="text-xs md:text-base font-semibold">{reward.coinPrice}</span>
+                </div>
+              </div>
+
+              {/* Buttons - Stack vertically on mobile */}
+              <div className="flex flex-col md:flex-row gap-1 md:gap-2 pt-1 md:pt-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setEditingReward(reward);
+                    setEditRewardOpen(true);
+                  }}
+                  className="text-[10px] md:text-xs h-8 md:h-9 flex-1"
+                >
+                  <Edit className="w-2.5 h-2.5 md:w-3 md:h-3" />
+                  <span className="hidden md:inline ml-1">EDIT</span>
+                  <span className="md:hidden">Edit</span>
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => deleteRewardMutation.mutate({ id: reward.id })}
+                  disabled={deleteRewardMutation.isPending}
+                  className="text-[10px] md:text-xs h-8 md:h-9 flex-1"
+                >
+                  <Trash2 className="w-2.5 h-2.5 md:w-3 md:h-3" />
+                  <span className="hidden md:inline ml-1">DELETE</span>
+                  <span className="md:hidden">Delete</span>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Empty State */}
+      {rewards?.length === 0 && (
+        <Card className="pixel-border">
+          <CardContent className="text-center py-8">
+            <Gift className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">No rewards yet. Create one to get started!</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Edit Reward Dialog */}
+      <Dialog open={editRewardOpen} onOpenChange={setEditRewardOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Reward</DialogTitle>
+          </DialogHeader>
+          {editingReward && (
+            <EditRewardForm
+              reward={editingReward}
+              onSuccess={() => {
+                utils.reward.list.invalidate();
+                setEditRewardOpen(false);
+                setEditingReward(null);
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+// Edit Reward Form Component
+function EditRewardForm({ reward, onSuccess }: { reward: any; onSuccess: () => void }) {
+  const [title, setTitle] = useState(reward.title);
+  const [description, setDescription] = useState(reward.description || "");
+  const [coinPrice, setCoinPrice] = useState(reward.coinPrice.toString());
+  const [imageUrl, setImageUrl] = useState(reward.imageUrl || "");
+  const [customSoundUrl, setCustomSoundUrl] = useState(reward.customSoundUrl || "");
+  const [hasCustomSound, setHasCustomSound] = useState(!!reward.customSoundUrl);
+  const [isAvailable, setIsAvailable] = useState(reward.isAvailable);
+
+  const updateRewardMutation = trpc.reward.update.useMutation({
+    onSuccess: () => {
+      toast.success("Reward updated!");
+      onSuccess();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateRewardMutation.mutate({
+      id: reward.id,
+      title,
+      description,
+      coinPrice: parseInt(coinPrice),
+      imageUrl,
+      customSoundUrl: hasCustomSound ? customSoundUrl : undefined,
+      isAvailable,
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {/* Form fields would go here */}
+      <Button type="submit" disabled={updateRewardMutation.isPending}>
+        Update Reward
+      </Button>
+    </form>
+  );
+}
+
+// Import Gift icon
+import { Gift } from "lucide-react";
