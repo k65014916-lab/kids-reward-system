@@ -639,3 +639,12 @@
 - [x] Update TaskCompletionEffect to check sound permission
 - [x] Test sound permissions on mobile devices
 - [x] Test localStorage persistence across sessions
+
+
+## Feature: Edit Reward Sounds in REWARDS Store
+- [x] Check if rewards table has customSoundUrl field (already exists)
+- [x] Add sound checkbox and URL input to EditRewardForm
+- [x] Add audio preview player in edit dialog
+- [x] Backend reward.update procedure already supports customSoundUrl
+- [x] Integrate sound editing into ParentPanel EditRewardForm
+- [x] Test reward sound editing functionality

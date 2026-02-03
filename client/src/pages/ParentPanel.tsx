@@ -234,6 +234,8 @@ function EditRewardForm({ reward, onSuccess }: { reward: any; onSuccess: () => v
   const [description, setDescription] = useState(reward.description || "");
   const [coinPrice, setCoinPrice] = useState(reward.coinPrice.toString());
   const [imageUrl, setImageUrl] = useState(reward.imageUrl || "");
+  const [customSoundUrl, setCustomSoundUrl] = useState(reward.customSoundUrl || "");
+  const [hasCustomSound, setHasCustomSound] = useState(!!reward.customSoundUrl);
   const [isAvailable, setIsAvailable] = useState(reward.isAvailable);
 
   const updateRewardMutation = trpc.reward.update.useMutation({
@@ -252,6 +254,7 @@ function EditRewardForm({ reward, onSuccess }: { reward: any; onSuccess: () => v
       description: description || undefined,
       coinPrice: coinPrice ? Number(coinPrice) : undefined,
       imageUrl: imageUrl || undefined,
+      customSoundUrl: hasCustomSound ? customSoundUrl || undefined : null,
       isAvailable,
     });
   };
@@ -283,6 +286,32 @@ function EditRewardForm({ reward, onSuccess }: { reward: any; onSuccess: () => v
         />
         <Label htmlFor="isAvailable" className="cursor-pointer">Available for purchase</Label>
       </div>
+      <div className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          id="hasCustomSound"
+          checked={hasCustomSound}
+          onChange={(e) => setHasCustomSound(e.target.checked)}
+        />
+        <Label htmlFor="hasCustomSound" className="cursor-pointer">🎵 Custom Sound Effect</Label>
+      </div>
+      {hasCustomSound && (
+        <div className="space-y-2">
+          <Label>Sound URL</Label>
+          <Input
+            type="text"
+            placeholder="https://example.com/sound.mp3"
+            value={customSoundUrl}
+            onChange={(e) => setCustomSoundUrl(e.target.value)}
+          />
+          {customSoundUrl && (
+            <audio controls className="w-full">
+              <source src={customSoundUrl} />
+              Your browser does not support the audio element.
+            </audio>
+          )}
+        </div>
+      )}
       <Button type="submit" className="w-full" disabled={updateRewardMutation.isPending}>
         {updateRewardMutation.isPending ? "Updating..." : "Update Reward"}
       </Button>
