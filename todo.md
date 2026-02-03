@@ -793,3 +793,11 @@
 - [ ] Verify rewards exist in system (check rewards table)
 - [ ] Check if tasks are being created but not displayed due to filtering issue
 - [ ] Test parent profile loads correctly after creating profile
+
+
+## Profile Routing Fix (CRITICAL)
+- [x] Create ProfileRouter component that routes based on user status
+- [x] Update App.tsx to use ProfileRouter for /profile route
+- [x] Test parent profile loading at /profile
+- [ ] Test child profile loading at /profile
+- [x] Verify Лизавета Клусковская can access her parent profile

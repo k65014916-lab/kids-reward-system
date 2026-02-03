@@ -1,10 +1,10 @@
-import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { User, LogOut, Mail, Coins, TrendingUp } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { ChatBox } from "@/components/ChatBox";
 import { useAuth } from "@/_core/hooks/useAuth";
 
