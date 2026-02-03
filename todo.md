@@ -660,3 +660,17 @@
 - [x] Filter out task submissions where task is deleted or doesn't exist
 - [x] Show proper error handling in VERIFY tab
 - [x] Test with deleted tasks
+
+
+## Feature: Parent-Child Messaging System
+- [x] Create messages table in database schema
+- [x] Generate and execute migration for messages table
+- [x] Add message helper functions to db.ts (send, get, list, mark as read, unread count)
+- [ ] Add message.send procedure (parent/child can send messages)
+- [ ] Add message.list procedure (fetch conversation history)
+- [ ] Create ChatBox component with message history
+- [ ] Add message input field with send button
+- [ ] Integrate chat into ParentProfile (Messages tab)
+- [ ] Integrate chat into ChildProfile (Messages tab)
+- [ ] Show unread message count in profile tabs
+- [ ] Test messaging between parent and child

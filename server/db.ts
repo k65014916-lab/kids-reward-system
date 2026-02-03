@@ -1,4 +1,4 @@
-import { eq, desc, and, inArray, gte } from "drizzle-orm";
+import { eq, desc, and, inArray, gte, count } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, User, users, 
@@ -12,7 +12,8 @@ import {
   taskProofs, InsertTaskProof, TaskProof,
   parentChildren, InsertParentChild, ParentChild,
   achievements, InsertAchievement, Achievement,
-  childAchievements, InsertChildAchievement, ChildAchievement
+  childAchievements, InsertChildAchievement, ChildAchievement,
+  messages, InsertMessage, Message
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -791,5 +792,94 @@ export async function seedAchievements(): Promise<void> {
     if (!existing) {
       await createAchievement(achievement);
     }
+  }
+}
+
+
+// ============= MESSAGE FUNCTIONS =============
+export async function sendMessage(message: InsertMessage): Promise<Message | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  try {
+    const result = await db.insert(messages).values(message);
+    const id = (result as any).insertId;
+    return getMessageById(id);
+  } catch (error) {
+    console.error("[Database] Failed to send message:", error);
+    return null;
+  }
+}
+
+export async function getMessageById(id: number): Promise<Message | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  try {
+    const result = await db.select().from(messages).where(eq(messages.id, id)).limit(1);
+    return result[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to get message:", error);
+    return null;
+  }
+}
+
+export async function getConversation(childId: number, parentId: number): Promise<Message[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  try {
+    const result = await db
+      .select()
+      .from(messages)
+      .where(and(eq(messages.childId, childId), eq(messages.parentId, parentId)))
+      .orderBy(messages.createdAt);
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to get conversation:", error);
+    return [];
+  }
+}
+
+export async function markMessagesAsRead(childId: number, parentId: number, senderType: "parent" | "child"): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  
+  try {
+    await db
+      .update(messages)
+      .set({ isRead: true })
+      .where(
+        and(
+          eq(messages.childId, childId),
+          eq(messages.parentId, parentId),
+          eq(messages.senderType, senderType === "parent" ? "child" : "parent")
+        )
+      );
+  } catch (error) {
+    console.error("[Database] Failed to mark messages as read:", error);
+  }
+}
+
+export async function getUnreadMessageCount(childId: number, parentId: number, senderType: "parent" | "child"): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  try {
+    const result = await db
+      .select({ count: count() })
+      .from(messages)
+      .where(
+        and(
+          eq(messages.childId, childId),
+          eq(messages.parentId, parentId),
+          eq(messages.senderType, senderType === "parent" ? "child" : "parent"),
+          eq(messages.isRead, false)
+        )
+      );
+    return result[0]?.count || 0;
+  } catch (error) {
+    console.error("[Database] Failed to get unread count:", error);
+    return 0;
   }
 }

@@ -207,3 +207,21 @@ export const childAchievements = mysqlTable("childAchievements", {
 
 export type ChildAchievement = typeof childAchievements.$inferSelect;
 export type InsertChildAchievement = typeof childAchievements.$inferInsert;
+
+
+/**
+ * Messages - parent-child messaging system
+ */
+export const messages = mysqlTable("messages", {
+  id: int("id").autoincrement().primaryKey(),
+  childId: int("childId").notNull(),
+  parentId: int("parentId").notNull(),
+  senderId: int("senderId").notNull(), // Either parent or child userId
+  senderType: mysqlEnum("senderType", ["parent", "child"]).notNull(),
+  content: text("content").notNull(),
+  isRead: boolean("isRead").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Message = typeof messages.$inferSelect;
+export type InsertMessage = typeof messages.$inferInsert;
