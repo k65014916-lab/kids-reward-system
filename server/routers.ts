@@ -376,8 +376,11 @@ export const appRouter = router({
           throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
         }
         const parent = await db.getParentByUserId(ctx.user.id);
-        if (!parent || child.parentId !== parent.id) {
-          throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        if (!parent) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found. Please create a parent profile first.' });
+        }
+        if (child.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: `Access denied. Child ${input.childId} is not assigned to your account.` });
         }
         return await db.createTask({
           parentId: parent.id,

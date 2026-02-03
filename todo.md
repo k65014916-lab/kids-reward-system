@@ -883,3 +883,20 @@
 - [ ] Test parent-only verification workflow
 - [ ] Test admin logging for all actions
 - [ ] Save checkpoint with all features
+
+
+## Moderation System (CRITICAL - RESTORE)
+- [x] Fix task creation error (added better error messages)
+- [ ] Test task creation to verify it works now
+- [ ] Add moderation_status column to tasks table (pending, approved, rejected)
+- [ ] Add moderation_status column to rewards table (pending, approved, rejected)
+- [ ] Add moderation_status column to task_completions table (pending, approved, rejected)
+- [ ] Add moderation_status column to reward_purchases table (pending, approved, rejected)
+- [ ] Create admin moderation panel for parent-created tasks/rewards
+- [ ] Create parent moderation panel for child task submissions
+- [ ] Create parent moderation panel for child reward purchases
+- [ ] When parent creates task/reward → send to admin for approval (not visible to children until approved)
+- [ ] When child completes task → send to parent for verification (not marked as complete until approved)
+- [ ] When child purchases reward → send to parent for approval (coins not deducted until approved)
+- [ ] Add notifications for all moderation requests
+- [ ] Test full moderation workflow

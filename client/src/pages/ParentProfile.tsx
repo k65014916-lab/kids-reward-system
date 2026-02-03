@@ -23,7 +23,7 @@ export default function ParentProfile() {
   const [showTaskForm, setShowTaskForm] = useState(false);
   const [editingReward, setEditingReward] = useState<any>(null);
   const [editingTask, setEditingTask] = useState<any>(null);
-  const [activeTab, setActiveTab] = useState<"profile" | "rewards" | "tasks" | "chat">("profile");
+  const [activeTab, setActiveTab] = useState<"profile" | "rewards" | "tasks" | "verify" | "chat">("profile");
 
   const logoutMutation = trpc.auth.logout.useMutation({
     onSuccess: () => {
@@ -129,6 +129,7 @@ export default function ParentProfile() {
             { id: "profile", label: "👤 PROFILE", icon: "👤" },
             { id: "rewards", label: "🎁 REWARDS", icon: "🎁" },
             { id: "tasks", label: "✅ TASKS", icon: "✅" },
+            { id: "verify", label: "✔️ VERIFY", icon: "✔️" },
             { id: "chat", label: "💬 CHAT", icon: "💬" },
           ].map((tab) => (
             <Button
@@ -305,6 +306,18 @@ export default function ParentProfile() {
                   </Card>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* VERIFY TAB */}
+          {activeTab === "verify" && (
+            <div className="space-y-4">
+              <h2 className="text-2xl font-bold text-orange-400">VERIFY SUBMISSIONS</h2>
+              <Card className="border-orange-500/20 bg-gradient-to-r from-slate-900 to-slate-800">
+                <CardContent className="pt-6">
+                  <p className="text-gray-300">Task completions and reward purchases pending your verification will appear here...</p>
+                </CardContent>
+              </Card>
             </div>
           )}
 
