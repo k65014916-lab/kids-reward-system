@@ -168,13 +168,14 @@ function TasksManagement() {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h2 className="text-xl text-primary">MANAGE TASKS</h2>
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-0">
+        <h2 className="text-lg md:text-xl text-primary">MANAGE TASKS</h2>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="pixel-button">
-              <Plus className="w-4 h-4 mr-2" />
-              ADD TASK
+            <Button className="pixel-button text-xs md:text-sm px-2 md:px-4 py-1 md:py-2 h-auto md:h-auto">
+              <Plus className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+              <span className="hidden md:inline">ADD TASK</span>
+              <span className="md:hidden">+</span>
             </Button>
           </DialogTrigger>
           <DialogContent>
@@ -246,52 +247,54 @@ function TasksManagement() {
       )}
 
       {/* All Tasks */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3 lg:gap-4">
         {filteredTasks?.map((task) => (
-          <Card key={task.id} className="pixel-border">
-            <CardHeader>
-              <CardTitle className="text-sm">{task.title}</CardTitle>
-              <Badge variant="outline">{task.status}</Badge>
+          <Card key={task.id} className="pixel-border p-2 md:p-4">
+            <CardHeader className="p-0 md:p-2 mb-2 md:mb-3">
+              <CardTitle className="text-xs md:text-sm line-clamp-2">{task.title}</CardTitle>
+              <Badge variant="outline" className="text-xs mt-1 w-fit">{task.status}</Badge>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="p-0 md:p-2 space-y-2 md:space-y-3">
               {task.imageUrl && (
-                <img src={task.imageUrl} alt={task.title} className="w-full h-32 object-cover rounded border border-border" />
+                <img src={task.imageUrl} alt={task.title} className="w-full h-16 md:h-32 object-cover rounded border border-border" />
               )}
               {task.description && (
-                <p className="text-xs text-muted-foreground">{task.description}</p>
+                <p className="text-xs text-muted-foreground line-clamp-2 md:line-clamp-none">{task.description}</p>
               )}
-              <div className="flex items-center justify-between">
-                <span className="text-xs">Reward:</span>
+              <div className="flex items-center justify-between text-xs">
+                <span>Reward:</span>
                 <div className="coin-display flex items-center gap-1">
-                  <Coins className="w-4 h-4" />
+                  <Coins className="w-3 h-3 md:w-4 md:h-4" />
                   {task.coinReward}
                 </div>
               </div>
               {task.taskLink && (
-                <a href={task.taskLink} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline block">
-                  Link to task details
+                <a href={task.taskLink} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline block truncate">
+                  Link
                 </a>
               )}
-              <div className="flex gap-2">
+              <div className="flex flex-col md:flex-row gap-1 md:gap-2">
                 <Button
                   variant="outline"
                   size="sm"
+                  className="text-xs px-1 md:px-2 py-1 md:py-2 h-auto flex-1"
                   onClick={() => {
                     setEditingTask(task);
                     setEditTaskOpen(true);
                   }}
                 >
-                  <Edit className="w-3 h-3 mr-1" />
-                  EDIT
+                  <Edit className="w-2 h-2 md:w-3 md:h-3 mr-0.5 md:mr-1" />
+                  <span className="hidden md:inline">EDIT</span>
                 </Button>
                 <Button
                   variant="destructive"
                   size="sm"
+                  className="text-xs px-1 md:px-2 py-1 md:py-2 h-auto flex-1"
                   onClick={() => deleteTaskMutation.mutate({ id: task.id })}
                   disabled={deleteTaskMutation.isPending}
                 >
-                  <Trash2 className="w-3 h-3 mr-1" />
-                  DELETE
+                  <Trash2 className="w-2 h-2 md:w-3 md:h-3 mr-0.5 md:mr-1" />
+                  <span className="hidden md:inline">DELETE</span>
                 </Button>
               </div>
             </CardContent>

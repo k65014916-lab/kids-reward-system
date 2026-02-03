@@ -723,3 +723,12 @@
 - [x] Make tabs responsive - 2 columns on mobile, 8 on desktop
 - [x] Reduce font size and padding on mobile tabs
 - [x] Ensure tabs are readable and clickable on mobile
+
+
+## TasksManagement Mobile Optimization
+- [x] Implement 2-column grid on mobile, 3-4 on desktop for task cards
+- [x] Reduce font sizes on mobile task cards (text-xs on mobile, text-sm on desktop)
+- [x] Stack action buttons vertically on mobile (flex-col on mobile, flex-row on desktop)
+- [x] Reduce padding and margins on mobile (p-2 on mobile, p-4 on desktop)
+- [x] Reduce image height on mobile (h-16 on mobile, h-32 on desktop)
+- [x] Test on desktop - 4 column grid working
