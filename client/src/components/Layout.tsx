@@ -31,9 +31,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     secondaryNavItems.push({ path: "/history", label: "Log", icon: History });
   }
 
-  // Show COMMAND for all authenticated users (both children and parents)
+  // Show COMMAND for all authenticated users - route based on user status
   if (isAuthenticated) {
-    secondaryNavItems.push({ path: "/parent", label: "COMMAND", icon: Settings });
+    const commandPath = user?.status === 'child' ? "/child" : "/parent";
+    secondaryNavItems.push({ path: commandPath, label: "COMMAND", icon: Settings });
   }
 
   // Show Profile only for non-admin users

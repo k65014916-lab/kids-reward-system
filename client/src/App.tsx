@@ -11,6 +11,7 @@ import RewardStore from "./pages/RewardStore";
 import Tasks from "./pages/Tasks";
 import TransactionHistory from "./pages/TransactionHistory";
 import ParentPanel from "./pages/ParentPanel";
+import ChildPanel from "./pages/ChildPanel";
 import ProfileRouter from "./pages/ProfileRouter";
 import UndefinedUser from "./pages/UndefinedUser";
 import CommandCenter from "./pages/CommandCenter";
@@ -27,6 +28,7 @@ function Router() {
       <Route path={"/history"} component={TransactionHistory} />
       <Route path={"/profile"} component={ProfileRouter} />
       <Route path={"/parent"} component={ParentPanel} />
+      <Route path={"/child"} component={ChildPanel} />
       <Route path={"/command"} component={CommandCenter} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
