@@ -732,3 +732,11 @@
 - [x] Reduce padding and margins on mobile (p-2 on mobile, p-4 on desktop)
 - [x] Reduce image height on mobile (h-16 on mobile, h-32 on desktop)
 - [x] Test on desktop - 4 column grid working
+
+
+## Critical Mobile Layout Issues (BUG FIX)
+- [x] Fix tabs not visible on mobile in ParentPanel
+- [x] Make tabs sticky or use dropdown menu on mobile
+- [x] Fix content overflow - prevent cards from overlapping tabs
+- [x] Fix z-index hierarchy to ensure tabs are always accessible
+- [x] Ensure proper scrolling behavior on mobile

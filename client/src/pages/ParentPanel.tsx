@@ -58,60 +58,72 @@ export default function ParentPanel() {
 
   return (
     <Layout>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="flex flex-col h-screen overflow-hidden" style={{ height: '100vh' }}>
+        {/* Header - Fixed at top */}
+        <div className="flex-shrink-0 flex items-center justify-between p-4 md:p-6 border-b border-border bg-background">
           <div>
             <h1 className="text-2xl text-primary">⚙️ COMMAND CENTER</h1>
-            <p className="text-muted-foreground">Manage rewards, tasks, and your child's progress</p>
+            <p className="text-muted-foreground text-sm">Manage rewards, tasks, and your child's progress</p>
           </div>
-          <Button variant="destructive" onClick={logout}>
+          <Button variant="destructive" onClick={logout} className="flex-shrink-0">
             🚪 LOGOUT
           </Button>
         </div>
 
-        <Tabs defaultValue="rewards" className="w-full">
-          <TabsList className={`grid w-full gap-1 md:gap-2 ${user?.role === 'admin' ? 'grid-cols-2 md:grid-cols-8' : 'grid-cols-2 md:grid-cols-7'}`}>
-            <TabsTrigger value="dashboard" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">DASHBOARD</TabsTrigger>
-            <TabsTrigger value="profile" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">PROFILE</TabsTrigger>
-            <TabsTrigger value="rewards" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">REWARDS</TabsTrigger>
-            <TabsTrigger value="tasks" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">TASKS</TabsTrigger>
-            <TabsTrigger value="verify" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">VERIFY</TabsTrigger>
-            <TabsTrigger value="coins" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">COINS</TabsTrigger>
-            <TabsTrigger value="settings" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">SETTINGS</TabsTrigger>
-            {user?.role === 'admin' && <TabsTrigger value="admin" className="text-xs md:text-sm px-1 md:px-3 py-1 md:py-2">ADMIN</TabsTrigger>}
-          </TabsList>
+        {/* Tabs - Sticky */}
+        <div className="flex-shrink-0 sticky top-0 z-50 bg-background border-b border-border overflow-hidden">
+          <Tabs defaultValue="rewards" className="w-full">
+            <TabsList className="flex w-full gap-1 md:gap-2 overflow-x-auto md:grid md:grid-cols-8 pb-2 md:pb-0">
+              <TabsTrigger value="dashboard" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">DASHBOARD</TabsTrigger>
+              <TabsTrigger value="profile" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">PROFILE</TabsTrigger>
+              <TabsTrigger value="rewards" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">REWARDS</TabsTrigger>
+              <TabsTrigger value="tasks" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">TASKS</TabsTrigger>
+              <TabsTrigger value="verify" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">VERIFY</TabsTrigger>
+              <TabsTrigger value="coins" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">COINS</TabsTrigger>
+              <TabsTrigger value="settings" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">SETTINGS</TabsTrigger>
+              {user?.role === 'admin' && <TabsTrigger value="admin" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">ADMIN</TabsTrigger>}
+            </TabsList>
+          </Tabs>
+        </div>
 
-          <TabsContent value="dashboard">
-            <ParentDashboard />
-          </TabsContent>
-          <TabsContent value="profile">
-            <ParentProfile />
-          </TabsContent>
+        {/* Content - Scrollable */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="space-y-6 p-4 md:p-6">
+            <Tabs defaultValue="rewards" className="w-full">
+              <TabsContent value="dashboard">
+                <ParentDashboard />
+              </TabsContent>
 
-          <TabsContent value="rewards">
-            <RewardsManagement />
-          </TabsContent>
+              <TabsContent value="profile">
+                <ParentProfile />
+              </TabsContent>
 
-          <TabsContent value="tasks">
-            <TasksManagement />
-          </TabsContent>
+              <TabsContent value="rewards">
+                <RewardsManagement />
+              </TabsContent>
 
-          <TabsContent value="verify">
-            <RewardVerification />
-          </TabsContent>
+              <TabsContent value="tasks">
+                <TasksManagement />
+              </TabsContent>
 
-          <TabsContent value="coins">
-            <CoinsManagement />
-          </TabsContent>
+              <TabsContent value="verify">
+                <RewardVerification />
+              </TabsContent>
 
-          <TabsContent value="settings">
-            <SettingsManagement />
-          </TabsContent>
+              <TabsContent value="coins">
+                <CoinsManagement />
+              </TabsContent>
 
-          <TabsContent value="admin">
-            <AdminManagement />
-          </TabsContent>
-        </Tabs>
+              <TabsContent value="settings">
+                <SettingsManagement />
+              </TabsContent>
+
+              <TabsContent value="admin">
+                <AdminManagement />
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>
       </div>
     </Layout>
   );

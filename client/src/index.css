@@ -360,3 +360,63 @@
     padding: 10px 12px !important;
   }
 }
+
+
+/* Sticky tabs styling for ParentPanel */
+[role="tablist"] {
+  position: relative;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* Mobile: horizontal scrolling tabs */
+@media (max-width: 767px) {
+  [role="tablist"] {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+  }
+  
+  [role="tablist"] [role="tab"] {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-width: auto;
+    padding: 8px 12px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* Ensure content doesn't overlap tabs */
+[role="tabpanel"] {
+  position: relative;
+  z-index: 1;
+}
+
+/* Fix Layout container */
+.layout-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.layout-header {
+  flex-shrink: 0;
+  z-index: 40;
+}
+
+.layout-tabs {
+  flex-shrink: 0;
+  z-index: 50;
+  overflow: hidden;
+}
+
+.layout-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 1;
+}
