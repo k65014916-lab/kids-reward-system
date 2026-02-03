@@ -1,0 +1,28 @@
+{
+  "query": "SELECT u.id, u.name, u.status, u.role, c.id as child_id, c.parentId, p.name as parent_name FROM users u LEFT JOIN children c ON u.id = c.userId LEFT JOIN parents p ON c.parentId = p.id WHERE u.name LIKE '%Лиза%' OR u.name LIKE '%Lisa%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT u.id, u.name, u.status, u.role, c.id as child_id, c.parentId, p.name as parent_name FROM users u LEFT JOIN children c ON u.id = c.userId LEFT JOIN parents p ON c.parentId = p.id WHERE u.name LIKE '%Лиза%' OR u.name LIKE '%Lisa%';",
+  "rows": [
+    {
+      "id": "331135",
+      "name": "Лиза",
+      "status": "child",
+      "role": "user",
+      "child_id": "60081",
+      "parentId": "1",
+      "parent_name": "Kovach"
+    },
+    {
+      "id": "332640",
+      "name": "Лизавета Клусковская",
+      "status": "parent",
+      "role": "user",
+      "child_id": "NULL",
+      "parentId": "NULL",
+      "parent_name": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tstatus\trole\tchild_id\tparentId\tparent_name\n331135\tЛиза\tchild\tuser\t60081\t1\tKovach\n332640\tЛизавета Клусковская\tparent\tuser\tNULL\tNULL\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 56
+}

@@ -1,0 +1,25 @@
+{
+  "query": "SELECT p.id, p.userId, p.name FROM parents p;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT p.id, p.userId, p.name FROM parents p;",
+  "rows": [
+    {
+      "id": "1",
+      "userId": "1",
+      "name": "Kovach"
+    },
+    {
+      "id": "13",
+      "userId": "332640",
+      "name": "Лизавета Клусковская"
+    },
+    {
+      "id": "30001",
+      "userId": "450500",
+      "name": "Полина"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tuserId\tname\n1\t1\tKovach\n13\t332640\tЛизавета Клусковская\n30001\t450500\tПолина\n",
+  "stderr": "",
+  "execution_time_ms": 57
+}

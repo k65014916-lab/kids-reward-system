@@ -1,0 +1,28 @@
+{
+  "query": "SELECT p.id, p.name, p.userId, COUNT(c.id) as child_count FROM parents p LEFT JOIN children c ON p.id = c.parentId GROUP BY p.id, p.name, p.userId;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT p.id, p.name, p.userId, COUNT(c.id) as child_count FROM parents p LEFT JOIN children c ON p.id = c.parentId GROUP BY p.id, p.name, p.userId;",
+  "rows": [
+    {
+      "id": "13",
+      "name": "Лизавета Клусковская",
+      "userId": "332640",
+      "child_count": "0"
+    },
+    {
+      "id": "1",
+      "name": "Kovach",
+      "userId": "1",
+      "child_count": "5"
+    },
+    {
+      "id": "30001",
+      "name": "Полина",
+      "userId": "450500",
+      "child_count": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tuserId\tchild_count\n13\tЛизавета Клусковская\t332640\t0\n1\tKovach\t1\t5\n30001\tПолина\t450500\t0\n",
+  "stderr": "",
+  "execution_time_ms": 56
+}

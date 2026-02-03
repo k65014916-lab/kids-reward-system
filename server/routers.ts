@@ -853,6 +853,22 @@ export const appRouter = router({
         return child;
       }),
     
+    getAllChildren: adminProcedure.query(async () => {
+      const children = await db.getChildren();
+      const childrenWithUsers = await Promise.all(
+        children.map(async (child: any) => {
+          const user = await db.getUserById(child.userId);
+          return {
+            ...child,
+            userName: user?.name || 'Unknown',
+            userEmail: user?.email || '',
+            userStatus: user?.status || 'undefined',
+          };
+        })
+      );
+      return childrenWithUsers;
+    }),
+    
     getSystemStats: adminProcedure.query(async () => {
       const users = await db.getAllUsers();
       const parents = await db.getAllParents();

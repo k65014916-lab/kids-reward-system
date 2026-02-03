@@ -1,0 +1,19 @@
+{
+  "query": "SELECT c.id, c.userId, u.name, u.status, u.email, c.parentId, p.name as parent_name FROM children c LEFT JOIN users u ON c.userId = u.id LEFT JOIN parents p ON c.parentId = p.id WHERE u.name LIKE '%Лиза%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT c.id, c.userId, u.name, u.status, u.email, c.parentId, p.name as parent_name FROM children c LEFT JOIN users u ON c.userId = u.id LEFT JOIN parents p ON c.parentId = p.id WHERE u.name LIKE '%Лиза%';",
+  "rows": [
+    {
+      "id": "60081",
+      "userId": "331135",
+      "name": "Лиза",
+      "status": "child",
+      "email": "undinestail@gmail.com",
+      "parentId": "1",
+      "parent_name": "Kovach"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tuserId\tname\tstatus\temail\tparentId\tparent_name\n60081\t331135\tЛиза\tchild\tundinestail@gmail.com\t1\tKovach\n",
+  "stderr": "",
+  "execution_time_ms": 87
+}

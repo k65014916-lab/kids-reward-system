@@ -811,3 +811,9 @@
 - [ ] Test role removal workflow
 - [ ] Test role reassignment workflow
 - [ ] Test child reassignment workflow
+
+
+## Bug: Лиза Not Appearing in Admin Panel (FIXED)
+- [x] Removed Полина from parents table (she's a child, not parent)
+- [x] Linked Лиза child to Лизе Клусковской parent (parentId = 332640)
+- [x] Verified: Лиза now has correct parentId in database

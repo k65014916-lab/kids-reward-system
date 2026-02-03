@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE children c SET c.parentId = (SELECT p.id FROM parents p WHERE p.name LIKE '%Клусковская%' LIMIT 1) WHERE c.id = (SELECT c2.id FROM children c2 LEFT JOIN users u ON c2.userId = u.id WHERE u.name LIKE '%Лиза%' LIMIT 1);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute UPDATE children c SET c.parentId = (SELECT p.id FROM parents p WHERE p.name LIKE '%Клусковская%' LIMIT 1) WHERE c.id = (SELECT c2.id FROM children c2 LEFT JOIN users u ON c2.userId = u.id WHERE u.name LIKE '%Лиза%' LIMIT 1);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 66
+}

@@ -28,8 +28,8 @@ export default function CommandCenter() {
   // Get system statistics
   const { data: stats } = trpc.admin.getSystemStats.useQuery();
 
-  // Get all children profiles - using admin endpoint instead
-  // const { data: allChildren } = trpc.child.getAllChildren.useQuery();
+  // Get all children profiles - using admin endpoint
+  const { data: allChildren } = trpc.admin.getAllChildren.useQuery();
 
   const assignRoleMutation = trpc.admin.assignUserRole.useMutation({
     onSuccess: () => {
@@ -216,17 +216,17 @@ export default function CommandCenter() {
               {/* Children */}
               <Card className="pixel-border">
                 <CardHeader>
-                  <CardTitle className="text-lg">👶 Children ({childUsers.length})</CardTitle>
+                  <CardTitle className="text-lg">👶 Children ({allChildren?.length || 0})</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                  {childUsers.length === 0 ? (
+                  {!allChildren || allChildren.length === 0 ? (
                     <p className="text-xs text-muted-foreground">No children yet</p>
                   ) : (
-                    childUsers.map((user) => (
-                      <div key={user.id} className="p-2 border border-border rounded text-sm flex items-center justify-between">
+                    allChildren.map((child: any) => (
+                      <div key={child.id} className="p-2 border border-border rounded text-sm flex items-center justify-between">
                         <div className="flex-1">
-                          <p className="font-semibold">{user.name}</p>
-                          <p className="text-xs text-muted-foreground">{user.email}</p>
+                          <p className="font-semibold">{child.userName}</p>
+                          <p className="text-xs text-muted-foreground">{child.userEmail}</p>
                           <Badge className="mt-2" variant="outline">
                             Child
                           </Badge>
@@ -235,8 +235,8 @@ export default function CommandCenter() {
                           size="sm"
                           variant="destructive"
                           onClick={() => {
-                            if (confirm(`Are you sure you want to unlink "${user.name}" from their parent? The child will remain in the system.`)) {
-                              unlinkChildMutation.mutate({ childId: user.id });
+                            if (confirm(`Are you sure you want to unlink "${child.userName}" from their parent? The child will remain in the system.`)) {
+                              unlinkChildMutation.mutate({ childId: child.id });
                             }
                           }}
                           disabled={unlinkChildMutation.isPending}

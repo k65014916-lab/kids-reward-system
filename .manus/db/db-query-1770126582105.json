@@ -1,0 +1,24 @@
+{
+  "query": "SELECT 'Children' as table_name, c.id, c.userId, c.parentId, u.name FROM children c LEFT JOIN users u ON c.userId = u.id WHERE u.name LIKE '%Лиза%' UNION ALL SELECT 'Parents' as table_name, p.id, p.userId, NULL, p.name FROM parents p WHERE p.name LIKE '%Клусковская%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT 'Children' as table_name, c.id, c.userId, c.parentId, u.name FROM children c LEFT JOIN users u ON c.userId = u.id WHERE u.name LIKE '%Лиза%' UNION ALL SELECT 'Parents' as table_name, p.id, p.userId, NULL, p.name FROM parents p WHERE p.name LIKE '%Клусковская%';",
+  "rows": [
+    {
+      "table_name": "Parents",
+      "id": "13",
+      "userId": "332640",
+      "parentId": "NULL",
+      "name": "Лизавета Клусковская"
+    },
+    {
+      "table_name": "Children",
+      "id": "60081",
+      "userId": "331135",
+      "parentId": "1",
+      "name": "Лиза"
+    }
+  ],
+  "messages": [],
+  "stdout": "table_name\tid\tuserId\tparentId\tname\nParents\t13\t332640\tNULL\tЛизавета Клусковская\nChildren\t60081\t331135\t1\tЛиза\n",
+  "stderr": "",
+  "execution_time_ms": 56
+}
