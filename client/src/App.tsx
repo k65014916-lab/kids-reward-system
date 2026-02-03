@@ -5,7 +5,7 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { SoundProvider } from "./contexts/SoundContext";
-import { SoundPermissionBanner } from "./components/SoundPermissionBanner";
+
 import Home from "./pages/Home";
 import RewardStore from "./pages/RewardStore";
 import Tasks from "./pages/Tasks";
@@ -41,7 +41,6 @@ function App() {
         <SoundProvider>
           <TooltipProvider>
             <Toaster />
-            <SoundPermissionBanner />
             <Router />
           </TooltipProvider>
         </SoundProvider>

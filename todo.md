@@ -801,3 +801,8 @@
 - [x] Test parent profile loading at /profile
 - [ ] Test child profile loading at /profile
 - [x] Verify Лизавета Клусковская can access her parent profile
+
+
+## Sound Permission Banner Removal
+- [x] Remove SoundPermissionBanner component from App.tsx
+- [x] Verify banner is no longer visible on home page
