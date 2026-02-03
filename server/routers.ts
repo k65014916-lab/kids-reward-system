@@ -1008,6 +1008,10 @@ export const appRouter = router({
         
         return { success: true };
       }),
+    
+    listUsersWithFamily: adminProcedure.query(async () => {
+      return await db.getUsersWithFamilyInfo();
+    }),
   }),
 
   // ============= ACHIEVEMENT ROUTES =============

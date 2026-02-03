@@ -831,3 +831,13 @@
 - [x] Removed automatic parent profile creation for all users
 - [x] Deleted old Полина record from parents table
 - [x] Verified Полина no longer appears in parents table after fix
+
+## Unified Admin User Management Panel
+- [x] Add backend endpoint to list all users with roles and family status
+- [x] Create UserManagementPanel component with sortable user list
+- [x] Display role (admin/user) and family status (parent/child/undefined) for each user
+- [x] Build user detail modal for editing role and family relationships
+- [x] Implement role assignment (parent/child) in modal
+- [x] Implement family linking (assign children to parents)
+- [x] Integrate panel into admin section
+- [x] Test user management workflow

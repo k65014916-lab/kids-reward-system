@@ -8,6 +8,7 @@ import Layout from "@/components/Layout";
 import { toast } from "sonner";
 import { AdminSetupWizard } from "@/components/AdminSetupWizard";
 import { UserManagementPanel } from "@/components/UserManagementPanel";
+import UnifiedUserManagementPanel from "@/components/UnifiedUserManagementPanel";
 import {
   Select,
   SelectContent,
@@ -80,7 +81,7 @@ export default function CommandCenter() {
           
           {/* User Management Tab */}
           <TabsContent value="manage" className="space-y-6">
-            <UserManagementPanel />
+            <UnifiedUserManagementPanel />
           </TabsContent>
 
           {/* Admin Panel Tab */}

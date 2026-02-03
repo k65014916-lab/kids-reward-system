@@ -1024,3 +1024,56 @@ export async function checkDailyChallengeCompleted(childId: number, challengeId:
     return false;
   }
 }
+
+
+// ============= USER FAMILY INFORMATION =============
+export async function getUsersWithFamilyInfo() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const allUsers = await db.select().from(users).orderBy(desc(users.createdAt));
+  
+  const usersWithFamily = await Promise.all(
+    allUsers.map(async (user: User) => {
+      let familyInfo = {
+        parentId: null as number | null,
+        parentName: null as string | null,
+        childId: null as number | null,
+        childName: null as string | null,
+        children: [] as Array<{ id: number; name: string }>,
+      };
+      
+      if (user.status === 'parent') {
+        // Get parent profile
+        const parent = await getParentByUserId(user.id);
+        if (parent) {
+          familyInfo.parentId = parent.id;
+          familyInfo.parentName = parent.name;
+          // Get all children for this parent
+          const childrenList = await getChildrenByParent(parent.id);
+          familyInfo.children = childrenList.map(c => ({ id: c.id, name: c.name }));
+        }
+      } else if (user.status === 'child') {
+        // Get child profile
+        const child = await getChildByUserId(user.id);
+        if (child) {
+          familyInfo.childId = child.id;
+          familyInfo.childName = child.name;
+          // Get parent for this child
+          const parentList = await getParentsByChild(child.id);
+          if (parentList.length > 0) {
+            familyInfo.parentId = parentList[0].id;
+            familyInfo.parentName = parentList[0].name;
+          }
+        }
+      }
+      
+      return {
+        ...user,
+        family: familyInfo,
+      };
+    })
+  );
+  
+  return usersWithFamily;
+}
