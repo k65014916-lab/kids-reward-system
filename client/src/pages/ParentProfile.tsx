@@ -1,5 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { User, LogOut, Mail, Coins, TrendingUp, Plus, Edit2, Trash2, Gift, CheckSquare } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -7,6 +7,8 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { ChatBox } from "@/components/ChatBox";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { RewardForm } from "@/components/RewardForm";
+import { TaskForm } from "@/components/TaskForm";
 
 export default function ParentProfile() {
   const { user } = useAuth();
@@ -267,47 +269,18 @@ export default function ParentProfile() {
         </CardHeader>
         <CardContent className="space-y-4">
           {showRewardForm && (
-            <div className="p-4 border border-pink-500/30 rounded-lg bg-slate-900/50 space-y-3">
-              <h4 className="font-semibold text-pink-300">
-                {editingReward ? "Edit Reward" : "Create New Reward"}
-              </h4>
-              <input
-                type="text"
-                placeholder="Reward title"
-                className="w-full p-2 rounded bg-slate-800 border border-pink-500/30 text-white placeholder-gray-500"
+            <div className="p-4 border border-pink-500/30 rounded-lg bg-slate-900/50">
+              <RewardForm
+                onSuccess={() => {
+                  setShowRewardForm(false);
+                  setEditingReward(null);
+                  refetchRewards();
+                }}
+                onCancel={() => {
+                  setShowRewardForm(false);
+                  setEditingReward(null);
+                }}
               />
-              <textarea
-                placeholder="Description"
-                className="w-full p-2 rounded bg-slate-800 border border-pink-500/30 text-white placeholder-gray-500"
-                rows={2}
-              />
-              <input
-                type="number"
-                placeholder="Coin price"
-                className="w-full p-2 rounded bg-slate-800 border border-pink-500/30 text-white placeholder-gray-500"
-              />
-              <div className="flex gap-2">
-                <Button
-                  onClick={() => {
-                    toast.success("Reward saved!");
-                    setShowRewardForm(false);
-                    refetchRewards();
-                  }}
-                  className="flex-1"
-                >
-                  Save Reward
-                </Button>
-                <Button
-                  onClick={() => {
-                    setShowRewardForm(false);
-                    setEditingReward(null);
-                  }}
-                  variant="outline"
-                  className="flex-1"
-                >
-                  Cancel
-                </Button>
-              </div>
             </div>
           )}
 
@@ -375,59 +348,18 @@ export default function ParentProfile() {
         </CardHeader>
         <CardContent className="space-y-4">
           {showTaskForm && (
-            <div className="p-4 border border-blue-500/30 rounded-lg bg-slate-900/50 space-y-3">
-              <h4 className="font-semibold text-blue-300">
-                {editingTask ? "Edit Task" : "Create New Task"}
-              </h4>
-              <select className="w-full p-2 rounded bg-slate-800 border border-blue-500/30 text-white">
-                <option value="">Select a child</option>
-                {childrenList?.map((child) => (
-                  <option key={child.id} value={child.id}>
-                    {child.name}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="text"
-                placeholder="Task title"
-                className="w-full p-2 rounded bg-slate-800 border border-blue-500/30 text-white placeholder-gray-500"
+            <div className="p-4 border border-blue-500/30 rounded-lg bg-slate-900/50">
+              <TaskForm
+                onSuccess={() => {
+                  setShowTaskForm(false);
+                  setEditingTask(null);
+                  refetchTasks();
+                }}
+                onCancel={() => {
+                  setShowTaskForm(false);
+                  setEditingTask(null);
+                }}
               />
-              <textarea
-                placeholder="Description"
-                className="w-full p-2 rounded bg-slate-800 border border-blue-500/30 text-white placeholder-gray-500"
-                rows={2}
-              />
-              <input
-                type="number"
-                placeholder="Coin reward"
-                className="w-full p-2 rounded bg-slate-800 border border-blue-500/30 text-white placeholder-gray-500"
-              />
-              <label className="flex items-center gap-2 text-blue-300">
-                <input type="checkbox" className="rounded" />
-                Mark as HOT (🔥 high priority)
-              </label>
-              <div className="flex gap-2">
-                <Button
-                  onClick={() => {
-                    toast.success("Task created!");
-                    setShowTaskForm(false);
-                    refetchTasks();
-                  }}
-                  className="flex-1"
-                >
-                  Save Task
-                </Button>
-                <Button
-                  onClick={() => {
-                    setShowTaskForm(false);
-                    setEditingTask(null);
-                  }}
-                  variant="outline"
-                  className="flex-1"
-                >
-                  Cancel
-                </Button>
-              </div>
             </div>
           )}
 
