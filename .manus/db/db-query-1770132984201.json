@@ -1,0 +1,17 @@
+{
+  "query": "SELECT u.id, u.name, u.status, p.id as parent_id, p.name as parent_name FROM users u LEFT JOIN parents p ON u.id = p.userId WHERE u.name = 'Лизавета Клусковская';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT u.id, u.name, u.status, p.id as parent_id, p.name as parent_name FROM users u LEFT JOIN parents p ON u.id = p.userId WHERE u.name = 'Лизавета Клусковская';",
+  "rows": [
+    {
+      "id": "332640",
+      "name": "Лизавета Клусковская",
+      "status": "parent",
+      "parent_id": "13",
+      "parent_name": "Лизавета Клусковская"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tstatus\tparent_id\tparent_name\n332640\tЛизавета Клусковская\tparent\t13\tЛизавета Клусковская\n",
+  "stderr": "",
+  "execution_time_ms": 54
+}

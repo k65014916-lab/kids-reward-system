@@ -1,11 +1,12 @@
+'use client';
+
 import React, { useState } from 'react';
 import { trpc } from '@/lib/trpc';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Loader2, Search } from 'lucide-react';
 import UserEditModal from './UserEditModal';
 
 interface User {
@@ -28,32 +29,14 @@ export default function UnifiedUserManagementPanel() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  const { data: users, isLoading, refetch } = trpc.admin.listUsersWithFamily.useQuery();
+  // Load all users with family info
+  const { data: users = [], isLoading, error, refetch } = trpc.admin.listUsersWithFamily.useQuery();
 
-  const filteredUsers = users?.filter(user =>
-    user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.email?.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
-
-  const getRoleDisplay = (role: string) => {
-    return role === 'admin' ? 'Admin' : 'User';
-  };
-
-  const getStatusDisplay = (status: string | null) => {
-    if (status === 'parent') return 'Parent';
-    if (status === 'child') return 'Child';
-    return 'Undefined';
-  };
-
-  const getStatusColor = (status: string | null) => {
-    if (status === 'parent') return 'bg-blue-100 text-blue-800';
-    if (status === 'child') return 'bg-green-100 text-green-800';
-    return 'bg-gray-100 text-gray-800';
-  };
-
-  const getRoleColor = (role: string) => {
-    return role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-800';
-  };
+  // Filter users based on search term
+  const filteredUsers = users.filter(user =>
+    (user.name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
+    (user.email?.toLowerCase() || '').includes(searchTerm.toLowerCase())
+  );
 
   const handleEditUser = (user: User) => {
     setSelectedUser(user);
@@ -66,78 +49,107 @@ export default function UnifiedUserManagementPanel() {
     refetch();
   };
 
+  const getStatusBadgeColor = (status: string | null) => {
+    if (status === 'parent') return 'bg-blue-500 text-white';
+    if (status === 'child') return 'bg-green-500 text-white';
+    return 'bg-gray-500 text-white';
+  };
+
+  const getStatusText = (status: string | null) => {
+    if (status === 'parent') return 'Parent';
+    if (status === 'child') return 'Child';
+    return 'Undefined';
+  };
+
+  const getRoleText = (role: string) => {
+    return role === 'admin' ? 'Admin' : 'User';
+  };
+
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <Loader2 className="w-6 h-6 animate-spin" />
+      <div className="flex items-center justify-center py-8">
+        <Loader2 className="w-6 h-6 animate-spin text-primary" />
+        <span className="ml-2">Loading users...</span>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-4 bg-red-500/10 border border-red-500 rounded text-red-600">
+        <p>Error loading users: {error.message}</p>
+        <Button size="sm" onClick={() => refetch()} className="mt-2">
+          Retry
+        </Button>
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-2">
-        <input
-          type="text"
+      {/* Search Bar */}
+      <div className="flex items-center gap-2">
+        <Search className="w-4 h-4 text-muted-foreground" />
+        <Input
           placeholder="Search by name or email..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="flex-1 px-3 py-2 border rounded-md text-sm"
+          className="flex-1"
         />
+        <span className="text-sm text-muted-foreground">
+          {filteredUsers.length} / {users.length}
+        </span>
       </div>
 
-      <div className="space-y-2">
+      {/* Users List */}
+      <div className="space-y-2 max-h-96 overflow-y-auto">
         {filteredUsers.length === 0 ? (
-          <div className="text-center py-8 text-gray-500">
-            No users found
+          <div className="text-center py-8 text-muted-foreground">
+            <p>No users found</p>
           </div>
         ) : (
           filteredUsers.map((user) => (
-            <Card key={user.id} className="p-4">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <h3 className="font-semibold text-sm">{user.name || 'Unknown'}</h3>
-                    <Badge className={getRoleColor(user.role)}>
-                      {getRoleDisplay(user.role)}
-                    </Badge>
-                    <Badge className={getStatusColor(user.status)}>
-                      {getStatusDisplay(user.status)}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-gray-600">{user.email || 'No email'}</p>
-                  
-                  {/* Family Info */}
-                  <div className="mt-2 text-xs text-gray-700 space-y-1">
-                    {user.status === 'parent' && user.family.children.length > 0 && (
-                      <div>
-                        <span className="font-semibold">Children:</span> {user.family.children.map(c => c.name).join(', ')}
-                      </div>
-                    )}
-                    {user.status === 'child' && user.family.parentName && (
-                      <div>
-                        <span className="font-semibold">Parent:</span> {user.family.parentName}
-                      </div>
-                    )}
-                    {user.status === 'undefined' && (
-                      <div className="text-gray-500">No family role assigned</div>
-                    )}
-                  </div>
+            <Card key={user.id} className="p-4 flex items-center justify-between hover:bg-accent/50 transition">
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-2">
+                  <p className="font-semibold">{user.name || 'Unknown'}</p>
+                  <Badge variant="outline" className="text-xs">
+                    {getRoleText(user.role)}
+                  </Badge>
+                  <Badge className={`text-xs ${getStatusBadgeColor(user.status)}`}>
+                    {getStatusText(user.status)}
+                  </Badge>
                 </div>
-
-                <Button
-                  onClick={() => handleEditUser(user)}
-                  variant="outline"
-                  size="sm"
-                >
-                  Edit
-                </Button>
+                <p className="text-sm text-muted-foreground">{user.email || 'No email'}</p>
+                
+                {/* Family Info */}
+                {user.status === 'parent' && user.family.children.length > 0 && (
+                  <p className="text-xs text-green-600 mt-1">
+                    👶 {user.family.children.length} child(ren): {user.family.children.map(c => c.name).join(', ')}
+                  </p>
+                )}
+                {user.status === 'child' && user.family.parentName && (
+                  <p className="text-xs text-blue-600 mt-1">
+                    👨‍👩‍👧 Parent: {user.family.parentName}
+                  </p>
+                )}
               </div>
+
+              {/* Edit Button */}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => handleEditUser(user)}
+                className="ml-2"
+              >
+                Edit
+              </Button>
             </Card>
           ))
         )}
       </div>
 
+      {/* Edit Modal */}
       {selectedUser && (
         <UserEditModal
           user={selectedUser}

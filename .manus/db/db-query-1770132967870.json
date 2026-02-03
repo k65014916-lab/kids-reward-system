@@ -1,0 +1,28 @@
+{
+  "query": "SELECT u.id, u.name, u.email, u.status, u.role, p.id as parent_id, p.name as parent_name FROM users u LEFT JOIN parents p ON u.id = p.userId WHERE u.name LIKE '%Клусков%' OR u.name LIKE '%Лиза%' LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT u.id, u.name, u.email, u.status, u.role, p.id as parent_id, p.name as parent_name FROM users u LEFT JOIN parents p ON u.id = p.userId WHERE u.name LIKE '%Клусков%' OR u.name LIKE '%Лиза%' LIMIT 10;",
+  "rows": [
+    {
+      "id": "332640",
+      "name": "Лизавета Клусковская",
+      "email": "absurdodia@gmail.com",
+      "status": "parent",
+      "role": "user",
+      "parent_id": "13",
+      "parent_name": "Лизавета Клусковская"
+    },
+    {
+      "id": "540520",
+      "name": "Лиза",
+      "email": "undinestail@gmail.com",
+      "status": "child",
+      "role": "user",
+      "parent_id": "NULL",
+      "parent_name": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\temail\tstatus\trole\tparent_id\tparent_name\n332640\tЛизавета Клусковская\tabsurdodia@gmail.com\tparent\tuser\t13\tЛизавета Клусковская\n540520\tЛиза\tundinestail@gmail.com\tchild\tuser\tNULL\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 54
+}
