@@ -681,3 +681,13 @@
 - [x] Check taskProofs query in RewardVerification component
 - [x] Ensure counter only counts valid (non-deleted) task proofs
 - [x] Filter getPendingProofs to check if task exists before adding to list
+
+
+## Chat System Implementation (Current)
+- [x] Add tRPC message.send procedure
+- [x] Add tRPC message.list procedure  
+- [x] Add tRPC message.markAsRead procedure
+- [x] Create ChatBox UI component
+- [x] Integrate ChatBox into ParentProfile
+- [x] Integrate ChatBox into ChildProfile
+- [ ] Write vitest tests for message procedures

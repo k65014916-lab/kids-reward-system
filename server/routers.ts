@@ -898,7 +898,107 @@ export const appRouter = router({
       return parent;
     }),
   }),
-
+  
+  // ============= MESSAGE ROUTES =============
+  message: router({
+    send: protectedProcedure
+      .input(z.object({
+        childId: z.number(),
+        content: z.string().min(1),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const child = await db.getChildById(input.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        
+        // Determine sender type and get parent ID
+        let parentId: number;
+        let senderType: 'parent' | 'child';
+        
+        if (ctx.user.status === 'child') {
+          const childProfile = await db.getChildByUserId(ctx.user.id);
+          if (!childProfile || childProfile.id !== input.childId) {
+            throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          }
+          parentId = child.parentId;
+          senderType = 'child';
+        } else {
+          const parent = await db.getParentByUserId(ctx.user.id);
+          if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          const rel = await db.getParentChildRelationship(parent.id, input.childId);
+          if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          parentId = parent.id;
+          senderType = 'parent';
+        }
+        
+        const message = await db.sendMessage({
+          childId: input.childId,
+          parentId: parentId,
+          senderId: ctx.user.id,
+          senderType: senderType,
+          content: input.content,
+          isRead: false,
+          createdAt: new Date(),
+        });
+        
+        return message;
+      }),
+    
+    list: protectedProcedure
+      .input(z.object({ childId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const child = await db.getChildById(input.childId);
+        if (!child) return [];
+        
+        // Determine parent ID based on user role
+        let parentId: number;
+        
+        if (ctx.user.status === 'child') {
+          const childProfile = await db.getChildByUserId(ctx.user.id);
+          if (!childProfile || childProfile.id !== input.childId) {
+            throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          }
+          parentId = child.parentId;
+        } else {
+          const parent = await db.getParentByUserId(ctx.user.id);
+          if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          const rel = await db.getParentChildRelationship(parent.id, input.childId);
+          if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          parentId = parent.id;
+        }
+        
+        return await db.getConversation(input.childId, parentId);
+      }),
+    
+    markAsRead: protectedProcedure
+      .input(z.object({ childId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const child = await db.getChildById(input.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        
+        // Determine parent ID and sender type
+        let parentId: number;
+        let senderType: 'parent' | 'child';
+        
+        if (ctx.user.status === 'child') {
+          const childProfile = await db.getChildByUserId(ctx.user.id);
+          if (!childProfile || childProfile.id !== input.childId) {
+            throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          }
+          parentId = child.parentId;
+          senderType = 'child';
+        } else {
+          const parent = await db.getParentByUserId(ctx.user.id);
+          if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          const rel = await db.getParentChildRelationship(parent.id, input.childId);
+          if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          parentId = parent.id;
+          senderType = 'parent';
+        }
+        
+        await db.markMessagesAsRead(input.childId, parentId, senderType);
+        return { success: true };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

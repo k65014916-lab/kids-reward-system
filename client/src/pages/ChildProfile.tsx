@@ -11,6 +11,7 @@ import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { useState, useRef } from "react";
 import { Leaderboard } from "@/components/Leaderboard";
+import { ChatBox } from "@/components/ChatBox";
 
 export default function ChildProfile() {
   const { user } = useAuth();
@@ -202,11 +203,12 @@ export default function ChildProfile() {
 
         {/* Tabs Section */}
         <Tabs defaultValue="stats" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 pixel-border">
+          <TabsList className="grid w-full grid-cols-5 pixel-border">
             <TabsTrigger value="stats">Stats</TabsTrigger>
             <TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>
             <TabsTrigger value="history">History</TabsTrigger>
             <TabsTrigger value="tasks">Tasks</TabsTrigger>
+            <TabsTrigger value="messages">Messages</TabsTrigger>
           </TabsList>
 
           {/* Stats Tab */}
@@ -255,6 +257,13 @@ export default function ChildProfile() {
           {/* Tasks Tab */}
           <TabsContent value="tasks" className="space-y-4">
             <TaskStats childId={child.id} />
+          </TabsContent>
+
+          {/* Messages Tab */}
+          <TabsContent value="messages" className="space-y-4">
+            <div className="h-96">
+              <ChatBox childId={child.id} childName={child.name} />
+            </div>
           </TabsContent>
         </Tabs>
       </div>

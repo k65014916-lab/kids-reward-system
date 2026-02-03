@@ -6,6 +6,7 @@ import { User, LogOut, Mail, Coins, TrendingUp } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useState } from "react";
+import { ChatBox } from "@/components/ChatBox";
 
 export default function ParentProfile() {
   const { user } = useAuth();
@@ -95,42 +96,66 @@ export default function ParentProfile() {
         </CardContent>
       </Card>
 
-      {/* Children Progress Overview */}
+      {/* Children Progress Overview & Messages */}
       {childrenList && childrenList.length > 0 && (
-        <Card className="border-purple-500/20 bg-gradient-to-r from-purple-900/20 to-blue-900/20">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-3 text-purple-400">
-              <TrendingUp className="w-6 h-6" />
-              Children's Progress
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {childrenList.map((child) => (
-                <div key={child.id} className="p-4 border border-border rounded-lg bg-card/50">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-lg font-semibold text-primary">{child.name}</h3>
-                    <span className="text-sm text-muted-foreground">Rating: {child.rating}</span>
+        <>
+          <Card className="border-purple-500/20 bg-gradient-to-r from-purple-900/20 to-blue-900/20">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-3 text-purple-400">
+                <TrendingUp className="w-6 h-6" />
+                Children's Progress
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {childrenList.map((child) => (
+                  <div key={child.id} className="p-4 border border-border rounded-lg bg-card/50">
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-lg font-semibold text-primary">{child.name}</h3>
+                      <span className="text-sm text-muted-foreground">Rating: {child.rating}</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-3 text-sm">
+                      <div>
+                        <p className="text-muted-foreground">Coin Balance</p>
+                        <p className="text-lg font-bold text-yellow-400">{child.coinBalance}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Rank</p>
+                        <p className="text-lg font-bold text-primary">#{child.rank}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Status</p>
+                        <p className="text-lg font-bold text-green-400">Active</p>
+                      </div>
+                    </div>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 text-sm">
-                    <div>
-                      <p className="text-muted-foreground">Coin Balance</p>
-                      <p className="text-lg font-bold text-yellow-400">{child.coinBalance}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Rank</p>
-                      <p className="text-lg font-bold text-primary">#{child.rank}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Status</p>
-                      <p className="text-lg font-bold text-green-400">Active</p>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Messages Section */}
+          <Card className="border-cyan-500/20 bg-gradient-to-r from-slate-900 to-slate-800">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-3 text-cyan-400">
+                <Mail className="w-6 h-6" />
+                Messages with Children
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6">
+                {childrenList.map((child) => (
+                  <div key={child.id} className="border border-cyan-500/20 rounded-lg p-4 bg-slate-900/50">
+                    <h4 className="text-lg font-semibold text-cyan-300 mb-3">{child.name}</h4>
+                    <div className="h-80">
+                      <ChatBox childId={child.id} childName={child.name} />
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </>
       )}
 
       {/* Account Settings */}
