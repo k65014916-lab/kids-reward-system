@@ -813,3 +813,61 @@
 - [x] Redesign ParentProfile with grid/tile layout for compact display
 - [x] Restore previous design aesthetic and styling
 - [x] Test tile layout on different screen sizes
+
+
+## Child Assignment Features
+- [ ] Add child selection dropdown to RewardForm
+- [ ] Add child selection dropdown to TaskForm
+- [ ] Add child reassignment in edit mode for rewards
+- [ ] Add child reassignment in edit mode for tasks
+- [ ] Verify file upload works for images and audio
+- [ ] Test reward creation with child assignment
+- [ ] Test task creation with child assignment
+
+
+## Child Selection & Reassignment (Current Work)
+- [x] Changed reward.update endpoint from adminProcedure to protectedProcedure with parentId verification
+- [x] Changed reward.delete endpoint from adminProcedure to protectedProcedure with parentId verification
+- [x] Changed task.update endpoint from adminProcedure to protectedProcedure with parentId verification
+- [x] Changed task.delete endpoint from adminProcedure to protectedProcedure with parentId verification
+- [x] Added childId field to reward.update and task.update for reassignment
+- [x] Add edit mode support to RewardForm component (populate form with existing reward data)
+- [x] Add update mutation to RewardForm (trpc.reward.update)
+- [x] Add edit mode support to TaskForm component (populate form with existing task data)
+- [x] Add update mutation to TaskForm (trpc.task.update)
+- [ ] Update ParentProfile to pass editingReward/editingTask to forms
+- [ ] Test reward editing with child reassignment
+- [ ] Test task editing with child reassignment
+- [ ] Verify file upload works for images and audio (not just URLs)
+- [ ] Save checkpoint with child assignment/reassignment features
+
+
+## Parent-Only Task Verification & Admin Logging (New Priority)
+- [x] Fix TaskForm isCompleted error (remove from create call)
+- [x] Create activity_logs table in database schema (userId, action, details, timestamp, parentId for filtering)
+- [x] Add logging functions to db.ts (createActivityLog, getActivityLogsByParent, getActivityLogsByAdmin)
+- [ ] Implement parent-only task verification:
+  - [ ] When child submits task proof → notify ONLY the child's parent (not admin)
+  - [ ] Parent sees pending tasks in VERIFY tab
+  - [ ] Parent approves/rejects task
+  - [ ] Log all verification actions to activity_logs
+- [ ] Add comprehensive logging for all actions:
+  - [ ] Child takes/selects task
+  - [ ] Child submits task proof
+  - [ ] Parent approves/rejects task
+  - [ ] Parent creates/edits/deletes task
+  - [ ] Parent creates/edits/deletes reward
+  - [ ] Child claims reward
+  - [ ] Parent adds/deducts coins
+- [ ] Create admin activity log viewer component
+- [ ] Add admin dashboard with:
+  - [ ] All users list (parents, children, admin)
+  - [ ] Activity log with filters (user, action type, date range)
+  - [ ] Search functionality
+  - [ ] Export logs to CSV
+- [ ] Update ParentProfile to pass editingReward/editingTask to forms
+- [ ] Test reward editing with child reassignment
+- [ ] Test task editing with child reassignment
+- [ ] Test parent-only verification workflow
+- [ ] Test admin logging for all actions
+- [ ] Save checkpoint with all features

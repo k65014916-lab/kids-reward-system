@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,11 +14,12 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 
 interface RewardFormProps {
+  editingReward?: any;
   onSuccess?: () => void;
   onCancel?: () => void;
 }
 
-export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
+export function RewardForm({ editingReward, onSuccess, onCancel }: RewardFormProps) {
   const utils = trpc.useUtils();
   const [isLoading, setIsLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -26,10 +27,35 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
   const [soundPreview, setSoundPreview] = useState<string | null>(null);
   const [customSoundUrl, setCustomSoundUrl] = useState<string>("");
   const [useCustomSound, setUseCustomSound] = useState(false);
+  const [selectedChildId, setSelectedChildId] = useState<string>("");
+
+  // Fetch all children
+  const { data: childrenList = [] } = trpc.child.list.useQuery();
+
+  // Initialize form with editing reward data
+  useEffect(() => {
+    if (editingReward) {
+      setImageUrl(editingReward.imageUrl || "");
+      setImagePreview(editingReward.imageUrl || null);
+      setCustomSoundUrl(editingReward.customSoundUrl || "");
+      setSoundPreview(editingReward.customSoundUrl || null);
+      setUseCustomSound(!!editingReward.customSoundUrl);
+      setSelectedChildId(editingReward.childId?.toString() || "");
+    }
+  }, [editingReward]);
 
   const createMutation = trpc.reward.create.useMutation({
     onSuccess: () => {
       toast.success("Reward created successfully!");
+      utils.reward.list.invalidate();
+      onSuccess?.();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const updateMutation = trpc.reward.update.useMutation({
+    onSuccess: () => {
+      toast.success("Reward updated successfully!");
       utils.reward.list.invalidate();
       onSuccess?.();
     },
@@ -114,27 +140,72 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
       imageUrl: finalImageUrl,
       customSoundUrl: soundUrl,
       isAvailable: formData.get("isAvailable") === "true",
+      childId: selectedChildId ? parseInt(selectedChildId) : undefined,
     };
 
-    createMutation.mutate(data);
+    if (editingReward) {
+      updateMutation.mutate({ id: editingReward.id, ...data });
+    } else {
+      createMutation.mutate(data);
+    }
     setIsLoading(false);
   };
+
+  const isSubmitting = isLoading || createMutation.isPending || updateMutation.isPending;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 bg-card p-6 pixel-border rounded">
       <div>
+        <Label htmlFor="childId">Assign to Child *</Label>
+        <Select value={selectedChildId} onValueChange={setSelectedChildId}>
+          <SelectTrigger className="mt-1">
+            <SelectValue placeholder="Select a child..." />
+          </SelectTrigger>
+          <SelectContent>
+            {childrenList.map((child: any) => (
+              <SelectItem key={child.id} value={child.id.toString()}>
+                {child.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div>
         <Label htmlFor="title">Title *</Label>
-        <Input id="title" name="title" required className="mt-1" placeholder="PlayStation 5" />
+        <Input 
+          id="title" 
+          name="title" 
+          required 
+          className="mt-1" 
+          placeholder="PlayStation 5"
+          defaultValue={editingReward?.title || ""}
+        />
       </div>
 
       <div>
         <Label htmlFor="description">Description</Label>
-        <Textarea id="description" name="description" className="mt-1 h-20" placeholder="Describe the reward..." />
+        <Textarea 
+          id="description" 
+          name="description" 
+          className="mt-1 h-20" 
+          placeholder="Describe the reward..."
+          defaultValue={editingReward?.description || ""}
+        />
       </div>
 
       <div>
         <Label htmlFor="coinPrice">Coin Price *</Label>
-        <Input id="coinPrice" name="coinPrice" type="number" min="1" required className="mt-1" placeholder="500" />
+        <Input 
+          id="coinPrice" 
+          name="coinPrice" 
+          type="number" 
+          min="1" 
+          required 
+          className="mt-1" 
+          placeholder="500"
+          defaultValue={editingReward?.coinPrice || ""}
+        />
       </div>
 
       <div>
@@ -230,7 +301,7 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
 
       <div>
         <Label htmlFor="isAvailable">Availability</Label>
-        <Select name="isAvailable" defaultValue="true">
+        <Select name="isAvailable" defaultValue={editingReward?.isAvailable !== false ? "true" : "false"}>
           <SelectTrigger className="mt-1">
             <SelectValue />
           </SelectTrigger>
@@ -242,8 +313,8 @@ export function RewardForm({ onSuccess, onCancel }: RewardFormProps) {
       </div>
 
       <div className="flex gap-2 pt-4">
-        <Button type="submit" disabled={isLoading || createMutation.isPending} className="flex-1">
-          {isLoading || createMutation.isPending ? "Creating..." : "Create Reward"}
+        <Button type="submit" disabled={isSubmitting} className="flex-1">
+          {isSubmitting ? (editingReward ? "Updating..." : "Creating...") : (editingReward ? "Update Reward" : "Create Reward")}
         </Button>
         {onCancel && (
           <Button type="button" variant="outline" onClick={onCancel} className="flex-1">

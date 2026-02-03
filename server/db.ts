@@ -15,7 +15,8 @@ import {
   childAchievements, InsertChildAchievement, ChildAchievement,
   messages, InsertMessage, Message,
   dailyChallenges, InsertDailyChallenge, DailyChallenge,
-  dailyChallengeCompletions, InsertDailyChallengeCompletion, DailyChallengeCompletion
+  dailyChallengeCompletions, InsertDailyChallengeCompletion, DailyChallengeCompletion,
+  activityLogs, InsertActivityLog, ActivityLog
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -1036,4 +1037,73 @@ export async function checkDailyChallengeCompleted(childId: number, challengeId:
     console.error("[Database] Failed to check completion:", error);
     return false;
   }
+}
+
+
+// ============= ACTIVITY LOGGING FUNCTIONS =============
+export async function createActivityLog(log: InsertActivityLog): Promise<ActivityLog> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(activityLogs).values(log);
+  const insertedId = Number(result[0].insertId);
+  
+  const inserted = await db.select().from(activityLogs).where(eq(activityLogs.id, insertedId)).limit(1);
+  return inserted[0]!;
+}
+
+export async function getActivityLogsByParent(parentId: number, limit: number = 100): Promise<ActivityLog[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db
+    .select()
+    .from(activityLogs)
+    .where(eq(activityLogs.parentId, parentId))
+    .orderBy(desc(activityLogs.createdAt))
+    .limit(limit);
+}
+
+export async function getActivityLogsByAdmin(limit: number = 500, offset: number = 0): Promise<ActivityLog[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db
+    .select()
+    .from(activityLogs)
+    .orderBy(desc(activityLogs.createdAt))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function getActivityLogsByUser(userId: number, limit: number = 100): Promise<ActivityLog[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db
+    .select()
+    .from(activityLogs)
+    .where(eq(activityLogs.userId, userId))
+    .orderBy(desc(activityLogs.createdAt))
+    .limit(limit);
+}
+
+export async function getActivityLogsByChild(childId: number, limit: number = 100): Promise<ActivityLog[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db
+    .select()
+    .from(activityLogs)
+    .where(eq(activityLogs.childId, childId))
+    .orderBy(desc(activityLogs.createdAt))
+    .limit(limit);
+}
+
+export async function getActivityLogsCount(): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  const result = await db.select({ count: count() }).from(activityLogs);
+  return result[0]?.count || 0;
 }

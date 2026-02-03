@@ -263,3 +263,41 @@ export const dailyChallengeCompletions = mysqlTable("dailyChallengeCompletions",
 
 export type DailyChallengeCompletion = typeof dailyChallengeCompletions.$inferSelect;
 export type InsertDailyChallengeCompletion = typeof dailyChallengeCompletions.$inferInsert;
+
+
+/**
+ * Activity Logs - comprehensive audit trail of all user actions
+ */
+export const activityLogs = mysqlTable("activityLogs", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  parentId: int("parentId"), // For filtering logs by parent
+  childId: int("childId"), // For child-related actions
+  action: varchar("action", { length: 100 }).notNull(), // e.g., "task_created", "task_completed", "task_verified", "reward_claimed", "coins_added"
+  actionType: mysqlEnum("actionType", [
+    "task_created",
+    "task_edited", 
+    "task_deleted",
+    "task_selected",
+    "task_completed",
+    "task_verified",
+    "task_rejected",
+    "reward_created",
+    "reward_edited",
+    "reward_deleted",
+    "reward_claimed",
+    "coins_added",
+    "coins_deducted",
+    "parent_created",
+    "child_created",
+    "user_login",
+    "user_logout",
+  ]).notNull(),
+  details: text("details"), // JSON string with additional data (e.g., task title, coin amount, etc.)
+  ipAddress: varchar("ipAddress", { length: 45 }), // IPv4 or IPv6
+  userAgent: text("userAgent"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ActivityLog = typeof activityLogs.$inferSelect;
+export type InsertActivityLog = typeof activityLogs.$inferInsert;

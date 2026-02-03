@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,12 +14,13 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 
 interface TaskFormProps {
+  editingTask?: any;
   onSuccess?: () => void;
   onCancel?: () => void;
   childId?: number;
 }
 
-export function TaskForm({ onSuccess, onCancel, childId }: TaskFormProps) {
+export function TaskForm({ editingTask, onSuccess, onCancel, childId }: TaskFormProps) {
   const utils = trpc.useUtils();
   const { data: childrenList } = trpc.child.list.useQuery();
   const [isLoading, setIsLoading] = useState(false);
@@ -31,9 +32,31 @@ export function TaskForm({ onSuccess, onCancel, childId }: TaskFormProps) {
   const [selectedChildId, setSelectedChildId] = useState<string>(childId?.toString() || "");
   const [isHot, setIsHot] = useState(false);
 
+  // Initialize form with editing task data
+  useEffect(() => {
+    if (editingTask) {
+      setImageUrl(editingTask.imageUrl || "");
+      setImagePreview(editingTask.imageUrl || null);
+      setCustomSoundUrl(editingTask.customSoundUrl || "");
+      setSoundPreview(editingTask.customSoundUrl || null);
+      setUseCustomSound(!!editingTask.customSoundUrl);
+      setSelectedChildId(editingTask.childId?.toString() || "");
+      setIsHot(editingTask.isHot || false);
+    }
+  }, [editingTask]);
+
   const createMutation = trpc.task.create.useMutation({
     onSuccess: () => {
       toast.success("Task created successfully!");
+      utils.task.list.invalidate();
+      onSuccess?.();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const updateMutation = trpc.task.update.useMutation({
+    onSuccess: () => {
+      toast.success("Task updated successfully!");
       utils.task.list.invalidate();
       onSuccess?.();
     },
@@ -125,12 +148,17 @@ export function TaskForm({ onSuccess, onCancel, childId }: TaskFormProps) {
       imageUrl: finalImageUrl,
       customSoundUrl: soundUrl,
       isHot: isHot,
-      isCompleted: false,
     };
 
-    createMutation.mutate(data);
+    if (editingTask) {
+      updateMutation.mutate({ id: editingTask.id, ...data });
+    } else {
+      createMutation.mutate(data);
+    }
     setIsLoading(false);
   };
+
+  const isSubmitting = isLoading || createMutation.isPending || updateMutation.isPending;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 bg-card p-6 pixel-border rounded">
@@ -152,17 +180,39 @@ export function TaskForm({ onSuccess, onCancel, childId }: TaskFormProps) {
 
       <div>
         <Label htmlFor="title">Task Title *</Label>
-        <Input id="title" name="title" required className="mt-1" placeholder="Clean Your Room" />
+        <Input 
+          id="title" 
+          name="title" 
+          required 
+          className="mt-1" 
+          placeholder="Clean Your Room"
+          defaultValue={editingTask?.title || ""}
+        />
       </div>
 
       <div>
         <Label htmlFor="description">Description</Label>
-        <Textarea id="description" name="description" className="mt-1 h-20" placeholder="Describe the task..." />
+        <Textarea 
+          id="description" 
+          name="description" 
+          className="mt-1 h-20" 
+          placeholder="Describe the task..."
+          defaultValue={editingTask?.description || ""}
+        />
       </div>
 
       <div>
         <Label htmlFor="coinReward">Coin Reward *</Label>
-        <Input id="coinReward" name="coinReward" type="number" min="1" required className="mt-1" placeholder="50" />
+        <Input 
+          id="coinReward" 
+          name="coinReward" 
+          type="number" 
+          min="1" 
+          required 
+          className="mt-1" 
+          placeholder="50"
+          defaultValue={editingTask?.coinReward || ""}
+        />
       </div>
 
       <div>
@@ -268,8 +318,8 @@ export function TaskForm({ onSuccess, onCancel, childId }: TaskFormProps) {
       </div>
 
       <div className="flex gap-2 pt-4">
-        <Button type="submit" disabled={isLoading || createMutation.isPending} className="flex-1">
-          {isLoading || createMutation.isPending ? "Creating..." : "Create Task"}
+        <Button type="submit" disabled={isSubmitting} className="flex-1">
+          {isSubmitting ? (editingTask ? "Updating..." : "Creating...") : (editingTask ? "Update Task" : "Create Task")}
         </Button>
         {onCancel && (
           <Button type="button" variant="outline" onClick={onCancel} className="flex-1">

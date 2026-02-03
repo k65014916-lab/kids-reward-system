@@ -199,7 +199,7 @@ export const appRouter = router({
         return await db.createReward({ ...input, parentId: parent.id });
       }),
 
-    update: adminProcedure
+    update: protectedProcedure
       .input(z.object({
         id: z.number(),
         title: z.string().optional(),
@@ -208,15 +208,37 @@ export const appRouter = router({
         imageUrl: z.string().optional(),
         customSoundUrl: z.string().optional(),
         isAvailable: z.boolean().optional(),
+        childId: z.number().optional(),
       }))
-      .mutation(async ({ input }) => {
-        const { id, ...updates } = input;
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+        
+        // Verify parent owns this reward
+        const reward = await db.getRewardById(input.id);
+        if (!reward || reward.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        }
+        
+        const { id, childId, ...updates } = input;
         return await db.updateReward(id, updates);
       }),
 
-    delete: adminProcedure
+    delete: protectedProcedure
       .input(z.object({ id: z.number() }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+        
+        const reward = await db.getRewardById(input.id);
+        if (!reward || reward.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        }
+        
         return await db.deleteReward(input.id);
       }),
 
@@ -372,7 +394,7 @@ export const appRouter = router({
         });
       }),
 
-    update: adminProcedure
+    update: protectedProcedure
       .input(z.object({
         id: z.number(),
         title: z.string().optional(),
@@ -382,15 +404,30 @@ export const appRouter = router({
         taskLink: z.string().optional(),
         isHot: z.boolean().optional(),
         customSoundUrl: z.string().optional(),
+        childId: z.number().optional(),
       }))
-      .mutation(async ({ input }) => {
-        const { id, ...updates } = input;
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+        const task = await db.getTaskById(input.id);
+        if (!task || task.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        }
+        const { id, childId, ...updates } = input;
         return await db.updateTask(id, updates);
       }),
 
-    delete: adminProcedure
+    delete: protectedProcedure
       .input(z.object({ id: z.number() }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+        const task = await db.getTaskById(input.id);
+        if (!task || task.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        }
         return await db.deleteTask(input.id);
       }),
 
