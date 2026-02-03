@@ -777,3 +777,4 @@
 - [x] Add parent.updateTaskHeader mutation to routers.ts
 - [x] Fix Galaxy Shooter game not launching (added onClick={onPlay} to PLAY button in GameBanner)
 - [x] Fix game canvas not displaying (fixed container height with aspectRatio and minHeight)
+- [x] Add audio file upload field to Edit Reward form (now supports file upload and URL input)

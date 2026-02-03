@@ -264,11 +264,37 @@ function EditRewardForm({ reward, onSuccess }: { reward: any; onSuccess: () => v
           <Label htmlFor="edit-has-sound" className="cursor-pointer">Use Custom Sound</Label>
         </div>
         {hasCustomSound && (
-          <Input
-            value={customSoundUrl}
-            onChange={(e) => setCustomSoundUrl(e.target.value)}
-            placeholder="https://example.com/sound.mp3"
-          />
+          <>
+            <div>
+              <Label htmlFor="edit-sound-file">Upload Sound File</Label>
+              <Input
+                id="edit-sound-file"
+                type="file"
+                accept="audio/mpeg,audio/wav,audio/ogg"
+                className="mt-1"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                      setCustomSoundUrl(event.target?.result as string);
+                    };
+                    reader.readAsDataURL(file);
+                  }
+                }}
+              />
+              <p className="text-xs text-muted-foreground mt-1">MP3, WAV, OGG</p>
+            </div>
+            <div>
+              <Label htmlFor="edit-sound-url">Or Sound URL</Label>
+              <Input
+                id="edit-sound-url"
+                value={customSoundUrl}
+                onChange={(e) => setCustomSoundUrl(e.target.value)}
+                placeholder="https://example.com/sound.mp3"
+              />
+            </div>
+          </>
         )}
       </div>
 
