@@ -8,9 +8,11 @@ import { toast } from "sonner";
 import { getRankName, getProgressToNextRank, getPointsToNextRank } from "@shared/ranks";
 import { AchievementsModal } from "@/components/AchievementsModal";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { useLocation } from "wouter";
 
 export default function Home() {
   const { user } = useAuth();
+  const [, navigate] = useLocation();
   const { data: childrenList } = trpc.child.list.useQuery();
   const { data: rewards } = trpc.reward.list.useQuery();
   const [isPlayingGame, setIsPlayingGame] = useState(false);
@@ -53,24 +55,28 @@ export default function Home() {
       value: isChildUser ? (firstChild?.coinBalance || 0) : 0,
       icon: Coins,
       color: "text-[oklch(0.75_0.20_60)]",
+      onClick: () => navigate("/loot"),
     },
     {
       title: "Rating",
       value: firstChild?.rating || 0,
       icon: Zap,
       color: "text-yellow-400",
+      onClick: () => navigate("/profile"),
     },
     {
       title: "Available Tasks",
       value: availableTasks.length,
       icon: ListTodo,
       color: "text-primary",
+      onClick: () => navigate("/missions"),
     },
     {
       title: "Available Rewards",
       value: availableRewards.length,
       icon: Gift,
       color: "text-accent",
+      onClick: () => navigate("/loot"),
     },
   ];
 
@@ -129,24 +135,30 @@ export default function Home() {
           </Card>
         )}
 
-        {/* Stats Grid */}
+        {/* Stats Grid - Clickable Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
-              <Card key={index} className="pixel-border card-hover bg-card/50">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    {stat.title}
-                  </CardTitle>
-                  <Icon className={`w-5 h-5 ${stat.color}`} />
-                </CardHeader>
-                <CardContent>
-                  <div className={`text-3xl font-bold ${stat.color}`}>
-                    {stat.value}
-                  </div>
-                </CardContent>
-              </Card>
+              <button
+                key={index}
+                onClick={stat.onClick}
+                className="text-left transition-all hover:scale-105 focus:outline-none"
+              >
+                <Card className="pixel-border card-hover bg-card/50 cursor-pointer h-full hover:shadow-lg hover:shadow-primary/50 transition-all">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      {stat.title}
+                    </CardTitle>
+                    <Icon className={`w-5 h-5 ${stat.color}`} />
+                  </CardHeader>
+                  <CardContent>
+                    <div className={`text-3xl font-bold ${stat.color}`}>
+                      {stat.value}
+                    </div>
+                  </CardContent>
+                </Card>
+              </button>
             );
           })}
         </div>

@@ -598,3 +598,12 @@
 - [x] Support custom task sounds if configured
 - [x] Add visual feedback during submission (loading state)
 - [x] Test effect and sound on different devices
+
+
+## Feature: Clickable Stats Cards on Home Page
+- [x] Make Coin Balance card clickable - navigates to LOOT
+- [x] Make Rating card clickable - navigates to PROFILE
+- [x] Make Available Tasks card clickable - navigates to MISSIONS
+- [x] Make Available Rewards card clickable - navigates to LOOT
+- [x] Add hover effects to indicate clickability (scale-105, shadow-lg)
+- [x] Test navigation on all stat cards
