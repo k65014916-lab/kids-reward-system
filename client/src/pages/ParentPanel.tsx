@@ -38,6 +38,7 @@ export default function ParentPanel() {
   const { user, logout } = useAuth();
   const utils = trpc.useUtils();
   const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
+  const [activeTab, setActiveTab] = useState("dashboard");
 
   // Redirect if not admin
   if (user?.role !== "admin") {
@@ -59,18 +60,37 @@ export default function ParentPanel() {
   return (
     <Layout>
       <div className="flex flex-col h-screen overflow-hidden" style={{ height: '100vh' }}>
-        {/* Tabs - Sticky */}
-        <div className="flex-shrink-0 sticky top-0 z-50 bg-background border-b border-border overflow-hidden">
-          <Tabs defaultValue="rewards" className="w-full">
-            <TabsList className="flex w-full gap-1 md:gap-2 overflow-x-auto md:grid md:grid-cols-8 pb-2 md:pb-0">
-              <TabsTrigger value="dashboard" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">DASHBOARD</TabsTrigger>
-              <TabsTrigger value="profile" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">PROFILE</TabsTrigger>
-              <TabsTrigger value="rewards" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">REWARDS</TabsTrigger>
-              <TabsTrigger value="tasks" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">TASKS</TabsTrigger>
-              <TabsTrigger value="verify" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">VERIFY</TabsTrigger>
-              <TabsTrigger value="coins" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">COINS</TabsTrigger>
-              <TabsTrigger value="settings" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">SETTINGS</TabsTrigger>
-              {user?.role === 'admin' && <TabsTrigger value="admin" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2 flex-shrink-0">ADMIN</TabsTrigger>}
+        {/* Mobile Dropdown Menu */}
+        <div className="md:hidden flex-shrink-0 bg-background border-b border-border p-3">
+          <Select value={activeTab} onValueChange={setActiveTab}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Select section" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="dashboard">📊 DASHBOARD</SelectItem>
+              <SelectItem value="profile">👤 PROFILE</SelectItem>
+              <SelectItem value="rewards">🎁 REWARDS</SelectItem>
+              <SelectItem value="tasks">✓ TASKS</SelectItem>
+              <SelectItem value="verify">✔️ VERIFY</SelectItem>
+              <SelectItem value="coins">💰 COINS</SelectItem>
+              <SelectItem value="settings">⚙️ SETTINGS</SelectItem>
+              {user?.role === 'admin' && <SelectItem value="admin">👨‍💼 ADMIN</SelectItem>}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Desktop Tabs - Sticky */}
+        <div className="hidden md:flex flex-shrink-0 sticky top-0 z-50 bg-background border-b border-border overflow-hidden">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList className="grid w-full grid-cols-8">
+              <TabsTrigger value="dashboard" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">DASHBOARD</TabsTrigger>
+              <TabsTrigger value="profile" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">PROFILE</TabsTrigger>
+              <TabsTrigger value="rewards" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">REWARDS</TabsTrigger>
+              <TabsTrigger value="tasks" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">TASKS</TabsTrigger>
+              <TabsTrigger value="verify" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">VERIFY</TabsTrigger>
+              <TabsTrigger value="coins" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">COINS</TabsTrigger>
+              <TabsTrigger value="settings" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">SETTINGS</TabsTrigger>
+              {user?.role === 'admin' && <TabsTrigger value="admin" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">ADMIN</TabsTrigger>}
             </TabsList>
           </Tabs>
         </div>
@@ -78,39 +98,14 @@ export default function ParentPanel() {
         {/* Content - Scrollable */}
         <div className="flex-1 overflow-y-auto">
           <div className="space-y-6 p-4 md:p-8">
-            <Tabs defaultValue="rewards" className="w-full">
-              <TabsContent value="dashboard">
-                <ParentDashboard />
-              </TabsContent>
-
-              <TabsContent value="profile">
-                <ParentProfile />
-              </TabsContent>
-
-              <TabsContent value="rewards">
-                <RewardsManagement />
-              </TabsContent>
-
-              <TabsContent value="tasks">
-                <TasksManagement />
-              </TabsContent>
-
-              <TabsContent value="verify">
-                <RewardVerification />
-              </TabsContent>
-
-              <TabsContent value="coins">
-                <CoinsManagement />
-              </TabsContent>
-
-              <TabsContent value="settings">
-                <SettingsManagement />
-              </TabsContent>
-
-              <TabsContent value="admin">
-                <AdminManagement />
-              </TabsContent>
-            </Tabs>
+            {activeTab === "dashboard" && <ParentDashboard />}
+            {activeTab === "profile" && <ParentProfile />}
+            {activeTab === "rewards" && <RewardsManagement />}
+            {activeTab === "tasks" && <TasksManagement />}
+            {activeTab === "verify" && <RewardVerification />}
+            {activeTab === "coins" && <CoinsManagement />}
+            {activeTab === "settings" && <SettingsManagement />}
+            {activeTab === "admin" && user?.role === 'admin' && <AdminManagement />}
           </div>
         </div>
       </div>

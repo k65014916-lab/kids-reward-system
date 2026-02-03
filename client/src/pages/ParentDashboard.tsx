@@ -23,8 +23,7 @@ export default function ParentDashboard() {
   const avgRating = children && children.length > 0 ? Math.round(totalRating / children.length) : 0;
 
   return (
-    <Layout>
-      <div className="space-y-6">
+    <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -148,7 +147,6 @@ export default function ParentDashboard() {
           </CardContent>
         </Card>
       </div>
-    </Layout>
   );
 }
 
