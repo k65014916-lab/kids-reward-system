@@ -457,7 +457,15 @@ export const appRouter = router({
       const allProofs: any[] = [];
       for (const childId of childIds) {
         const proofs = await db.getTaskProofsByChild(childId);
-        allProofs.push(...proofs.filter(p => p.status === 'submitted'));
+        // Filter: only submitted proofs with existing tasks
+        for (const proof of proofs) {
+          if (proof.status === 'submitted') {
+            const task = await db.getTaskById(proof.taskId);
+            if (task) {
+              allProofs.push(proof);
+            }
+          }
+        }
       }
       
       return allProofs;

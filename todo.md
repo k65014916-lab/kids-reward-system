@@ -674,3 +674,10 @@
 - [ ] Integrate chat into ChildProfile (Messages tab)
 - [ ] Show unread message count in profile tabs
 - [ ] Test messaging between parent and child
+
+
+## Bug Fix: Verification Counter Shows Wrong Count
+- [x] Fix "PENDING VERIFICATION (1)" counter showing 1 when list is empty
+- [x] Check taskProofs query in RewardVerification component
+- [x] Ensure counter only counts valid (non-deleted) task proofs
+- [x] Filter getPendingProofs to check if task exists before adding to list
