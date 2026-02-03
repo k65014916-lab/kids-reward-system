@@ -13,7 +13,6 @@ import ChildProfile from "./pages/ChildProfile";
 import UndefinedUser from "./pages/UndefinedUser";
 import CommandCenter from "./pages/CommandCenter";
 import { useAuth } from "./_core/hooks/useAuth";
-import { RadioPlayer } from "./components/RadioPlayer";
 
 function Router() {
   const { user, loading } = useAuth();
@@ -40,7 +39,6 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <Router />
-          <RadioPlayer />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

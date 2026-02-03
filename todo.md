@@ -496,7 +496,7 @@
 - [x] All 11 tests passing
 
 
-## Feature: Radio Record Mini Player
+## Feature: Radio Record Mini Player (Removed)
 - [x] Create RadioPlayer component with minimal design
 - [x] Add Play/Stop button (small, unobtrusive) with Music icon
 - [x] Position in bottom-right corner with fixed positioning (z-40)
@@ -506,6 +506,7 @@
 - [x] Add fade-in/fade-out animations for volume control
 - [x] Add status indicator when playing (pulsing badge)
 - [x] Graceful error handling for stream failures
+- [x] Removed RadioPlayer from App.tsx (stream not working)
 - [x] All 11 tests passing
 
 
