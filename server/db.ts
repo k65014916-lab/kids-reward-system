@@ -218,6 +218,13 @@ export async function getTasks(): Promise<Task[]> {
   return await db.select().from(tasks).orderBy(desc(tasks.createdAt));
 }
 
+export async function getTasksByParentId(parentId: number): Promise<Task[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(tasks).where(eq(tasks.parentId, parentId)).orderBy(desc(tasks.createdAt));
+}
+
 export async function getTaskById(id: number): Promise<Task | undefined> {
   const db = await getDb();
   if (!db) return undefined;

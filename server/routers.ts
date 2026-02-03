@@ -306,8 +306,11 @@ export const appRouter = router({
 
   // ============= TASK ROUTES =============
   task: router({
-    list: publicProcedure.query(async () => {
-      return await db.getTasks();
+    list: protectedProcedure.query(async ({ ctx }) => {
+      if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+      const parent = await db.getParentByUserId(ctx.user.id);
+      if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+      return await db.getTasksByParentId(parent.id);
     }),
 
     listByChild: protectedProcedure
@@ -355,6 +358,7 @@ export const appRouter = router({
           throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
         }
         return await db.createTask({
+          parentId: parent.id,
           title: input.title,
           description: input.description,
           coinReward: input.coinReward,

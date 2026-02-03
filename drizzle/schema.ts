@@ -79,6 +79,7 @@ export type InsertReward = typeof rewards.$inferInsert;
  */
 export const tasks = mysqlTable("tasks", {
   id: int("id").autoincrement().primaryKey(),
+  parentId: int("parentId").notNull(),
   title: varchar("title", { length: 255 }).notNull(),
   description: text("description"),
   coinReward: int("coinReward").notNull(),
