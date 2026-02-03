@@ -607,3 +607,25 @@
 - [x] Make Available Rewards card clickable - navigates to LOOT
 - [x] Add hover effects to indicate clickability (scale-105, shadow-lg)
 - [x] Test navigation on all stat cards
+
+
+## Feature: Leaderboard in Child Profile
+- [ ] Create backend procedure to fetch all children's stats (coins, achievements count)
+- [ ] Create Leaderboard component with ranking table
+- [ ] Display rank, child name, coin balance, and achievements count
+- [ ] Sort by coins (primary) and achievements (secondary)
+- [ ] Highlight current child's row
+- [ ] Add sorting options (by coins, by achievements)
+- [ ] Integrate leaderboard into ChildProfile page
+- [ ] Test leaderboard display and sorting
+
+
+## Feature: Edit Task Sound Effects in Task Cards
+- [x] Add sound editing UI to task card edit dialog
+- [x] Allow replacing custom sound with new file/URL
+- [x] Allow disabling custom sound (uncheck checkbox)
+- [x] Show current sound status in task card
+- [x] Update task.update procedure to handle sound changes
+- [x] Test sound editing functionality
+- [x] Add file upload support to EditTaskForm
+- [x] Add audio preview player in edit dialog

@@ -155,6 +155,31 @@ export const appRouter = router({
         const pendingCount = tasks.filter(t => t.status === 'available' || t.status === 'selected').length;
         return { childId: child.id, name: child.name, coinBalance: child.coinBalance, rating: child.rating, rank: child.rank, totalTasks: tasks.length, completedTasks: completedCount, pendingTasks: pendingCount };
       }),
+    leaderboard: protectedProcedure.query(async ({ ctx }) => {
+      const children = await db.getChildren();
+      const leaderboardData = await Promise.all(
+        children.map(async (child: any) => {
+          const achievements = await db.getChildAchievements(child.id);
+          return {
+            id: child.id,
+            name: child.name,
+            coinBalance: child.coinBalance,
+            rating: child.rating,
+            achievementsCount: achievements.length,
+          };
+        })
+      );
+      const sorted = leaderboardData.sort((a: any, b: any) => {
+        if (b.coinBalance !== a.coinBalance) {
+          return b.coinBalance - a.coinBalance;
+        }
+        return b.achievementsCount - a.achievementsCount;
+      });
+      return sorted.map((child: any, index: number) => ({
+        ...child,
+        rank: index + 1,
+      }));
+    }),
   }),
 
   // ============= REWARD ROUTES =============

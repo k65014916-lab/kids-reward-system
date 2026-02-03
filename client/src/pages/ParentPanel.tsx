@@ -502,6 +502,7 @@ function EditTaskForm({ task, onSuccess }: { task: any; onSuccess: () => void })
   const [isHot, setIsHot] = useState(task.isHot || false);
   const [useCustomSound, setUseCustomSound] = useState(!!task.customSoundUrl);
   const [customSoundUrl, setCustomSoundUrl] = useState(task.customSoundUrl || "");
+  const [soundFile, setSoundFile] = useState<File | null>(null);
 
   const updateTaskMutation = trpc.task.update.useMutation({
     onSuccess: () => {
@@ -511,8 +512,28 @@ function EditTaskForm({ task, onSuccess }: { task: any; onSuccess: () => void })
     onError: (error) => toast.error(error.message),
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    let finalSoundUrl = useCustomSound ? customSoundUrl : undefined;
+    
+    // Upload sound file if selected
+    if (soundFile && useCustomSound) {
+      const formData = new FormData();
+      formData.append('file', soundFile);
+      try {
+        const response = await fetch('/api/upload/sound', {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await response.json();
+        finalSoundUrl = data.url;
+      } catch (error) {
+        toast.error('Failed to upload sound file');
+        return;
+      }
+    }
+    
     updateTaskMutation.mutate({
       id: task.id,
       title: title || undefined,
@@ -521,7 +542,7 @@ function EditTaskForm({ task, onSuccess }: { task: any; onSuccess: () => void })
       imageUrl: imageUrl || undefined,
       taskLink: taskLink || undefined,
       isHot,
-      customSoundUrl: useCustomSound ? customSoundUrl : undefined,
+      customSoundUrl: finalSoundUrl,
     });
   };
 
@@ -567,15 +588,26 @@ function EditTaskForm({ task, onSuccess }: { task: any; onSuccess: () => void })
       </div>
       {useCustomSound && (
         <div className="space-y-2 p-2 border border-border rounded bg-blue-500/5">
-          <Label>Sound URL or File</Label>
-          <Input
-            type="url"
-            value={customSoundUrl}
-            onChange={(e) => setCustomSoundUrl(e.target.value)}
-            placeholder="https://example.com/sound.mp3"
-          />
-          {customSoundUrl && (
-            <audio controls className="w-full" src={customSoundUrl} />
+          <div>
+            <Label>Upload Sound File</Label>
+            <input
+              type="file"
+              accept="audio/*"
+              onChange={(e) => setSoundFile(e.target.files?.[0] || null)}
+              className="w-full"
+            />
+          </div>
+          <div>
+            <Label>Or enter Sound URL</Label>
+            <Input
+              type="url"
+              value={customSoundUrl}
+              onChange={(e) => setCustomSoundUrl(e.target.value)}
+              placeholder="https://example.com/sound.mp3"
+            />
+          </div>
+          {(customSoundUrl || soundFile) && (
+            <audio controls className="w-full" src={soundFile ? URL.createObjectURL(soundFile) : customSoundUrl} />
           )}
         </div>
       )}
