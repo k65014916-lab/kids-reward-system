@@ -55,7 +55,16 @@ export const appRouter = router({
         return childProfile ? [childProfile] : [];
       }
       // If user is a parent/admin, return their children
-      const parent = await db.getParentByUserId(ctx.user.id);
+      let parent = await db.getParentByUserId(ctx.user.id);
+      // Auto-create parent profile if it doesn't exist
+      if (!parent) {
+        parent = await db.createParent({
+          userId: ctx.user.id,
+          name: ctx.user.name || 'Parent',
+          email: ctx.user.email,
+          coinBalance: 0,
+        });
+      }
       if (!parent) return [];
       return await db.getChildrenByParent(parent.id);
     }),
