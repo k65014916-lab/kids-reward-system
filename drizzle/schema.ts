@@ -28,6 +28,7 @@ export const parents = mysqlTable("parents", {
   name: varchar("name", { length: 255 }).notNull(),
   email: varchar("email", { length: 320 }),
   coinBalance: int("coinBalance").default(0).notNull(),
+  taskHeaderText: varchar("taskHeaderText", { length: 255 }).default("AVAILABLE TASKS").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

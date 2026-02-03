@@ -899,6 +899,23 @@ export const appRouter = router({
       
       return parent;
     }),
+    
+    updateTaskHeader: protectedProcedure
+      .input(z.object({
+        taskHeaderText: z.string().min(1).max(255),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        if (ctx.user.status !== 'parent' && ctx.user.role !== 'admin') {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can access this' });
+        }
+        
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+        }
+        
+        return await db.updateParentTaskHeader(parent.id, input.taskHeaderText);
+      }),
   }),
   
   // ============= MESSAGE ROUTES =============

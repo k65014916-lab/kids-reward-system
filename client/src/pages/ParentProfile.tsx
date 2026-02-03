@@ -13,6 +13,17 @@ export default function ParentProfile() {
   const [, navigate] = useLocation();
   const { data: parentProfile } = trpc.parent.getProfile.useQuery();
   const { data: childrenList } = trpc.child.list.useQuery();
+  const [taskHeaderText, setTaskHeaderText] = useState(parentProfile?.taskHeaderText || "AVAILABLE TASKS");
+  const [isEditingTaskHeader, setIsEditingTaskHeader] = useState(false);
+  
+  const updateTaskHeaderMutation = trpc.parent.updateTaskHeader.useMutation({
+    onSuccess: () => {
+      toast.success("Task header updated!");
+      setIsEditingTaskHeader(false);
+    },
+    onError: (error: any) => toast.error(error.message || 'Failed to update task header'),
+  });
+  
   const logoutMutation = trpc.auth.logout.useMutation({
     onSuccess: () => {
       toast.success("Logged out successfully");
@@ -157,6 +168,70 @@ export default function ParentProfile() {
           </Card>
         </>
       )}
+
+      {/* Task Header Settings */}
+      <Card className="border-amber-500/20 bg-gradient-to-r from-amber-900/20 to-orange-900/20">
+        <CardHeader>
+          <CardTitle className="text-amber-400">Motivational Task Header</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-gray-300 mb-3">
+            Customize the motivational message that appears above your children's available tasks.
+          </p>
+          {!isEditingTaskHeader ? (
+            <div className="flex items-center justify-between p-4 rounded-lg bg-slate-800/50 border border-amber-500/30">
+              <div>
+                <p className="text-sm text-gray-400 mb-1">Current Header:</p>
+                <p className="text-lg font-bold text-amber-400">{taskHeaderText}</p>
+              </div>
+              <Button
+                onClick={() => setIsEditingTaskHeader(true)}
+                variant="outline"
+                className="ml-4"
+              >
+                Edit
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <textarea
+                value={taskHeaderText}
+                onChange={(e) => setTaskHeaderText(e.target.value)}
+                placeholder="Enter motivational text..."
+                className="w-full p-3 rounded-lg bg-slate-900 border border-amber-500/50 text-white placeholder-gray-500 focus:outline-none focus:border-amber-400"
+                rows={3}
+              />
+              <div className="grid grid-cols-2 gap-2 text-xs text-gray-400 mb-3">
+                <div className="p-2 bg-slate-900/50 rounded">💡 "Keep pushing, every task counts!"</div>
+                <div className="p-2 bg-slate-900/50 rounded">🌟 "Complete tasks to earn rewards!"</div>
+                <div className="p-2 bg-slate-900/50 rounded">🚀 "You're doing amazing!"</div>
+                <div className="p-2 bg-slate-900/50 rounded">⭐ "Finish strong today!"</div>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => {
+                    updateTaskHeaderMutation.mutate({ taskHeaderText });
+                  }}
+                  disabled={updateTaskHeaderMutation.isPending}
+                  className="flex-1"
+                >
+                  {updateTaskHeaderMutation.isPending ? "Saving..." : "Save"}
+                </Button>
+                <Button
+                  onClick={() => {
+                    setTaskHeaderText(parentProfile?.taskHeaderText || "AVAILABLE TASKS");
+                    setIsEditingTaskHeader(false);
+                  }}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Account Settings */}
       <Card className="border-slate-700">

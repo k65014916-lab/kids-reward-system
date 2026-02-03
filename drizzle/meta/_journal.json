@@ -141,6 +141,13 @@
       "when": 1770087918164,
       "tag": "0019_harsh_absorbing_man",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "5",
+      "when": 1770115665170,
+      "tag": "0020_kind_oracle",
+      "breakpoints": true
     }
   ]
 }

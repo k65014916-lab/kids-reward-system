@@ -94,6 +94,9 @@ export default function Home() {
       toast.success(`+${coinsEarned} coins earned from Galaxy Shooter!`);
       utils.child.list.invalidate();
     }
+    
+    // Close the game and return to banner
+    setIsPlayingGame(false);
   };
 
   return (

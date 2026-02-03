@@ -451,6 +451,13 @@ export async function getParentById(id: number): Promise<Parent | undefined> {
   return result[0];
 }
 
+export async function updateParentTaskHeader(parentId: number, taskHeaderText: string): Promise<Parent | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  await db.update(parents).set({ taskHeaderText }).where(eq(parents.id, parentId));
+  return await getParentById(parentId);
+}
 
 export async function getTasksByChild(childId: number): Promise<Task[]> {
   const db = await getDb();

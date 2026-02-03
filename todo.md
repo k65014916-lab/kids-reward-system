@@ -759,3 +759,19 @@
 - [x] Fix state management for edit dialog
 - [x] Ensure reward data loads properly in edit form
 - [x] Test edit functionality on mobile and desktop
+
+
+## Bug Fixes - Game and Task Header
+- [ ] Fix game launch issue - game not starting
+- [ ] Add editable motivational task header in parent profile
+- [ ] Allow parents to customize AVAILABLE TASKS header text
+- [ ] Add motivational message examples for parents
+
+
+## Bug Fixes - Game and Task Header
+- [x] Fix game not closing after completion (added setIsPlayingGame(false) in handleGameEnd)
+- [x] Add editable motivational task header for parents (added UI in ParentProfile)
+- [x] Implement task header UI in parent profile (textarea with suggestions)
+- [x] Add database field for task header text (taskHeaderText column added to parents table)
+- [x] Add updateParentTaskHeader function to db.ts
+- [x] Add parent.updateTaskHeader mutation to routers.ts

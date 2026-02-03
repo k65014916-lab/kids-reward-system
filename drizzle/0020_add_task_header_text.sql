@@ -1,0 +1,1 @@
+ALTER TABLE `parents` ADD COLUMN `taskHeaderText` varchar(255) NOT NULL DEFAULT 'AVAILABLE TASKS';
