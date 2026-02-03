@@ -27,16 +27,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const secondaryNavItems = [];
 
   // Show LOG tab only for parents and admins, not for children
-  if (user?.status !== 'child') {
+  if (user?.status === 'parent' || user?.role === 'admin') {
     secondaryNavItems.push({ path: "/history", label: "Log", icon: History });
   }
 
-  if (user?.role !== "admin") {
-    secondaryNavItems.push({ path: "/profile", label: "Profile", icon: User });
+  // Show COMMAND for all authenticated users (both children and parents)
+  if (isAuthenticated) {
+    secondaryNavItems.push({ path: "/parent", label: "COMMAND", icon: Settings });
   }
 
-  if (user?.role === "admin") {
-    secondaryNavItems.push({ path: "/parent", label: "Command", icon: Settings });
+  // Show Profile only for non-admin users
+  if (user?.role !== "admin" && isAuthenticated) {
+    secondaryNavItems.push({ path: "/profile", label: "Profile", icon: User });
   }
 
   const allNavItems = [...primaryNavItems, ...secondaryNavItems];
