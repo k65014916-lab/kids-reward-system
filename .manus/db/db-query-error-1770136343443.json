@@ -1,0 +1,8 @@
+{
+  "query": "SELECT u.id, u.name, u.status, p.id as parent_id FROM users u LEFT JOIN parents p ON u.id = p.user_id WHERE u.name LIKE '%Лиза%' OR u.name LIKE '%Клусков%'",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT u.id, u.name, u.status, p.id as parent_id FROM users u LEFT JOIN parents p ON u.id = p.user_id WHERE u.name LIKE '%Лиза%' OR u.name LIKE '%Клусков%'",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'p.user_id' in 'on clause'"
+  ]
+}

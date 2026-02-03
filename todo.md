@@ -778,3 +778,10 @@
 - [x] Fix Galaxy Shooter game not launching (added onClick={onPlay} to PLAY button in GameBanner)
 - [x] Fix game canvas not displaying (fixed container height with aspectRatio and minHeight)
 - [x] Add audio file upload field to Edit Reward form (now supports file upload and URL input)
+
+
+## FIXED: Parent Profile useAuth Import (2026-02-03)
+- [x] Fixed missing useAuth import in ParentProfile.tsx
+- [x] Parent profile now loads correctly for Лиза К (Kovach)
+- [x] All profile sections display: name, email, coin balance, account type, motivational header, settings
+- [x] Verified on dev server - profile fully functional
