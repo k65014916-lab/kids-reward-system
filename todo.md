@@ -785,3 +785,11 @@
 - [x] Parent profile now loads correctly for Лиза К (Kovach)
 - [x] All profile sections display: name, email, coin balance, account type, motivational header, settings
 - [x] Verified on dev server - profile fully functional
+
+
+## CRITICAL: Database Fixes (Feb 3, 2026)
+- [ ] Create parent profile for Лизавета Клусковская (userId from users table)
+- [ ] Investigate why tasks table is empty (0 records) - check if tasks are being created
+- [ ] Verify rewards exist in system (check rewards table)
+- [ ] Check if tasks are being created but not displayed due to filtering issue
+- [ ] Test parent profile loads correctly after creating profile

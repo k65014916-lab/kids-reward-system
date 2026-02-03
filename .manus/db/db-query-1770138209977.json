@@ -1,0 +1,38 @@
+{
+  "query": "SELECT id, name, email, status, role FROM users;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, name, email, status, role FROM users;",
+  "rows": [
+    {
+      "id": "1",
+      "name": "Kovach",
+      "email": "k65014916@gmail.com",
+      "status": "parent",
+      "role": "admin"
+    },
+    {
+      "id": "332640",
+      "name": "Лизавета Клусковская",
+      "email": "absurdodia@gmail.com",
+      "status": "parent",
+      "role": "user"
+    },
+    {
+      "id": "450500",
+      "name": "Полина",
+      "email": "polin.motion.ai@gmail.com",
+      "status": "child",
+      "role": "user"
+    },
+    {
+      "id": "570065",
+      "name": "Лиза",
+      "email": "undinestail@gmail.com",
+      "status": "child",
+      "role": "user"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\temail\tstatus\trole\n1\tKovach\tk65014916@gmail.com\tparent\tadmin\n332640\tЛизавета Клусковская\tabsurdodia@gmail.com\tparent\tuser\n450500\tПолина\tpolin.motion.ai@gmail.com\tchild\tuser\n570065\tЛиза\tundinestail@gmail.com\tchild\tuser\n",
+  "stderr": "",
+  "execution_time_ms": 59
+}

@@ -1,0 +1,30 @@
+{
+  "query": "SELECT * FROM parents;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT * FROM parents;",
+  "rows": [
+    {
+      "id": "1",
+      "userId": "1",
+      "name": "Kovach",
+      "email": "k65014916@gmail.com",
+      "createdAt": "2026-02-02 12:51:36",
+      "updatedAt": "2026-02-03 10:54:06",
+      "coinBalance": "0",
+      "taskHeaderText": "AVAILABLE"
+    },
+    {
+      "id": "90002",
+      "userId": "332640",
+      "name": "Лизавета Клусковская",
+      "email": "absurdodia@gmail.com",
+      "createdAt": "2026-02-03 16:43:23",
+      "updatedAt": "2026-02-03 16:43:23",
+      "coinBalance": "0",
+      "taskHeaderText": "AVAILABLE TASKS"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tuserId\tname\temail\tcreatedAt\tupdatedAt\tcoinBalance\ttaskHeaderText\n1\t1\tKovach\tk65014916@gmail.com\t2026-02-02 12:51:36\t2026-02-03 10:54:06\t0\tAVAILABLE\n90002\t332640\tЛизавета Клусковская\tabsurdodia@gmail.com\t2026-02-03 16:43:23\t2026-02-03 16:43:23\t0\tAVAILABLE TASKS\n",
+  "stderr": "",
+  "execution_time_ms": 57
+}
