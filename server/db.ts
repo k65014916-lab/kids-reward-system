@@ -498,13 +498,23 @@ export async function getChildrenByParent(parentId: number): Promise<Child[]> {
   const db = await getDb();
   if (!db) return [];
   
-  // Get all child IDs assigned to this parent
+  // Get children by two methods:
+  // 1. Direct parentId in children table (primary method)
+  // 2. Via parentChildren junction table (for multiple parents)
+  const directChildren = await db.select().from(children).where(eq(children.parentId, parentId));
+  
+  // Get children from parentChildren table
   const assignments = await db.select({ childId: parentChildren.childId }).from(parentChildren).where(eq(parentChildren.parentId, parentId));
+  const junctionChildIds = assignments.map(a => a.childId);
   
-  if (assignments.length === 0) return [];
+  // Combine and deduplicate
+  const allChildIds = new Set<number>();
+  directChildren.forEach(c => allChildIds.add(c.id));
+  junctionChildIds.forEach(id => allChildIds.add(id));
   
-  const childIds = assignments.map(a => a.childId);
-  return await db.select().from(children).where(inArray(children.id, childIds));
+  if (allChildIds.size === 0) return [];
+  
+  return await db.select().from(children).where(inArray(children.id, Array.from(allChildIds)));
 }
 
 export async function getParentsByChild(childId: number): Promise<Parent[]> {
