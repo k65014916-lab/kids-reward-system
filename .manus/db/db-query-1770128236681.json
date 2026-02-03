@@ -1,0 +1,15 @@
+{
+  "query": "SELECT id, name, userId FROM parents WHERE name LIKE '%Клусков%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, name, userId FROM parents WHERE name LIKE '%Клусков%';",
+  "rows": [
+    {
+      "id": "13",
+      "name": "Лизавета Клусковская",
+      "userId": "332640"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tuserId\n13\tЛизавета Клусковская\t332640\n",
+  "stderr": "",
+  "execution_time_ms": 57
+}

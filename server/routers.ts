@@ -25,14 +25,17 @@ export const appRouter = router({
     me: publicProcedure.query(async opts => {
       const user = opts.ctx.user;
       if (user && user.id) {
-        // Ensure parent exists for this user
-        await db.getOrCreateParent(user.id, user.name || 'Parent', user.email || undefined);
-        
         // If user is admin, set status to parent automatically
         if (user.role === 'admin' && user.status === 'undefined') {
           await db.updateUserStatus(user.id, 'parent');
           // Update the user object to reflect the new status
           user.status = 'parent';
+        }
+        
+        // Only create parent profile if user is explicitly marked as parent
+        // This prevents children from automatically getting parent profiles
+        if (user.status === 'parent') {
+          await db.getOrCreateParent(user.id, user.name || 'Parent', user.email || undefined);
         }
       }
       return user;

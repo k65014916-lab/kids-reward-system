@@ -1,0 +1,20 @@
+{
+  "query": "SELECT id, name, status FROM users WHERE name LIKE '%Лиза%' ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, name, status FROM users WHERE name LIKE '%Лиза%' ORDER BY id;",
+  "rows": [
+    {
+      "id": "331135",
+      "name": "Лиза",
+      "status": "child"
+    },
+    {
+      "id": "332640",
+      "name": "Лизавета Клусковская",
+      "status": "parent"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tstatus\n331135\tЛиза\tchild\n332640\tЛизавета Клусковская\tparent\n",
+  "stderr": "",
+  "execution_time_ms": 57
+}

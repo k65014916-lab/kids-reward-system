@@ -825,3 +825,9 @@
 - [x] Center canvas on screen
 - [x] Test on various mobile screen sizes
 - [x] Verify game is playable on mobile
+
+## Bug Fix: Auto-creation of parent profiles for children
+- [x] Fixed auth.me procedure to only create parent profiles for users with status='parent'
+- [x] Removed automatic parent profile creation for all users
+- [x] Deleted old Полина record from parents table
+- [x] Verified Полина no longer appears in parents table after fix

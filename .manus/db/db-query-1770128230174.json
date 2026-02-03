@@ -1,0 +1,22 @@
+{
+  "query": "SELECT * FROM children WHERE name = 'Лиза';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT * FROM children WHERE name = 'Лиза';",
+  "rows": [
+    {
+      "id": "60081",
+      "name": "Лиза",
+      "coinBalance": "91090947",
+      "createdAt": "2026-02-02 16:02:13",
+      "updatedAt": "2026-02-03 13:52:14",
+      "rating": "95",
+      "rank": "0",
+      "parentId": "332640",
+      "userId": "331135",
+      "avatarUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/child-avatars/331135-1770062607206-photo_2025-12-13_21-46-18.jpg"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tcoinBalance\tcreatedAt\tupdatedAt\trating\trank\tparentId\tuserId\tavatarUrl\n60081\tЛиза\t91090947\t2026-02-02 16:02:13\t2026-02-03 13:52:14\t95\t0\t332640\t331135\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/child-avatars/331135-1770062607206-photo_2025-12-13_21-46-18.jpg\n",
+  "stderr": "",
+  "execution_time_ms": 56
+}
