@@ -1,0 +1,13 @@
+{
+  "query": "\n-- Find Лиза's parent ID\nSELECT id FROM parents WHERE name LIKE '%Полина%' OR name LIKE '%Лиза%' LIMIT 1;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute \n-- Find Лиза's parent ID\nSELECT id FROM parents WHERE name LIKE '%Полина%' OR name LIKE '%Лиза%' LIMIT 1;\n",
+  "rows": [
+    {
+      "id": "90002"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\n90002\n",
+  "stderr": "",
+  "execution_time_ms": 55
+}

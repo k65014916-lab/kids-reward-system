@@ -913,3 +913,11 @@
 - [x] Fix COMMAND button navigation - show ChildPanel for children, ParentPanel for parents
 - [x] Hide LOG tab from children's navigation
 - [ ] Test complete child workflow with all tabs (need to create child user for testing)
+
+
+## Critical Fixes - Phase 2
+- [ ] Create test child user (status='child') for Лиза (Полина) in database
+- [ ] Verify Лиза can see child in ParentPanel DASHBOARD
+- [ ] Fix APPROVE/REJECT buttons - ensure they call correct mutation and update status
+- [ ] Fix coin awarding logic - coins should be added to child's balance after approval
+- [ ] Test complete workflow: child submits → parent approves → coins awarded
