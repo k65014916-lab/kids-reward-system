@@ -817,3 +817,11 @@
 - [x] Removed Полина from parents table (she's a child, not parent)
 - [x] Linked Лиза child to Лизе Клусковской parent (parentId = 332640)
 - [x] Verified: Лиза now has correct parentId in database
+
+
+## Bug: Galaxy Shooter Canvas Overflow on Mobile
+- [x] Make canvas responsive to viewport size
+- [x] Fit canvas within mobile screen without overflow
+- [x] Center canvas on screen
+- [x] Test on various mobile screen sizes
+- [x] Verify game is playable on mobile

@@ -561,8 +561,10 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
     if (!container) return;
 
     const resize = () => {
-      canvas.width = container.clientWidth;
-      canvas.height = container.clientHeight;
+      const width = Math.min(container.clientWidth, window.innerWidth - 16);
+      const height = Math.min(container.clientHeight, window.innerHeight - 200);
+      canvas.width = width;
+      canvas.height = height;
     };
 
     resize();
@@ -571,11 +573,11 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
   }, []);
 
   return (
-    <div className="relative w-full h-full min-h-[400px] bg-background rounded-lg overflow-hidden pixel-border">
+    <div className="relative w-full bg-background rounded-lg overflow-hidden pixel-border" style={{ maxHeight: "calc(100vh - 200px)", aspectRatio: "16 / 9" }}>
       <canvas
         ref={canvasRef}
-        className="w-full h-full"
-        style={{ touchAction: "none" }}
+        className="w-full h-full block"
+        style={{ touchAction: "none", display: "block" }}
       />
 
       {/* Start Screen */}
