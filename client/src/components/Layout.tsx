@@ -49,7 +49,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center justify-between gap-1 md:gap-6">
             <Link href="/">
               <h1 className="text-primary cursor-pointer hover:text-secondary transition-colors text-sm md:text-2xl font-bold whitespace-nowrap">
-                ⬇️ HANGAR
+                <span className="hidden md:inline">⬇️ HANGAR DROP</span>
+                <span className="md:hidden">⬇️ HANGAR</span>
               </h1>
             </Link>
             
