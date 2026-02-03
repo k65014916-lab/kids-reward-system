@@ -854,7 +854,8 @@
 - [x] Implement Edit button functionality for task cards
 - [x] Implement Delete button functionality for reward cards
 - [x] Implement Delete button functionality for task cards
-- [ ] Test edit/delete workflows in browser
+- [x] Test edit/delete workflows in browser
+- [x] Hide audio player in create mode (show only when editing)
 
 ## Parent-Only Task Verification & Admin Logging (New Priority)
 - [x] Fix TaskForm isCompleted error (remove from create call)

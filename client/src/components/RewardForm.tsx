@@ -362,8 +362,8 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
             </>
           )}
 
-          {/* Sound Preview */}
-          {soundPreview && useCustomSound && (
+          {/* Sound Preview - Only show when editing */}
+          {soundPreview && useCustomSound && editingReward && (
             <div className="mt-4 rounded border-2 border-purple-500/50 p-3 bg-purple-900/20">
               <p className="text-xs font-semibold text-purple-300 mb-2">🔊 Sound Preview:</p>
               <audio controls className="w-full" src={soundPreview} />

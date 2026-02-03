@@ -380,8 +380,8 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
             </>
           )}
 
-          {/* Sound Preview */}
-          {soundPreview && useCustomSound && (
+          {/* Sound Preview - Only show when editing */}
+          {soundPreview && useCustomSound && editingTask && (
             <div className="mt-4 rounded border-2 border-cyan-500/50 p-3 bg-cyan-900/20">
               <p className="text-xs font-semibold text-cyan-300 mb-2">🔊 Sound Preview:</p>
               <audio controls className="w-full" src={soundPreview} />
