@@ -327,3 +327,36 @@
   overflow-y: auto !important;
   box-sizing: border-box !important;
 }
+
+
+/* Mobile-optimized dialogs and modals */
+@media (max-width: 767px) {
+  [role="dialog"],
+  .dialog-content,
+  [data-slot="dialog-content"] {
+    width: 90vw !important;
+    max-width: 90vw !important;
+    margin: 16px auto !important;
+    padding: 16px !important;
+    max-height: 85vh !important;
+  }
+  
+  /* Dialog buttons */
+  [role="dialog"] button,
+  .dialog-content button {
+    min-height: 44px !important;
+    padding: 10px 12px !important;
+  }
+  
+  /* Input fields in dialogs */
+  [role="dialog"] input,
+  [role="dialog"] textarea,
+  [role="dialog"] select,
+  .dialog-content input,
+  .dialog-content textarea,
+  .dialog-content select {
+    min-height: 44px !important;
+    font-size: 16px !important;
+    padding: 10px 12px !important;
+  }
+}

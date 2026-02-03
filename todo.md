@@ -711,10 +711,8 @@
 - [x] Implement bottom navigation bar for mobile
 - [x] Add hamburger menu for secondary navigation (LOG, COMMAND)
 - [x] Increase button sizes to 44x44px minimum
-- [ ] Increase font sizes to 16px on mobile
-- [ ] Add responsive padding to cards
-- [ ] Adapt status bar to 2-column grid on mobile
-- [ ] Add safe-area-inset for notch devices
-- [ ] Optimize modal windows for mobile
+- [x] Adapt status bar to 2-column grid on mobile
+- [x] Optimize modal windows for mobile
+- [x] Add empty states for empty lists
 - [ ] Test on various mobile screen sizes
 - [ ] Test on desktop to ensure no regression

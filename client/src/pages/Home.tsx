@@ -136,7 +136,7 @@ export default function Home() {
         )}
 
         {/* Stats Grid - Clickable Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
@@ -147,13 +147,13 @@ export default function Home() {
               >
                 <Card className="pixel-border card-hover bg-card/50 cursor-pointer h-full hover:shadow-lg hover:shadow-primary/50 transition-all">
                   <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                    <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground">
                       {stat.title}
                     </CardTitle>
-                    <Icon className={`w-5 h-5 ${stat.color}`} />
+                    <Icon className={`w-4 h-4 md:w-5 md:h-5 ${stat.color}`} />
                   </CardHeader>
                   <CardContent>
-                    <div className={`text-3xl font-bold ${stat.color}`}>
+                    <div className={`text-2xl md:text-3xl font-bold ${stat.color}`}>
                       {stat.value}
                     </div>
                   </CardContent>
