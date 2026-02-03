@@ -112,16 +112,7 @@ export default function RewardStore() {
                         {reward.description}
                       </p>
                     )}
-                    {reward.customSoundUrl && (
-                      <div className="space-y-2">
-                        <p className="text-xs text-muted-foreground">🔊 SOUND:</p>
-                        <audio
-                          controls
-                          className="w-full h-8"
-                          src={reward.customSoundUrl}
-                        />
-                      </div>
-                    )}
+
                     <div className="flex items-center justify-between pt-2 border-t-2 border-border">
                       <span className="text-xs text-muted-foreground">PRICE:</span>
                       <div className="flex items-center gap-1 coin-display">
@@ -171,16 +162,7 @@ export default function RewardStore() {
                   />
                 </div>
               )}
-              {selectedReward.customSoundUrl && (
-                <div className="space-y-2 p-4 pixel-border bg-background">
-                  <p className="text-xs text-muted-foreground">🔊 SOUND:</p>
-                  <audio
-                    controls
-                    className="w-full"
-                    src={selectedReward.customSoundUrl}
-                  />
-                </div>
-              )}
+
               <div className="flex items-center justify-between p-4 pixel-border bg-background">
                 <span className="text-sm">Cost:</span>
                 <div className="flex items-center gap-1 coin-display">
