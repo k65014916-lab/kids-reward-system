@@ -190,67 +190,16 @@ export default function CommandCenter() {
               </Card>
             )}
 
-            {/* All Users List */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {/* Parents */}
-              <Card className="pixel-border">
-                <CardHeader>
-                  <CardTitle className="text-lg">👨‍👩‍👧 Parents ({parentUsers.length})</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {parentUsers.length === 0 ? (
-                    <p className="text-xs text-muted-foreground">No parents yet</p>
-                  ) : (
-                    parentUsers.map((user) => (
-                      <div key={user.id} className="p-2 border border-border rounded text-sm">
-                        <p className="font-semibold">{user.name}</p>
-                        <p className="text-xs text-muted-foreground">{user.email}</p>
-                        <Badge className="mt-2" variant="outline">
-                          {user.role === "admin" ? "Admin" : "Parent"}
-                        </Badge>
-                      </div>
-                    ))
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Children */}
-              <Card className="pixel-border">
-                <CardHeader>
-                  <CardTitle className="text-lg">👶 Children ({allChildren?.length || 0})</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {!allChildren || allChildren.length === 0 ? (
-                    <p className="text-xs text-muted-foreground">No children yet</p>
-                  ) : (
-                    allChildren.map((child: any) => (
-                      <div key={child.id} className="p-2 border border-border rounded text-sm flex items-center justify-between">
-                        <div className="flex-1">
-                          <p className="font-semibold">{child.userName}</p>
-                          <p className="text-xs text-muted-foreground">{child.userEmail}</p>
-                          <Badge className="mt-2" variant="outline">
-                            Child
-                          </Badge>
-                        </div>
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => {
-                            if (confirm(`Are you sure you want to unlink "${child.userName}" from their parent? The child will remain in the system.`)) {
-                              unlinkChildMutation.mutate({ childId: child.id });
-                            }
-                          }}
-                          disabled={unlinkChildMutation.isPending}
-                          className="ml-2"
-                        >
-                          Unlink
-                        </Button>
-                      </div>
-                    ))
-                  )}
-                </CardContent>
-              </Card>
-            </div>
+            {/* Unified User Management Panel */}
+            <Card className="pixel-border">
+              <CardHeader>
+                <CardTitle className="text-lg">👥 ALL USERS MANAGEMENT</CardTitle>
+                <p className="text-xs text-muted-foreground">View and manage all users, their roles, and family relationships</p>
+              </CardHeader>
+              <CardContent>
+                <UnifiedUserManagementPanel />
+              </CardContent>
+            </Card>
           </TabsContent>
 
 

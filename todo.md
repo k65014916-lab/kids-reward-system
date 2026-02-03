@@ -841,6 +841,7 @@
 - [x] Implement family linking (assign children to parents)
 - [x] Integrate panel into admin section
 - [x] Test user management workflow
+- [x] Replace old admin UI with new unified panel in ADMIN tab
 
 
 ## Bug: Parent Profile Not Found
