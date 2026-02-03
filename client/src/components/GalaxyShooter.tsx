@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Coins, Trophy, Play, X, Shield, Zap, Clock } from "lucide-react";
 
@@ -59,6 +59,7 @@ interface PowerUp {
 interface GalaxyShooterProps {
   onGameEnd: (score: number, coinsEarned: number) => void;
   highScore: number;
+  onPlay?: () => void;
 }
 
 const POWERUP_DURATION = 8000; // 8 seconds
@@ -68,7 +69,7 @@ const POWERUP_COLORS = {
   slowdown: "#a855f7", // Purple
 };
 
-export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: GalaxyShooterProps) {
+export function GalaxyShooter({ onGameEnd, highScore: initialHighScore, onPlay: onPlayCallback }: GalaxyShooterProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameLoopRef = useRef<number | null>(null);
   const lastShotRef = useRef<number>(0);
@@ -374,7 +375,7 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
     };
   }, [gameState.isPlaying, drawStars, onGameEnd]);
 
-  const handlePlay = () => {
+  const handlePlay = useCallback(() => {
     scoreRef.current = 0;
     killsRef.current = 0;
     bulletsRef.current = [];
@@ -389,15 +390,16 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
       coinsEarned: 0,
       kills: 0,
     }));
-  };
+  }, []);
 
-  const handleGameOver = () => {
-    setGameState((prev) => ({
-      ...prev,
-      isPlaying: false,
-      highScore: Math.max(prev.highScore, prev.score),
-    }));
-  };
+  // Auto-start game when component mounts
+  const autoStartRef = useRef(false);
+  useEffect(() => {
+    if (!autoStartRef.current) {
+      autoStartRef.current = true;
+      handlePlay();
+    }
+  }, [handlePlay]);
 
   if (gameState.isPlaying) {
     return (
@@ -445,71 +447,53 @@ interface GameBannerProps {
 
 export function GameBanner({ onPlay, highScore }: GameBannerProps) {
   return (
-    <div 
-      className="relative w-full pixel-border bg-gradient-to-r from-purple-900/50 via-blue-900/50 to-cyan-900/50 rounded-lg overflow-hidden cursor-pointer hover:scale-[1.02] transition-transform"
-      onClick={onPlay}
-    >
-      {/* Animated stars background */}
-      <div className="absolute inset-0 overflow-hidden">
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-1 h-1 bg-white rounded-full animate-pulse"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 2}s`,
-            }}
-          />
-        ))}
-      </div>
-      
-      {/* Mobile optimized layout */}
-      <div className="relative p-2 md:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-4">
-        {/* Left section - Title and description */}
-        <div className="flex items-start gap-2 md:gap-4 w-full md:w-auto">
-          <div className="text-2xl md:text-4xl flex-shrink-0">🚀</div>
-          <div className="flex-1 md:flex-none min-w-0">
-            <h3 className="text-sm md:text-2xl text-primary font-bold leading-tight">
-              GALAXY SHOOTER
-            </h3>
-            <p className="text-[10px] md:text-xs text-muted-foreground leading-tight">
-              Earn coins while having fun!
-            </p>
-            <div className="flex gap-1 md:gap-2 mt-0.5 md:mt-1 text-[8px] md:text-xs flex-wrap">
-              <span style={{ color: POWERUP_COLORS.shield }}>🛡</span>
-              <span style={{ color: POWERUP_COLORS.doubleShot }}>⚡</span>
-              <span style={{ color: POWERUP_COLORS.slowdown }}>⏱</span>
-              <span className="text-muted-foreground">Power-ups!</span>
-            </div>
-          </div>
+    <div className="w-full bg-gradient-to-b from-purple-900/30 to-blue-900/30 rounded-lg pixel-border p-6 md:p-8 space-y-4">
+      <div className="flex items-center justify-between">
+        <div className="space-y-2">
+          <h2 className="text-2xl md:text-4xl font-bold text-primary">
+            GALAXY SHOOTER
+          </h2>
+          <p className="text-muted-foreground">
+            Destroy enemies and earn coins!
+          </p>
         </div>
-        
-        {/* Right section - Score and Play button */}
-        <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto justify-between md:justify-end flex-shrink-0">
-          {highScore > 0 && (
-            <div className="text-center">
-              <p className="text-[9px] md:text-xs text-muted-foreground leading-tight">HIGH SCORE</p>
-              <p className="text-xs md:text-lg text-yellow-500 flex items-center gap-0.5 md:gap-1 leading-tight justify-center">
-                <Trophy className="w-3 h-3 md:w-4 md:h-4" />
-                {highScore}
-              </p>
-            </div>
-          )}
-          <Button size="sm" onClick={onPlay} className="gap-1 md:gap-2 animate-pulse flex-shrink-0 text-xs md:text-base">
-            <Play className="w-3 h-3 md:w-5 md:h-5" />
-            <span className="hidden md:inline">PLAY</span>
-            <span className="md:hidden">▶</span>
-          </Button>
+        <Trophy className="w-12 h-12 md:w-16 md:h-16 text-yellow-500 opacity-50" />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div className="bg-black/50 rounded p-3 text-center">
+          <div className="text-sm text-muted-foreground">HIGH SCORE</div>
+          <div className="text-2xl font-bold text-yellow-500">{highScore}</div>
+        </div>
+        <div className="bg-black/50 rounded p-3 text-center">
+          <div className="text-sm text-muted-foreground">COINS/500 POINTS</div>
+          <div className="text-2xl font-bold text-accent">1:500</div>
         </div>
       </div>
-      
-      {/* Coin info - moved inside main container */}
-      <div className="relative px-2 md:px-6 pb-1 md:pb-2">
-        <p className="text-[8px] md:text-xs text-accent flex items-center gap-0.5 md:gap-1 leading-tight">
-          <Coins className="w-2.5 h-2.5 md:w-3 md:h-3" /> 1 coin per 500 points
-        </p>
+
+      <div className="bg-black/50 rounded p-4 space-y-2 text-sm text-muted-foreground">
+        <div className="flex items-center gap-2">
+          <Shield className="w-4 h-4 text-cyan-400" />
+          <span>Shield: Protects from 1 hit</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Zap className="w-4 h-4 text-yellow-400" />
+          <span>Double Shot: Fire 2 bullets</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Clock className="w-4 h-4 text-purple-400" />
+          <span>Slowdown: Enemies move slower</span>
+        </div>
       </div>
+
+      <Button 
+        size="lg" 
+        onClick={onPlay}
+        className="w-full gap-2 text-lg animate-pulse"
+      >
+        <Play className="w-6 h-6" />
+        PLAY
+      </Button>
     </div>
   );
 }

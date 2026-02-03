@@ -1,4 +1,5 @@
 import { eq, desc, and, inArray, gte, count } from "drizzle-orm";
+import mysql from "mysql2/promise";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, User, users, 
