@@ -59,17 +59,6 @@ export default function ParentPanel() {
   return (
     <Layout>
       <div className="flex flex-col h-screen overflow-hidden" style={{ height: '100vh' }}>
-        {/* Header - Fixed at top */}
-        <div className="flex-shrink-0 flex items-center justify-between p-4 md:p-6 border-b border-border bg-background">
-          <div>
-            <h1 className="text-2xl text-primary">⚙️ COMMAND CENTER</h1>
-            <p className="text-muted-foreground text-sm">Manage rewards, tasks, and your child's progress</p>
-          </div>
-          <Button variant="destructive" onClick={logout} className="flex-shrink-0">
-            🚪 LOGOUT
-          </Button>
-        </div>
-
         {/* Tabs - Sticky */}
         <div className="flex-shrink-0 sticky top-0 z-50 bg-background border-b border-border overflow-hidden">
           <Tabs defaultValue="rewards" className="w-full">
@@ -88,7 +77,7 @@ export default function ParentPanel() {
 
         {/* Content - Scrollable */}
         <div className="flex-1 overflow-y-auto">
-          <div className="space-y-6 p-4 md:p-6">
+          <div className="space-y-6 p-4 md:p-8">
             <Tabs defaultValue="rewards" className="w-full">
               <TabsContent value="dashboard">
                 <ParentDashboard />
