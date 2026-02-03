@@ -163,7 +163,7 @@ export function RewardVerification() {
             </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {pendingProofs?.map((proof: any) => (
+              {pendingProofs?.filter((proof: any) => tasks?.find(t => t.id === proof.taskId)).map((proof: any) => (
                 <Card key={proof.id} className="pixel-border border-blue-500/50 bg-blue-500/5">
                   <CardHeader>
                     <div className="flex items-start justify-between">

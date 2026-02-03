@@ -654,3 +654,9 @@
 - [x] Add file upload input to EditRewardForm for sound files
 - [x] Center SoundPermissionBanner on screen
 - [x] Improve banner styling and positioning
+
+
+## Bug Fix: Remove Unknown Task from Verification List
+- [x] Filter out task submissions where task is deleted or doesn't exist
+- [x] Show proper error handling in VERIFY tab
+- [x] Test with deleted tasks
