@@ -60,19 +60,7 @@ export const appRouter = router({
       return await db.getChildrenByParent(parent.id);
     }),
     
-    get: protectedProcedure
-      .input(z.object({ id: z.number() }))
-      .query(async ({ input, ctx }) => {
-        const child = await db.getChildById(input.id);
-        if (!child) return undefined;
-        const parent = await db.getParentByUserId(ctx.user.id);
-        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
-        const rel = await db.getParentChildRelationship(parent.id, input.id);
-        if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
-        return child;
-      }),
-    
-    create: adminProcedure
+    create: protectedProcedure
       .input(z.object({
         name: z.string().min(1),
         coinBalance: z.number().default(0),
@@ -186,11 +174,16 @@ export const appRouter = router({
 
   // ============= REWARD ROUTES =============
   reward: router({
-    list: publicProcedure.query(async () => {
-      return await db.getRewards();
+    list: protectedProcedure.query(async ({ ctx }) => {
+      if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+      
+      const parent = await db.getParentByUserId(ctx.user.id);
+      if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+      
+      return await db.getRewardsByParentId(parent.id);
     }),
 
-    create: adminProcedure
+    create: protectedProcedure
       .input(z.object({
         title: z.string().min(1),
         description: z.string().optional(),
@@ -199,8 +192,11 @@ export const appRouter = router({
         customSoundUrl: z.string().optional(),
         isAvailable: z.boolean().optional().default(true),
       }))
-      .mutation(async ({ input }) => {
-        return await db.createReward(input);
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+        return await db.createReward({ ...input, parentId: parent.id });
       }),
 
     update: adminProcedure
@@ -338,7 +334,7 @@ export const appRouter = router({
         return await db.getTasksByChild(input.childId);
       }),
 
-    create: adminProcedure
+    create: protectedProcedure
       .input(z.object({
         title: z.string().min(1),
         description: z.string().optional(),

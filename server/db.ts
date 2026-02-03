@@ -170,6 +170,13 @@ export async function getRewards(): Promise<Reward[]> {
   return await db.select().from(rewards).orderBy(desc(rewards.createdAt));
 }
 
+export async function getRewardsByParentId(parentId: number): Promise<Reward[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(rewards).where(eq(rewards.parentId, parentId)).orderBy(desc(rewards.createdAt));
+}
+
 export async function getRewardById(id: number): Promise<Reward | undefined> {
   const db = await getDb();
   if (!db) return undefined;
