@@ -496,7 +496,7 @@ export function GameBanner({ onPlay, highScore }: GameBannerProps) {
               </p>
             </div>
           )}
-          <Button size="sm" className="gap-1 md:gap-2 animate-pulse flex-shrink-0 text-xs md:text-base">
+          <Button size="sm" onClick={onPlay} className="gap-1 md:gap-2 animate-pulse flex-shrink-0 text-xs md:text-base">
             <Play className="w-3 h-3 md:w-5 md:h-5" />
             <span className="hidden md:inline">PLAY</span>
             <span className="md:hidden">▶</span>

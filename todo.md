@@ -775,3 +775,4 @@
 - [x] Add database field for task header text (taskHeaderText column added to parents table)
 - [x] Add updateParentTaskHeader function to db.ts
 - [x] Add parent.updateTaskHeader mutation to routers.ts
+- [x] Fix Galaxy Shooter game not launching (added onClick={onPlay} to PLAY button in GameBanner)
