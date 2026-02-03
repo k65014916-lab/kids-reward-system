@@ -778,3 +778,10 @@
 - [x] Fix Galaxy Shooter game not launching (added onClick={onPlay} to PLAY button in GameBanner)
 - [x] Fix game canvas not displaying (fixed container height with aspectRatio and minHeight)
 - [x] Add audio file upload field to Edit Reward form (now supports file upload and URL input)
+
+
+## Bug: Parent Cannot Access Parent Panel
+- [x] Fix ParentPanel access control - allow parents (status="parent") not just admins
+- [x] Verify parent can access /parent route after role assignment
+- [x] Test parent dashboard displays correctly
+- [x] Ensure parent sees only their own children

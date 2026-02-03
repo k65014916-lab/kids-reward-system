@@ -40,8 +40,8 @@ export default function ParentPanel() {
   const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
   const [activeTab, setActiveTab] = useState("dashboard");
 
-  // Redirect if not admin
-  if (user?.role !== "admin") {
+  // Redirect if not parent or admin
+  if (user?.status !== "parent" && user?.role !== "admin") {
     return (
       <Layout>
         <Card className="pixel-border text-center py-12">
