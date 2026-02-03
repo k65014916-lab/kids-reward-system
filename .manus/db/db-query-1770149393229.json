@@ -1,0 +1,164 @@
+{
+  "query": "SELECT pc.id, pc.parentId, pc.childId, p.name as parent_name, c.name as child_name FROM parentChildren pc LEFT JOIN parents p ON pc.parentId = p.id LEFT JOIN children c ON pc.childId = c.id ORDER BY pc.parentId;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT pc.id, pc.parentId, pc.childId, p.name as parent_name, c.name as child_name FROM parentChildren pc LEFT JOIN parents p ON pc.parentId = p.id LEFT JOIN children c ON pc.childId = c.id ORDER BY pc.parentId;",
+  "rows": [
+    {
+      "id": "120002",
+      "parentId": "1",
+      "childId": "180002",
+      "parent_name": "Kovach",
+      "child_name": "NULL"
+    },
+    {
+      "id": "120003",
+      "parentId": "1",
+      "childId": "180003",
+      "parent_name": "Kovach",
+      "child_name": "NULL"
+    },
+    {
+      "id": "150001",
+      "parentId": "1",
+      "childId": "210001",
+      "parent_name": "Kovach",
+      "child_name": "NULL"
+    },
+    {
+      "id": "150002",
+      "parentId": "1",
+      "childId": "210002",
+      "parent_name": "Kovach",
+      "child_name": "NULL"
+    },
+    {
+      "id": "150003",
+      "parentId": "1",
+      "childId": "210003",
+      "parent_name": "Kovach",
+      "child_name": "NULL"
+    },
+    {
+      "id": "150004",
+      "parentId": "13",
+      "childId": "60081",
+      "parent_name": "NULL",
+      "child_name": "NULL"
+    },
+    {
+      "id": "150005",
+      "parentId": "13",
+      "childId": "60081",
+      "parent_name": "NULL",
+      "child_name": "NULL"
+    },
+    {
+      "id": "150006",
+      "parentId": "13",
+      "childId": "210001",
+      "parent_name": "NULL",
+      "child_name": "NULL"
+    },
+    {
+      "id": "180001",
+      "parentId": "13",
+      "childId": "60081",
+      "parent_name": "NULL",
+      "child_name": "NULL"
+    },
+    {
+      "id": "180002",
+      "parentId": "13",
+      "childId": "240002",
+      "parent_name": "NULL",
+      "child_name": "NULL"
+    },
+    {
+      "id": "180008",
+      "parentId": "13",
+      "childId": "240003",
+      "parent_name": "NULL",
+      "child_name": "NULL"
+    },
+    {
+      "id": "180009",
+      "parentId": "13",
+      "childId": "240003",
+      "parent_name": "NULL",
+      "child_name": "NULL"
+    },
+    {
+      "id": "180010",
+      "parentId": "13",
+      "childId": "240003",
+      "parent_name": "NULL",
+      "child_name": "NULL"
+    },
+    {
+      "id": "180011",
+      "parentId": "13",
+      "childId": "240004",
+      "parent_name": "NULL",
+      "child_name": "NULL"
+    },
+    {
+      "id": "180012",
+      "parentId": "13",
+      "childId": "150010",
+      "parent_name": "NULL",
+      "child_name": "Полина"
+    },
+    {
+      "id": "210001",
+      "parentId": "13",
+      "childId": "240004",
+      "parent_name": "NULL",
+      "child_name": "NULL"
+    },
+    {
+      "id": "210002",
+      "parentId": "13",
+      "childId": "150010",
+      "parent_name": "NULL",
+      "child_name": "Полина"
+    },
+    {
+      "id": "210003",
+      "parentId": "13",
+      "childId": "150010",
+      "parent_name": "NULL",
+      "child_name": "Полина"
+    },
+    {
+      "id": "210004",
+      "parentId": "90002",
+      "childId": "270001",
+      "parent_name": "Лизавета Клусковская",
+      "child_name": "NULL"
+    },
+    {
+      "id": "210005",
+      "parentId": "90002",
+      "childId": "150010",
+      "parent_name": "Лизавета Клусковская",
+      "child_name": "Полина"
+    },
+    {
+      "id": "210006",
+      "parentId": "90002",
+      "childId": "150010",
+      "parent_name": "Лизавета Клусковская",
+      "child_name": "Полина"
+    },
+    {
+      "id": "210007",
+      "parentId": "90002",
+      "childId": "150010",
+      "parent_name": "Лизавета Клусковская",
+      "child_name": "Полина"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tparentId\tchildId\tparent_name\tchild_name\n120002\t1\t180002\tKovach\tNULL\n120003\t1\t180003\tKovach\tNULL\n150001\t1\t210001\tKovach\tNULL\n150002\t1\t210002\tKovach\tNULL\n150003\t1\t210003\tKovach\tNULL\n150004\t13\t60081\tNULL\tNULL\n150005\t13\t60081\tNULL\tNULL\n150006\t13\t210001\tNULL\tNULL\n180001\t13\t60081\tNULL\tNULL\n180002\t13\t240002\tNULL\tNULL\n180008\t13\t240003\tNULL\tNULL\n180009\t13\t240003\tNULL\tNULL\n180010\t13\t240003\tNULL\tNULL\n180011\t13\t240004\tNULL\tNULL\n180012\t13\t150010\tNULL\tПолина\n210001\t13\t240004\tNULL\tNULL\n210002\t13\t150010\tNULL\tПолина\n210003\t13\t150010\tNULL\tПолина\n210004\t90002\t270001\tЛизавета Клусковская\tNULL\n210005\t90002\t150010\tЛизавета Клусковская\tПолина\n210006\t90002\t150010\tЛизавета Клусковская\tПолина\n210007\t90002\t150010\tЛизавета Клусковская\tПолина\n",
+  "stderr": "",
+  "execution_time_ms": 65
+}

@@ -1260,3 +1260,16 @@ export async function rejectRewardPurchase(purchaseId: number, parentId: number,
   const updated = await db.select().from(rewardPurchases).where(eq(rewardPurchases.id, purchaseId)).limit(1);
   return updated[0]!;
 }
+
+
+// ===== Parent Management =====
+export async function createParent(input: InsertParent): Promise<Parent> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(parents).values(input);
+  const insertedId = Number(result[0].insertId);
+  
+  const inserted = await db.select().from(parents).where(eq(parents.id, insertedId)).limit(1);
+  return inserted[0]!;
+}
