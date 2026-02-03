@@ -142,32 +142,10 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
     if (!canvas || !gameState.isPlaying) return;
 
     const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      console.error("Failed to get 2D context from canvas");
-      return;
-    }
+    if (!ctx) return;
 
-    // Set canvas size to match container - use device pixel ratio for mobile
-    const rect = canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    
-    if (rect.width > 0 && rect.height > 0) {
-      // For mobile, use smaller canvas to avoid memory issues
-      const isMobile = window.innerWidth < 768;
-      const maxWidth = isMobile ? 400 : 800;
-      const maxHeight = isMobile ? 300 : 600;
-      
-      canvas.width = Math.min(maxWidth, rect.width) * dpr;
-      canvas.height = Math.min(maxHeight, rect.height) * dpr;
-      
-      // Scale context for high DPI displays
-      if (dpr > 1) {
-        ctx.scale(dpr, dpr);
-      }
-    }
-
-    const width = canvas.width / dpr;
-    const height = canvas.height / dpr;
+    const width = canvas.width;
+    const height = canvas.height;
 
     const gameLoop = () => {
       // Clear canvas
@@ -426,8 +404,9 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
       <div className="relative w-full h-full">
         <canvas
           ref={canvasRef}
-          className="w-full h-full bg-black block"
-          style={{ maxWidth: '100%', maxHeight: '100%' }}
+          width={800}
+          height={600}
+          className="w-full h-full bg-black"
         />
         <div className="absolute top-4 left-4 text-primary text-lg font-bold">
           SCORE: {gameState.score}
