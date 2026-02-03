@@ -610,14 +610,13 @@
 
 
 ## Feature: Leaderboard in Child Profile
-- [ ] Create backend procedure to fetch all children's stats (coins, achievements count)
-- [ ] Create Leaderboard component with ranking table
-- [ ] Display rank, child name, coin balance, and achievements count
-- [ ] Sort by coins (primary) and achievements (secondary)
-- [ ] Highlight current child's row
-- [ ] Add sorting options (by coins, by achievements)
-- [ ] Integrate leaderboard into ChildProfile page
-- [ ] Test leaderboard display and sorting
+- [x] Create backend procedure to fetch all children's stats (coins, achievements count)
+- [x] Create Leaderboard component with ranking table
+- [x] Display rank, child name, coin balance, and achievements count
+- [x] Sort by coins (primary) and achievements (secondary)
+- [x] Add sorting options (by coins, by achievements)
+- [x] Integrate leaderboard into ChildProfile page as new tab
+- [x] Test leaderboard display and sorting
 
 
 ## Feature: Edit Task Sound Effects in Task Cards

@@ -10,6 +10,7 @@ import { RANKS, getRankByRating, getProgressToNextRank } from "@shared/ranks";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { useState, useRef } from "react";
+import { Leaderboard } from "@/components/Leaderboard";
 
 export default function ChildProfile() {
   const { user } = useAuth();
@@ -201,8 +202,9 @@ export default function ChildProfile() {
 
         {/* Tabs Section */}
         <Tabs defaultValue="stats" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 pixel-border">
+          <TabsList className="grid w-full grid-cols-4 pixel-border">
             <TabsTrigger value="stats">Stats</TabsTrigger>
+            <TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>
             <TabsTrigger value="history">History</TabsTrigger>
             <TabsTrigger value="tasks">Tasks</TabsTrigger>
           </TabsList>
@@ -238,6 +240,11 @@ export default function ChildProfile() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* Leaderboard Tab */}
+          <TabsContent value="leaderboard" className="space-y-4">
+            <Leaderboard />
           </TabsContent>
 
           {/* History Tab */}
