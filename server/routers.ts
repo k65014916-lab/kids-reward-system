@@ -623,6 +623,22 @@ export const appRouter = router({
         
         return { url };
       }),
+
+    taskImage: protectedProcedure
+      .input(z.object({
+        filename: z.string(),
+        base64: z.string(),
+        mimeType: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const buffer = Buffer.from(input.base64, 'base64');
+        const { url } = await storagePut(
+          `task-images/${Date.now()}-${input.filename}`,
+          buffer,
+          input.mimeType
+        );
+        return { url };
+      }),
     
   }),
 
