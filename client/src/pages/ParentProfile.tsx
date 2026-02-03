@@ -23,38 +23,11 @@ export default function ParentProfile() {
   const [showTaskForm, setShowTaskForm] = useState(false);
   const [editingReward, setEditingReward] = useState<any>(null);
   const [editingTask, setEditingTask] = useState<any>(null);
-  
-  const updateTaskHeaderMutation = trpc.parent.updateTaskHeader.useMutation({
-    onSuccess: () => {
-      toast.success("Task header updated!");
-      setIsEditingTaskHeader(false);
-    },
-    onError: (error: any) => toast.error(error.message || 'Failed to update task header'),
-  });
+  const [activeTab, setActiveTab] = useState<"profile" | "rewards" | "tasks" | "chat">("profile");
 
-  const deleteRewardMutation = trpc.reward.delete.useMutation({
-    onSuccess: () => {
-      toast.success("Reward deleted!");
-      refetchRewards();
-    },
-    onError: (error: any) => toast.error(error.message || 'Failed to delete reward'),
-  });
-
-  const deleteTaskMutation = trpc.task.delete.useMutation({
-    onSuccess: () => {
-      toast.success("Task deleted!");
-      refetchTasks();
-    },
-    onError: (error: any) => toast.error(error.message || 'Failed to delete task'),
-  });
-  
   const logoutMutation = trpc.auth.logout.useMutation({
     onSuccess: () => {
-      toast.success("Logged out successfully");
       navigate("/");
-    },
-    onError: (error) => {
-      toast.error(error.message);
     },
   });
 
@@ -62,383 +35,227 @@ export default function ParentProfile() {
     logoutMutation.mutate();
   };
 
-  if (!user) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <p className="text-gray-400">Loading profile...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-6">
-      {/* Profile Header */}
-      <Card className="border-green-500/20 bg-gradient-to-r from-slate-900 to-slate-800">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-3 text-green-400">
-            <User className="w-6 h-6" />
-            Parent Profile
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Name */}
-            <div className="space-y-2">
-              <p className="text-sm text-gray-400">Full Name</p>
-              <p className="text-lg font-semibold text-white">
-                {user.name || "Not set"}
-              </p>
-            </div>
-
-            {/* Email */}
-            <div className="space-y-2">
-              <p className="text-sm text-gray-400 flex items-center gap-2">
-                <Mail className="w-4 h-4" />
-                Email
-              </p>
-              <p className="text-lg font-semibold text-white">
-                {user.email || "Not set"}
-              </p>
-            </div>
-
-            {/* User ID */}
-            <div className="space-y-2">
-              <p className="text-sm text-gray-400">User ID</p>
-              <p className="text-lg font-semibold text-white">
-                {user.id}
-              </p>
-            </div>
-
-            {/* Account Type */}
-            <div className="space-y-2">
-              <p className="text-sm text-gray-400">Account Type</p>
-              <p className="text-lg font-semibold text-green-400 capitalize">
-                {user.status || "parent"}
-              </p>
-            </div>
+    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 p-4">
+      <div className="max-w-6xl mx-auto">
+        {/* Header with Profile Info */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <h1 className="text-3xl font-bold text-green-400">PARENT PROFILE</h1>
+            <Button
+              onClick={handleLogout}
+              variant="destructive"
+              size="sm"
+              className="gap-2"
+            >
+              <LogOut size={16} />
+              LOGOUT
+            </Button>
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Children Progress Overview & Messages */}
-      {childrenList && childrenList.length > 0 && (
-        <>
-          <Card className="border-purple-500/20 bg-gradient-to-r from-purple-900/20 to-blue-900/20">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3 text-purple-400">
-                <TrendingUp className="w-6 h-6" />
-                Children's Progress
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {childrenList.map((child) => (
-                  <div key={child.id} className="p-4 border border-border rounded-lg bg-card/50">
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-lg font-semibold text-primary">{child.name}</h3>
-                      <span className="text-sm text-muted-foreground">Rating: {child.rating}</span>
-                    </div>
-                    <div className="grid grid-cols-3 gap-3 text-sm">
-                      <div>
-                        <p className="text-muted-foreground">Coin Balance</p>
-                        <p className="text-lg font-bold text-yellow-400">{child.coinBalance}</p>
-                      </div>
-                      <div>
-                        <p className="text-muted-foreground">Rank</p>
-                        <p className="text-lg font-bold text-primary">#{child.rank}</p>
-                      </div>
-                      <div>
-                        <p className="text-muted-foreground">Status</p>
-                        <p className="text-lg font-bold text-green-400">Active</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+          {/* Profile Info Grid */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <Card className="border-green-500/20 bg-gradient-to-br from-slate-800 to-slate-900">
+              <CardContent className="pt-4">
+                <div className="text-xs text-gray-400 mb-1">NAME</div>
+                <div className="text-lg font-bold text-green-400">{parentProfile?.name || "N/A"}</div>
+              </CardContent>
+            </Card>
 
-          {/* Messages Section */}
-          <Card className="border-cyan-500/20 bg-gradient-to-r from-slate-900 to-slate-800">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3 text-cyan-400">
-                <Mail className="w-6 h-6" />
-                Messages with Children
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
-                {childrenList.map((child) => (
-                  <div key={child.id} className="border border-cyan-500/20 rounded-lg p-4 bg-slate-900/50">
-                    <h4 className="text-lg font-semibold text-cyan-300 mb-3">{child.name}</h4>
-                    <div className="h-80">
-                      <ChatBox childId={child.id} childName={child.name} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </>
-      )}
+            <Card className="border-cyan-500/20 bg-gradient-to-br from-slate-800 to-slate-900">
+              <CardContent className="pt-4">
+                <div className="text-xs text-gray-400 mb-1">EMAIL</div>
+                <div className="text-sm font-bold text-cyan-400 truncate">{parentProfile?.email || "N/A"}</div>
+              </CardContent>
+            </Card>
 
-      {/* Task Header Settings */}
-      <Card className="border-amber-500/20 bg-gradient-to-r from-amber-900/20 to-orange-900/20">
-        <CardHeader>
-          <CardTitle className="text-amber-400">Motivational Task Header</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-gray-300 mb-3">
-            Customize the motivational message that appears above your children's available tasks.
-          </p>
-          {!isEditingTaskHeader ? (
-            <div className="flex items-center justify-between p-4 rounded-lg bg-slate-800/50 border border-amber-500/30">
-              <div>
-                <p className="text-sm text-gray-400 mb-1">Current Header:</p>
-                <p className="text-lg font-bold text-amber-400">{taskHeaderText}</p>
+            <Card className="border-yellow-500/20 bg-gradient-to-br from-slate-800 to-slate-900">
+              <CardContent className="pt-4">
+                <div className="text-xs text-gray-400 mb-1">COINS</div>
+                <div className="text-lg font-bold text-yellow-400">{parentProfile?.coinBalance || 0}</div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-purple-500/20 bg-gradient-to-br from-slate-800 to-slate-900">
+              <CardContent className="pt-4">
+                <div className="text-xs text-gray-400 mb-1">CHILDREN</div>
+                <div className="text-lg font-bold text-purple-400">{childrenList?.length || 0}</div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="flex gap-2 mb-6 flex-wrap">
+          {[
+            { id: "profile", label: "👤 PROFILE", icon: "👤" },
+            { id: "rewards", label: "🎁 REWARDS", icon: "🎁" },
+            { id: "tasks", label: "✅ TASKS", icon: "✅" },
+            { id: "chat", label: "💬 CHAT", icon: "💬" },
+          ].map((tab) => (
+            <Button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id as any)}
+              variant={activeTab === tab.id ? "default" : "outline"}
+              className={`gap-2 ${
+                activeTab === tab.id
+                  ? "bg-green-500 text-black hover:bg-green-600"
+                  : "border-green-500/30 text-green-400 hover:bg-green-500/10"
+              }`}
+            >
+              {tab.label}
+            </Button>
+          ))}
+        </div>
+
+        {/* Content Area */}
+        <div className="space-y-6">
+          {/* PROFILE TAB */}
+          {activeTab === "profile" && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-2xl font-bold text-green-400">PROFILE SETTINGS</h2>
               </div>
-              <Button
-                onClick={() => setIsEditingTaskHeader(true)}
-                variant="outline"
-                className="ml-4"
-              >
-                Edit
-              </Button>
+              <Card className="border-green-500/20 bg-gradient-to-r from-slate-900 to-slate-800">
+                <CardContent className="pt-6">
+                  <p className="text-gray-300">Profile settings coming soon...</p>
+                </CardContent>
+              </Card>
             </div>
-          ) : (
-            <div className="space-y-3">
-              <textarea
-                value={taskHeaderText}
-                onChange={(e) => setTaskHeaderText(e.target.value)}
-                placeholder="Enter motivational text..."
-                className="w-full p-3 rounded-lg bg-slate-900 border border-amber-500/50 text-white placeholder-gray-500 focus:outline-none focus:border-amber-400"
-                rows={3}
-              />
-              <div className="grid grid-cols-2 gap-2 text-xs text-gray-400 mb-3">
-                <div className="p-2 bg-slate-900/50 rounded">💡 "Keep pushing, every task counts!"</div>
-                <div className="p-2 bg-slate-900/50 rounded">🌟 "Complete tasks to earn rewards!"</div>
-                <div className="p-2 bg-slate-900/50 rounded">🚀 "You're doing amazing!"</div>
-                <div className="p-2 bg-slate-900/50 rounded">⭐ "Finish strong today!"</div>
-              </div>
-              <div className="flex gap-2">
+          )}
+
+          {/* REWARDS TAB */}
+          {activeTab === "rewards" && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-2xl font-bold text-purple-400">MANAGE REWARDS</h2>
                 <Button
-                  onClick={() => {
-                    updateTaskHeaderMutation.mutate({ taskHeaderText });
-                  }}
-                  disabled={updateTaskHeaderMutation.isPending}
-                  className="flex-1"
+                  onClick={() => setShowRewardForm(true)}
+                  className="gap-2 bg-green-500 hover:bg-green-600 text-black font-bold"
                 >
-                  {updateTaskHeaderMutation.isPending ? "Saving..." : "Save"}
-                </Button>
-                <Button
-                  onClick={() => {
-                    setTaskHeaderText(parentProfile?.taskHeaderText || "AVAILABLE TASKS");
-                    setIsEditingTaskHeader(false);
-                  }}
-                  variant="outline"
-                  className="flex-1"
-                >
-                  Cancel
+                  <Plus size={18} />
+                  NEW REWARD
                 </Button>
               </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
 
-      {/* Manage Rewards Section */}
-      <Card className="border-pink-500/20 bg-gradient-to-r from-pink-900/20 to-purple-900/20">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="flex items-center gap-3 text-pink-400">
-            <Gift className="w-6 h-6" />
-            Manage Rewards
-          </CardTitle>
-          <Button
-            onClick={() => {
-              setEditingReward(null);
-              setShowRewardForm(!showRewardForm);
-            }}
-            size="sm"
-            className="gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            New Reward
-          </Button>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {showRewardForm && (
-            <div className="p-4 border border-pink-500/30 rounded-lg bg-slate-900/50">
-              <RewardForm
-                onSuccess={() => {
-                  setShowRewardForm(false);
-                  setEditingReward(null);
-                  refetchRewards();
-                }}
-                onCancel={() => {
-                  setShowRewardForm(false);
-                  setEditingReward(null);
-                }}
-              />
-            </div>
-          )}
-
-          {rewards && rewards.length > 0 ? (
-            <div className="space-y-2">
-              {rewards.map((reward) => (
-                <div
-                  key={reward.id}
-                  className="p-3 border border-pink-500/20 rounded-lg bg-slate-900/50 flex items-center justify-between"
-                >
-                  <div className="flex-1">
-                    <p className="font-semibold text-pink-300">{reward.title}</p>
-                    <p className="text-sm text-gray-400">{reward.coinPrice} coins</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={() => {
-                        setEditingReward(reward);
-                        setShowRewardForm(true);
+              {showRewardForm && (
+                <Card className="border-purple-500/20 bg-gradient-to-r from-purple-900/20 to-blue-900/20">
+                  <CardContent className="pt-6">
+                    <RewardForm
+                      onSuccess={() => {
+                        refetchRewards();
+                        setShowRewardForm(false);
                       }}
-                      size="sm"
-                      variant="outline"
-                      className="gap-1"
-                    >
-                      <Edit2 className="w-3 h-3" />
-                    </Button>
-                    <Button
-                      onClick={() => {
-                        deleteRewardMutation.mutate({ id: reward.id });
-                      }}
-                      size="sm"
-                      variant="destructive"
-                      className="gap-1"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-gray-400 text-sm">No rewards created yet. Create your first reward!</p>
-          )}
-        </CardContent>
-      </Card>
+                    />
+                  </CardContent>
+                </Card>
+              )}
 
-      {/* Manage Tasks Section */}
-      <Card className="border-blue-500/20 bg-gradient-to-r from-blue-900/20 to-cyan-900/20">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="flex items-center gap-3 text-blue-400">
-            <CheckSquare className="w-6 h-6" />
-            Manage Tasks
-          </CardTitle>
-          <Button
-            onClick={() => {
-              setEditingTask(null);
-              setShowTaskForm(!showTaskForm);
-            }}
-            size="sm"
-            className="gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            New Task
-          </Button>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {showTaskForm && (
-            <div className="p-4 border border-blue-500/30 rounded-lg bg-slate-900/50">
-              <TaskForm
-                onSuccess={() => {
-                  setShowTaskForm(false);
-                  setEditingTask(null);
-                  refetchTasks();
-                }}
-                onCancel={() => {
-                  setShowTaskForm(false);
-                  setEditingTask(null);
-                }}
-              />
-            </div>
-          )}
-
-          {tasks && tasks.length > 0 ? (
-            <div className="space-y-2">
-              {tasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="p-3 border border-blue-500/20 rounded-lg bg-slate-900/50 flex items-center justify-between"
-                >
-                  <div className="flex-1">
-                    <p className="font-semibold text-blue-300">
-                      {task.title} {task.isHot && "🔥"}
-                    </p>
-                    <p className="text-sm text-gray-400">{task.coinReward} coins</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={() => {
-                        setEditingTask(task);
-                        setShowTaskForm(true);
-                      }}
-                      size="sm"
-                      variant="outline"
-                      className="gap-1"
-                    >
-                      <Edit2 className="w-3 h-3" />
-                    </Button>
-                    <Button
-                      onClick={() => {
-                        deleteTaskMutation.mutate({ id: task.id });
-                      }}
-                      size="sm"
-                      variant="destructive"
-                      className="gap-1"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-gray-400 text-sm">No tasks created yet. Create your first task!</p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Account Settings */}
-      <Card className="border-slate-700">
-        <CardHeader>
-          <CardTitle className="text-gray-200">Account Settings</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 rounded-lg bg-slate-800/50">
-              <div>
-                <p className="font-medium text-white">Session</p>
-                <p className="text-sm text-gray-400">
-                  You are logged in as a parent account
-                </p>
+              {/* Rewards Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {rewards?.map((reward) => (
+                  <Card
+                    key={reward.id}
+                    className="border-purple-500/20 bg-gradient-to-br from-purple-900/30 to-blue-900/30 hover:border-purple-500/40 transition"
+                  >
+                    <CardContent className="pt-4">
+                      {reward.imageUrl && (
+                        <img
+                          src={reward.imageUrl}
+                          alt={reward.title}
+                          className="w-full h-32 object-cover rounded mb-3"
+                        />
+                      )}
+                      <h3 className="font-bold text-purple-300 mb-1">{reward.title}</h3>
+                      <p className="text-xs text-gray-400 mb-2">{reward.description}</p>
+                      <div className="flex items-center justify-between">
+                        <span className="text-yellow-400 font-bold">{reward.coinPrice} 🪙</span>
+                        <div className="flex gap-2">
+                          <Button size="sm" variant="ghost" className="text-blue-400 hover:bg-blue-500/20">
+                            <Edit2 size={14} />
+                          </Button>
+                          <Button size="sm" variant="ghost" className="text-red-400 hover:bg-red-500/20">
+                            <Trash2 size={14} />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
-              <div className="text-green-400 text-sm font-semibold">Active</div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          )}
 
-      {/* Logout Button */}
-      <div className="flex gap-3">
-        <Button
-          onClick={handleLogout}
-          disabled={logoutMutation.isPending}
-          variant="destructive"
-          className="w-full md:w-auto gap-2"
-        >
-          <LogOut className="w-4 h-4" />
-          {logoutMutation.isPending ? "Logging out..." : "Logout"}
-        </Button>
+          {/* TASKS TAB */}
+          {activeTab === "tasks" && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-2xl font-bold text-cyan-400">MANAGE TASKS</h2>
+                <Button
+                  onClick={() => setShowTaskForm(true)}
+                  className="gap-2 bg-green-500 hover:bg-green-600 text-black font-bold"
+                >
+                  <Plus size={18} />
+                  NEW TASK
+                </Button>
+              </div>
+
+              {showTaskForm && (
+                <Card className="border-cyan-500/20 bg-gradient-to-r from-slate-900 to-slate-800">
+                  <CardContent className="pt-6">
+                    <TaskForm
+                      onSuccess={() => {
+                        refetchTasks();
+                        setShowTaskForm(false);
+                      }}
+                    />
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Tasks Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {tasks?.map((task) => (
+                  <Card
+                    key={task.id}
+                    className="border-cyan-500/20 bg-gradient-to-br from-slate-800 to-slate-900 hover:border-cyan-500/40 transition"
+                  >
+                    <CardContent className="pt-4">
+                      {task.imageUrl && (
+                        <img
+                          src={task.imageUrl}
+                          alt={task.title}
+                          className="w-full h-32 object-cover rounded mb-3"
+                        />
+                      )}
+                      <h3 className="font-bold text-cyan-300 mb-1">{task.title}</h3>
+                      <p className="text-xs text-gray-400 mb-2">{task.description}</p>
+                      <div className="flex items-center justify-between">
+                        <span className="text-yellow-400 font-bold">{task.coinReward} 🪙</span>
+                        <div className="flex gap-2">
+                          <Button size="sm" variant="ghost" className="text-blue-400 hover:bg-blue-500/20">
+                            <Edit2 size={14} />
+                          </Button>
+                          <Button size="sm" variant="ghost" className="text-red-400 hover:bg-red-500/20">
+                            <Trash2 size={14} />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* CHAT TAB */}
+          {activeTab === "chat" && (
+            <div className="space-y-4">
+              <h2 className="text-2xl font-bold text-blue-400">CHAT WITH CHILDREN</h2>
+              <ChatBox childId={childrenList?.[0]?.id || 0} />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
