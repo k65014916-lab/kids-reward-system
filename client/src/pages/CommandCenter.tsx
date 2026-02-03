@@ -6,9 +6,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Users, Settings, BarChart3, TrendingUp } from "lucide-react";
 import Layout from "@/components/Layout";
 import { toast } from "sonner";
-import { AdminSetupWizard } from "@/components/AdminSetupWizard";
-import { UserManagementPanel } from "@/components/UserManagementPanel";
-import UnifiedUserManagementPanel from "@/components/UnifiedUserManagementPanel";
 import {
   Select,
   SelectContent,
@@ -29,8 +26,8 @@ export default function CommandCenter() {
   // Get system statistics
   const { data: stats } = trpc.admin.getSystemStats.useQuery();
 
-  // Get all children profiles - using admin endpoint
-  const { data: allChildren } = trpc.admin.getAllChildren.useQuery();
+  // Get all children profiles - using admin endpoint instead
+  // const { data: allChildren } = trpc.child.getAllChildren.useQuery();
 
   const assignRoleMutation = trpc.admin.assignUserRole.useMutation({
     onSuccess: () => {
@@ -66,23 +63,11 @@ export default function CommandCenter() {
           </div>
         </div>
 
-        <Tabs defaultValue="setup" className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="setup">Setup Wizard</TabsTrigger>
-            <TabsTrigger value="manage">Manage Users</TabsTrigger>
+        <Tabs defaultValue="admin" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="admin">Admin Panel</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
-
-          {/* Setup Wizard Tab */}
-          <TabsContent value="setup" className="space-y-6">
-            <AdminSetupWizard />
-          </TabsContent>
-          
-          {/* User Management Tab */}
-          <TabsContent value="manage" className="space-y-6">
-            <UnifiedUserManagementPanel />
-          </TabsContent>
 
           {/* Admin Panel Tab */}
           <TabsContent value="admin" className="space-y-6">
@@ -190,16 +175,67 @@ export default function CommandCenter() {
               </Card>
             )}
 
-            {/* Unified User Management Panel */}
-            <Card className="pixel-border">
-              <CardHeader>
-                <CardTitle className="text-lg">👥 ALL USERS MANAGEMENT</CardTitle>
-                <p className="text-xs text-muted-foreground">View and manage all users, their roles, and family relationships</p>
-              </CardHeader>
-              <CardContent>
-                <UnifiedUserManagementPanel />
-              </CardContent>
-            </Card>
+            {/* All Users List */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {/* Parents */}
+              <Card className="pixel-border">
+                <CardHeader>
+                  <CardTitle className="text-lg">👨‍👩‍👧 Parents ({parentUsers.length})</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  {parentUsers.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">No parents yet</p>
+                  ) : (
+                    parentUsers.map((user) => (
+                      <div key={user.id} className="p-2 border border-border rounded text-sm">
+                        <p className="font-semibold">{user.name}</p>
+                        <p className="text-xs text-muted-foreground">{user.email}</p>
+                        <Badge className="mt-2" variant="outline">
+                          {user.role === "admin" ? "Admin" : "Parent"}
+                        </Badge>
+                      </div>
+                    ))
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Children */}
+              <Card className="pixel-border">
+                <CardHeader>
+                  <CardTitle className="text-lg">👶 Children ({childUsers.length})</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  {childUsers.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">No children yet</p>
+                  ) : (
+                    childUsers.map((user) => (
+                      <div key={user.id} className="p-2 border border-border rounded text-sm flex items-center justify-between">
+                        <div className="flex-1">
+                          <p className="font-semibold">{user.name}</p>
+                          <p className="text-xs text-muted-foreground">{user.email}</p>
+                          <Badge className="mt-2" variant="outline">
+                            Child
+                          </Badge>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => {
+                            if (confirm(`Are you sure you want to unlink "${user.name}" from their parent? The child will remain in the system.`)) {
+                              unlinkChildMutation.mutate({ childId: user.id });
+                            }
+                          }}
+                          disabled={unlinkChildMutation.isPending}
+                          className="ml-2"
+                        >
+                          Unlink
+                        </Button>
+                      </div>
+                    ))
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
 
