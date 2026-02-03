@@ -55,7 +55,7 @@ export default function Home() {
       value: isChildUser ? (firstChild?.coinBalance || 0) : 0,
       icon: Coins,
       color: "text-[oklch(0.75_0.20_60)]",
-      onClick: () => navigate("/loot"),
+      onClick: () => navigate("/rewards"),
     },
     {
       title: "Rating",
@@ -69,14 +69,14 @@ export default function Home() {
       value: availableTasks.length,
       icon: ListTodo,
       color: "text-primary",
-      onClick: () => navigate("/missions"),
+      onClick: () => navigate("/tasks"),
     },
     {
       title: "Available Rewards",
       value: availableRewards.length,
       icon: Gift,
       color: "text-accent",
-      onClick: () => navigate("/loot"),
+      onClick: () => navigate("/rewards"),
     },
   ];
 
