@@ -174,3 +174,36 @@ export const parentChildren = mysqlTable("parentChildren", {
 
 export type ParentChild = typeof parentChildren.$inferSelect;
 export type InsertParentChild = typeof parentChildren.$inferInsert;
+
+
+/**
+ * Achievements - predefined milestones and badges
+ */
+export const achievements = mysqlTable("achievements", {
+  id: int("id").autoincrement().primaryKey(),
+  key: varchar("key", { length: 64 }).notNull().unique(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  icon: varchar("icon", { length: 10 }), // Emoji or icon name
+  category: varchar("category", { length: 64 }).notNull(), // "coins", "tasks", "weekly", "special"
+  unlockCondition: varchar("unlockCondition", { length: 255 }).notNull(), // Description of condition
+  conditionValue: int("conditionValue"), // Numeric threshold
+  rarity: mysqlEnum("rarity", ["common", "uncommon", "rare", "epic", "legendary"]).default("common").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Achievement = typeof achievements.$inferSelect;
+export type InsertAchievement = typeof achievements.$inferInsert;
+
+/**
+ * Child achievements - tracks which achievements each child has unlocked
+ */
+export const childAchievements = mysqlTable("childAchievements", {
+  id: int("id").autoincrement().primaryKey(),
+  childId: int("childId").notNull(),
+  achievementId: int("achievementId").notNull(),
+  unlockedAt: timestamp("unlockedAt").defaultNow().notNull(),
+});
+
+export type ChildAchievement = typeof childAchievements.$inferSelect;
+export type InsertChildAchievement = typeof childAchievements.$inferInsert;

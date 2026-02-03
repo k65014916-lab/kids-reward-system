@@ -10,7 +10,9 @@ import {
   settings, InsertSetting, Setting,
   rewardClaims, InsertRewardClaim, RewardClaim,
   taskProofs, InsertTaskProof, TaskProof,
-  parentChildren, InsertParentChild, ParentChild
+  parentChildren, InsertParentChild, ParentChild,
+  achievements, InsertAchievement, Achievement,
+  childAchievements, InsertChildAchievement, ChildAchievement
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -611,4 +613,183 @@ export async function getPendingRewardClaimsByChildren(childIds: number[]): Prom
   return await db.select().from(rewardClaims)
     .where(and(inArray(rewardClaims.childId, childIds), eq(rewardClaims.status, 'pending')))
     .orderBy(desc(rewardClaims.claimedAt));
+}
+
+
+// ============= ACHIEVEMENT FUNCTIONS =============
+export async function createAchievement(achievement: InsertAchievement): Promise<Achievement> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(achievements).values(achievement);
+  const id = result[0].insertId as number;
+  const created = await db.select().from(achievements).where(eq(achievements.id, id)).limit(1);
+  return created[0];
+}
+
+export async function getAchievements(): Promise<Achievement[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(achievements).orderBy(achievements.category);
+}
+
+export async function getAchievementByKey(key: string): Promise<Achievement | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(achievements).where(eq(achievements.key, key)).limit(1);
+  return result[0];
+}
+
+export async function getChildAchievements(childId: number): Promise<(ChildAchievement & { achievement: Achievement })[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db.select({
+    id: childAchievements.id,
+    childId: childAchievements.childId,
+    achievementId: childAchievements.achievementId,
+    unlockedAt: childAchievements.unlockedAt,
+    achievement: achievements,
+  })
+  .from(childAchievements)
+  .innerJoin(achievements, eq(childAchievements.achievementId, achievements.id))
+  .where(eq(childAchievements.childId, childId))
+  .orderBy(desc(childAchievements.unlockedAt));
+  
+  return result as any;
+}
+
+export async function hasAchievement(childId: number, achievementKey: string): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  
+  const achievement = await getAchievementByKey(achievementKey);
+  if (!achievement) return false;
+  
+  const result = await db.select().from(childAchievements)
+    .where(and(eq(childAchievements.childId, childId), eq(childAchievements.achievementId, achievement.id)))
+    .limit(1);
+  
+  return result.length > 0;
+}
+
+export async function unlockAchievement(childId: number, achievementKey: string): Promise<ChildAchievement | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const achievement = await getAchievementByKey(achievementKey);
+  if (!achievement) return null;
+  
+  // Check if already unlocked
+  const existing = await db.select().from(childAchievements)
+    .where(and(eq(childAchievements.childId, childId), eq(childAchievements.achievementId, achievement.id)))
+    .limit(1);
+  
+  if (existing.length > 0) return existing[0];
+  
+  // Unlock the achievement
+  const result = await db.insert(childAchievements).values({
+    childId,
+    achievementId: achievement.id,
+  });
+  
+  const id = result[0].insertId as number;
+  const created = await db.select().from(childAchievements).where(eq(childAchievements.id, id)).limit(1);
+  return created[0];
+}
+
+export async function seedAchievements(): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  
+  const defaultAchievements: InsertAchievement[] = [
+    {
+      key: "first_100_coins",
+      title: "Первые 100 монет",
+      description: "Заработай 100 монет",
+      icon: "💰",
+      category: "coins",
+      unlockCondition: "Earn 100 coins",
+      conditionValue: 100,
+      rarity: "common",
+    },
+    {
+      key: "first_500_coins",
+      title: "500 монет",
+      description: "Заработай 500 монет",
+      icon: "💵",
+      category: "coins",
+      unlockCondition: "Earn 500 coins",
+      conditionValue: 500,
+      rarity: "uncommon",
+    },
+    {
+      key: "first_1000_coins",
+      title: "1000 монет",
+      description: "Заработай 1000 монет",
+      icon: "💴",
+      category: "coins",
+      unlockCondition: "Earn 1000 coins",
+      conditionValue: 1000,
+      rarity: "rare",
+    },
+    {
+      key: "perfect_week",
+      title: "Идеальная неделя",
+      description: "Выполни все задачи в течение недели",
+      icon: "🌟",
+      category: "weekly",
+      unlockCondition: "Complete all tasks in a week",
+      rarity: "rare",
+    },
+    {
+      key: "task_master",
+      title: "Мастер задач",
+      description: "Выполни 50 задач",
+      icon: "🎯",
+      category: "tasks",
+      unlockCondition: "Complete 50 tasks",
+      conditionValue: 50,
+      rarity: "epic",
+    },
+    {
+      key: "first_task",
+      title: "Первый шаг",
+      description: "Выполни свою первую задачу",
+      icon: "👣",
+      category: "tasks",
+      unlockCondition: "Complete first task",
+      conditionValue: 1,
+      rarity: "common",
+    },
+    {
+      key: "speedrunner",
+      title: "Спидраннер",
+      description: "Выполни 10 задач за день",
+      icon: "⚡",
+      category: "tasks",
+      unlockCondition: "Complete 10 tasks in one day",
+      conditionValue: 10,
+      rarity: "epic",
+    },
+    {
+      key: "collector",
+      title: "Коллекционер",
+      description: "Разблокируй 5 достижений",
+      icon: "🏆",
+      category: "special",
+      unlockCondition: "Unlock 5 achievements",
+      conditionValue: 5,
+      rarity: "legendary",
+    },
+  ];
+  
+  for (const achievement of defaultAchievements) {
+    const existing = await getAchievementByKey(achievement.key);
+    if (!existing) {
+      await createAchievement(achievement);
+    }
+  }
 }

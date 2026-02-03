@@ -8,6 +8,7 @@ import { getRankName, getProgressToNextRank, getPointsToNextRank } from "@shared
 import { getCurrentAchievement, getProgressToNextAchievement, getPointsToNextAchievement } from "@shared/achievements";
 import { AchievementsModal } from "@/components/AchievementsModal";
 import { RankUpNotification } from "@/components/RankUpNotification";
+import { AchievementsPanel } from "@/components/AchievementsPanel";
 import { useState, useEffect } from "react";
 
 export default function ChildDashboard() {
@@ -35,6 +36,12 @@ export default function ChildDashboard() {
   );
 
   const { data: gameStats } = trpc.game.getStats.useQuery();
+  
+  const { data: allAchievements } = trpc.achievement.list.useQuery();
+  const { data: childAchievements } = trpc.achievement.getChildAchievements.useQuery(
+    { childId: selectedChild?.id || 0 },
+    { enabled: !!selectedChild?.id }
+  );
 
   const completedTasks = tasks?.filter(t => t.status === "verified") || [];
   const pendingTasks = tasks?.filter(t => t.status === "completed") || [];
@@ -302,6 +309,22 @@ export default function ChildDashboard() {
             )}
           </CardContent>
         </Card>
+
+        {/* Achievements Section */}
+        {selectedChild && allAchievements && childAchievements && (
+          <Card className="pixel-border">
+            <CardHeader>
+              <CardTitle className="text-lg">🏆 ACHIEVEMENTS</CardTitle>
+              <p className="text-xs text-muted-foreground">Unlock badges and milestones</p>
+            </CardHeader>
+            <CardContent>
+              <AchievementsPanel
+                allAchievements={allAchievements}
+                unlockedAchievements={childAchievements}
+              />
+            </CardContent>
+          </Card>
+        )}
       </div>
     </Layout>
   );

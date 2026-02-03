@@ -817,6 +817,39 @@ export const appRouter = router({
       }),
   }),
 
+  // ============= ACHIEVEMENT ROUTES =============
+  achievement: router({
+    list: publicProcedure.query(async () => {
+      return await db.getAchievements();
+    }),
+
+    getChildAchievements: protectedProcedure
+      .input(z.object({ childId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const child = await db.getChildById(input.childId);
+        if (!child) return [];
+        
+        if (ctx.user.status === 'child') {
+          const childProfile = await db.getChildByUserId(ctx.user.id);
+          if (!childProfile || childProfile.id !== input.childId) {
+            throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          }
+        } else {
+          const parent = await db.getParentByUserId(ctx.user.id);
+          if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          const rel = await db.getParentChildRelationship(parent.id, input.childId);
+          if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        }
+        
+        return await db.getChildAchievements(input.childId);
+      }),
+
+    seedDefault: adminProcedure.mutation(async () => {
+      await db.seedAchievements();
+      return { success: true };
+    }),
+  }),
+
   // ============= PARENT ROUTES =============
   parent: router({
     getProfile: protectedProcedure.query(async ({ ctx }) => {

@@ -563,3 +563,20 @@
 - [ ] Pass customSoundUrl from task to effect component
 - [ ] Test effect displays correctly on different screen sizes
 - [ ] Verify sound plays (custom or default celebratory sequence)
+
+
+## Feature: Achievement System with Unlockable Badges
+- [x] Design achievement milestones and unlock conditions
+- [x] Create achievements table in database schema
+- [x] Create child_achievements table to track unlocked achievements
+- [x] Generate and execute migration SQL
+- [x] Implement backend procedures for achievement tracking
+- [x] Create AchievementBadge component for displaying badges
+- [x] Create AchievementsPanel component for achievements page
+- [x] Add achievement progress indicators (stats display)
+- [x] Integrate achievements into ChildDashboard
+- [x] Seed default achievements (8 achievements)
+- [ ] Add achievement unlock detection in task verification
+- [ ] Integrate achievement unlock animations
+- [ ] Test all achievement unlock conditions
+- [ ] All tests passing
