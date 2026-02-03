@@ -776,3 +776,10 @@
 - [x] Add updateParentTaskHeader function to db.ts
 - [x] Add parent.updateTaskHeader mutation to routers.ts
 - [x] Fix Galaxy Shooter game not launching (added onClick={onPlay} to PLAY button in GameBanner)
+
+
+## Critical Bugs - Session and Game Issues
+- [ ] Fix OAuth session loss - "Permission denied - Redirect URI is not set" error when navigating to MISSIONS (browser-specific issue, may be related to cookie handling)
+- [x] Fix game not loading - PLAY button doesn't launch game on mobile (added canvas error handling and mobile-optimized sizing)
+- [ ] Ensure session persistence across page navigation
+- [ ] Check OAuth configuration and redirect URI settings
