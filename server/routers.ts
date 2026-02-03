@@ -4,7 +4,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import * as db from "./db";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { dailyChallenges } from "../drizzle/schema";
 import { notifyOwner } from "./_core/notification";
 import { storagePut } from "./storage";
@@ -1077,9 +1077,10 @@ export const appRouter = router({
         throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can access this' });
       }
       
-      const parent = await db.getParentByUserId(ctx.user.id);
+      let parent = await db.getParentByUserId(ctx.user.id);
       if (!parent) {
-        throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+        // Auto-create parent profile if it doesn't exist
+        parent = await db.getOrCreateParent(ctx.user.id, ctx.user.name || 'Parent', ctx.user.email || undefined);
       }
       
       return parent;

@@ -841,3 +841,10 @@
 - [x] Implement family linking (assign children to parents)
 - [x] Integrate panel into admin section
 - [x] Test user management workflow
+
+
+## Bug: Parent Profile Not Found
+- [x] Investigate why parent profile returns "not found" error
+- [x] Ensure parent profile is created when status is set to "parent"
+- [x] Fix parent profile loading endpoint - auto-create if missing
+- [x] Test parent can view their children in profile
