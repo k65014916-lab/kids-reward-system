@@ -63,8 +63,8 @@ export default function ProfileRouter() {
                 <SelectItem value="rewards">🎁 REWARDS</SelectItem>
                 <SelectItem value="tasks">✓ TASKS</SelectItem>
                 <SelectItem value="verify">✔️ VERIFY</SelectItem>
-                <SelectItem value="coins">💰 COINS</SelectItem>
                 <SelectItem value="settings">⚙️ SETTINGS</SelectItem>
+                {user?.role === 'admin' && <SelectItem value="coins">💰 COINS</SelectItem>}
                 {user?.role === 'admin' && <SelectItem value="admin">👨‍💼 ADMIN</SelectItem>}
               </SelectContent>
             </Select>
@@ -73,14 +73,14 @@ export default function ProfileRouter() {
           {/* Desktop Tabs - Sticky */}
           <div className="hidden md:flex flex-shrink-0 sticky top-0 z-50 bg-background border-b border-border overflow-hidden">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-8">
+              <TabsList className="grid w-full grid-cols-7">
                 <TabsTrigger value="dashboard" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">DASHBOARD</TabsTrigger>
                 <TabsTrigger value="profile" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">PROFILE</TabsTrigger>
                 <TabsTrigger value="rewards" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">REWARDS</TabsTrigger>
                 <TabsTrigger value="tasks" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">TASKS</TabsTrigger>
                 <TabsTrigger value="verify" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">VERIFY</TabsTrigger>
-                <TabsTrigger value="coins" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">COINS</TabsTrigger>
                 <TabsTrigger value="settings" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">SETTINGS</TabsTrigger>
+                {user?.role === 'admin' && <TabsTrigger value="coins" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">COINS</TabsTrigger>}
                 {user?.role === 'admin' && <TabsTrigger value="admin" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">ADMIN</TabsTrigger>}
               </TabsList>
             </Tabs>
@@ -94,9 +94,9 @@ export default function ProfileRouter() {
               {activeTab === "rewards" && <RewardsManagement />}
               {activeTab === "tasks" && <TasksManagement />}
               {activeTab === "verify" && <RewardVerification />}
-              {activeTab === "coins" && <CoinsManagement />}
-              {activeTab === "settings" && <SettingsManagement />}
-              {activeTab === "admin" && user?.role === 'admin' && <AdminManagement />}
+            {activeTab === "settings" && <SettingsManagement />}
+            {activeTab === "coins" && user?.role === 'admin' && <CoinsManagement />}
+            {activeTab === "admin" && user?.role === 'admin' && <AdminManagement />}
             </div>
           </div>
         </div>
