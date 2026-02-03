@@ -8,6 +8,7 @@ import { Coins, ListTodo, Clock, CheckCircle, AlertCircle, Upload, MessageSquare
 import { toast } from "sonner";
 import { format } from "date-fns";
 import Layout from "@/components/Layout";
+import { TaskCompletionEffect } from "@/components/TaskCompletionEffect";
 
 export default function Tasks() {
   const utils = trpc.useUtils();
@@ -23,6 +24,8 @@ export default function Tasks() {
   const [proofComment, setProofComment] = useState("");
   const [proofImage, setProofImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
+  const [showCompletionEffect, setShowCompletionEffect] = useState(false);
+  const [effectSound, setEffectSound] = useState<string | undefined>(undefined);
 
   const selectMutation = trpc.task.select.useMutation({
     onSuccess: () => {
@@ -49,11 +52,19 @@ export default function Tasks() {
   const submitProofMutation = trpc.task.submitProof.useMutation({
     onSuccess: () => {
       toast.success("Proof submitted! Parent will review it soon.");
-      setShowProofDialog(false);
-      setProofComment("");
-      setProofImage(null);
-      setPreviewUrl("");
-      setSelectedTask(null);
+      setShowCompletionEffect(true);
+      if (selectedTask?.customSoundUrl) {
+        setEffectSound(selectedTask.customSoundUrl);
+      }
+      setTimeout(() => {
+        setShowProofDialog(false);
+        setProofComment("");
+        setProofImage(null);
+        setPreviewUrl("");
+        setSelectedTask(null);
+        setShowCompletionEffect(false);
+        setEffectSound(undefined);
+      }, 500);
       utils.task.listByChild.invalidate();
     },
     onError: (error) => {
@@ -396,6 +407,11 @@ export default function Tasks() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Task Completion Effect */}
+      {showCompletionEffect && (
+        <TaskCompletionEffect customSoundUrl={effectSound} />
+      )}
     </Layout>
   );
 }
