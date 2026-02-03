@@ -13,7 +13,9 @@ import {
   parentChildren, InsertParentChild, ParentChild,
   achievements, InsertAchievement, Achievement,
   childAchievements, InsertChildAchievement, ChildAchievement,
-  messages, InsertMessage, Message
+  messages, InsertMessage, Message,
+  dailyChallenges, InsertDailyChallenge, DailyChallenge,
+  dailyChallengeCompletions, InsertDailyChallengeCompletion, DailyChallengeCompletion
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -881,5 +883,136 @@ export async function getUnreadMessageCount(childId: number, parentId: number, s
   } catch (error) {
     console.error("[Database] Failed to get unread count:", error);
     return 0;
+  }
+}
+
+
+// ============= DAILY CHALLENGE FUNCTIONS =============
+export async function getDailyChallenges(childId: number, date?: Date): Promise<DailyChallenge[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  try {
+    const targetDate = date ? new Date(date) : new Date();
+    const dateStr = targetDate.toISOString().split('T')[0]; // YYYY-MM-DD format
+    
+    const result = await db
+      .select()
+      .from(dailyChallenges)
+      .where(and(
+        eq(dailyChallenges.childId, childId),
+        eq(dailyChallenges.date, dateStr as any)
+      ));
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to get daily challenges:", error);
+    return [];
+  }
+}
+
+export async function createDailyChallenge(challenge: InsertDailyChallenge): Promise<DailyChallenge | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  try {
+    const result = await db.insert(dailyChallenges).values(challenge);
+    const id = (result as any).insertId;
+    const created = await db.select().from(dailyChallenges).where(eq(dailyChallenges.id, id)).limit(1);
+    return created[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to create daily challenge:", error);
+    return null;
+  }
+}
+
+export async function completeDailyChallenge(
+  childId: number,
+  challengeId: number,
+  coinsEarned: number,
+  streakDays: number
+): Promise<DailyChallengeCompletion | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  try {
+    const result = await db.insert(dailyChallengeCompletions).values({
+      childId,
+      challengeId,
+      coinsEarned,
+      streakDays,
+      completedAt: new Date(),
+    });
+    const id = (result as any).insertId;
+    const completion = await db
+      .select()
+      .from(dailyChallengeCompletions)
+      .where(eq(dailyChallengeCompletions.id, id))
+      .limit(1);
+    return completion[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to complete daily challenge:", error);
+    return null;
+  }
+}
+
+export async function getStreak(childId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  try {
+    // Get the most recent completion
+    const result = await db
+      .select()
+      .from(dailyChallengeCompletions)
+      .where(eq(dailyChallengeCompletions.childId, childId))
+      .orderBy(desc(dailyChallengeCompletions.completedAt))
+      .limit(1);
+    
+    if (!result[0]) return 0;
+    
+    const lastCompletion = result[0];
+    const today = new Date();
+    const lastDate = new Date(lastCompletion.completedAt);
+    
+    // Check if last completion was today or yesterday
+    const daysDiff = Math.floor((today.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24));
+    
+    if (daysDiff === 0) {
+      // Completed today, return current streak
+      return lastCompletion.streakDays;
+    } else if (daysDiff === 1) {
+      // Completed yesterday, streak continues
+      return lastCompletion.streakDays;
+    } else {
+      // Streak broken
+      return 0;
+    }
+  } catch (error) {
+    console.error("[Database] Failed to get streak:", error);
+    return 0;
+  }
+}
+
+export async function checkDailyChallengeCompleted(childId: number, challengeId: number, date?: Date): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  
+  try {
+    const targetDate = date ? new Date(date) : new Date();
+    const dateStr = targetDate.toISOString().split('T')[0];
+    
+    const result = await db
+      .select()
+      .from(dailyChallengeCompletions)
+      .where(and(
+        eq(dailyChallengeCompletions.childId, childId),
+        eq(dailyChallengeCompletions.challengeId, challengeId)
+      ))
+      .limit(1);
+    
+    return result.length > 0;
+  } catch (error) {
+    console.error("[Database] Failed to check completion:", error);
+    return false;
   }
 }

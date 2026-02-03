@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { useState, useRef } from "react";
 import { Leaderboard } from "@/components/Leaderboard";
 import { ChatBox } from "@/components/ChatBox";
+import { DailyChallengeCard } from "@/components/DailyChallengeCard";
 
 export default function ChildProfile() {
   const { user } = useAuth();
@@ -203,8 +204,9 @@ export default function ChildProfile() {
 
         {/* Tabs Section */}
         <Tabs defaultValue="stats" className="w-full">
-          <TabsList className="grid w-full grid-cols-5 pixel-border">
+          <TabsList className="grid w-full grid-cols-6 pixel-border">
             <TabsTrigger value="stats">Stats</TabsTrigger>
+            <TabsTrigger value="challenges">Challenges</TabsTrigger>
             <TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>
             <TabsTrigger value="history">History</TabsTrigger>
             <TabsTrigger value="tasks">Tasks</TabsTrigger>
@@ -242,6 +244,11 @@ export default function ChildProfile() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* Daily Challenges Tab */}
+          <TabsContent value="challenges" className="space-y-4">
+            <DailyChallengeCard childId={child.id} />
           </TabsContent>
 
           {/* Leaderboard Tab */}

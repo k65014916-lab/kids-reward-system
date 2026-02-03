@@ -4,6 +4,8 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import * as db from "./db";
+import { eq } from "drizzle-orm";
+import { dailyChallenges } from "../drizzle/schema";
 import { notifyOwner } from "./_core/notification";
 import { storagePut } from "./storage";
 import { COOKIE_NAME } from "@shared/const";
@@ -999,6 +1001,88 @@ export const appRouter = router({
         return { success: true };
       }),
   }),
+
+  
+  dailyChallenge: router({
+    list: protectedProcedure
+      .input(z.object({ childId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const child = await db.getChildById(input.childId);
+        if (!child) return [];
+        if (ctx.user.status === 'child') {
+          const childProfile = await db.getChildByUserId(ctx.user.id);
+          if (!childProfile || childProfile.id !== input.childId) {
+            throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          }
+        } else {
+          const parent = await db.getParentByUserId(ctx.user.id);
+          if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          const rel = await db.getParentChildRelationship(parent.id, input.childId);
+          if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        }
+        return await db.getDailyChallenges(input.childId);
+      }),
+    
+    complete: protectedProcedure
+      .input(z.object({ childId: z.number(), challengeId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const child = await db.getChildById(input.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        if (ctx.user.status === 'child') {
+          const childProfile = await db.getChildByUserId(ctx.user.id);
+          if (!childProfile || childProfile.id !== input.childId) {
+            throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          }
+        } else {
+          const parent = await db.getParentByUserId(ctx.user.id);
+          if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          const rel = await db.getParentChildRelationship(parent.id, input.childId);
+          if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        }
+        const alreadyCompleted = await db.checkDailyChallengeCompleted(input.childId, input.challengeId);
+        if (alreadyCompleted) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Challenge already completed today' });
+        }
+        const currentStreak = await db.getStreak(input.childId);
+        const newStreak = currentStreak + 1;
+        const dbInstance = await db.getDb();
+        if (!dbInstance) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Database error' });
+        const challengeResult = await dbInstance.select().from(dailyChallenges).where(eq(dailyChallenges.id, input.challengeId)).limit(1);
+        if (!challengeResult || challengeResult.length === 0) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Challenge not found' });
+        }
+        const challenge = challengeResult[0];
+        const baseReward = challenge.coinReward;
+        const streakBonus = Math.min(challenge.streakBonus * newStreak, challenge.maxStreak * challenge.streakBonus);
+        const totalCoins = baseReward + streakBonus;
+        const completion = await db.completeDailyChallenge(input.childId, input.challengeId, totalCoins, newStreak);
+        if (completion) {
+          await db.updateChild(input.childId, { coinBalance: child.coinBalance + totalCoins });
+          await db.createTransaction({ childId: input.childId, amount: totalCoins, type: 'daily_challenge', description: `Daily Challenge Completed (Streak: ${newStreak})` });
+        }
+        return completion;
+      }),
+    
+    getStreak: protectedProcedure
+      .input(z.object({ childId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const child = await db.getChildById(input.childId);
+        if (!child) return 0;
+        if (ctx.user.status === 'child') {
+          const childProfile = await db.getChildByUserId(ctx.user.id);
+          if (!childProfile || childProfile.id !== input.childId) {
+            throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          }
+        } else {
+          const parent = await db.getParentByUserId(ctx.user.id);
+          if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+          const rel = await db.getParentChildRelationship(parent.id, input.childId);
+          if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        }
+        return await db.getStreak(input.childId);
+      }),
+  }),
+
 });
 
 export type AppRouter = typeof appRouter;

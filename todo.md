@@ -691,3 +691,17 @@
 - [x] Integrate ChatBox into ParentProfile
 - [x] Integrate ChatBox into ChildProfile
 - [ ] Write vitest tests for message procedures
+
+
+## Daily Challenge System (New Feature)
+- [x] Add dailyChallenges table to database schema
+- [x] Add dailyChallengeCompletions table for tracking streaks
+- [x] Generate migration SQL for daily challenges
+- [x] Execute migration SQL
+- [x] Add helper functions to db.ts (getDailyChallenges, completeDailyChallenge, getStreak)
+- [x] Add tRPC daily challenge router (list, complete, getStreak)
+- [x] Create DailyChallengeCard component
+- [x] Add daily challenges tab to ChildProfile
+- [x] Add streak bonus calculation logic
+- [ ] Write vitest tests for daily challenge system
+- [ ] Test daily challenge system end-to-end

@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, boolean } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, boolean, date } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -103,7 +103,7 @@ export const transactions = mysqlTable("transactions", {
   id: int("id").autoincrement().primaryKey(),
   childId: int("childId").notNull(),
   amount: int("amount").notNull(), // positive for credit, negative for debit
-  type: mysqlEnum("type", ["task_completion", "manual_credit", "manual_debit", "reward_claim", "penalty", "game_reward"]).notNull(),
+  type: mysqlEnum("type", ["task_completion", "manual_credit", "manual_debit", "reward_claim", "penalty", "game_reward", "daily_challenge"]).notNull(),
   description: text("description").notNull(),
   relatedTaskId: int("relatedTaskId"),
   relatedRewardId: int("relatedRewardId"),
@@ -225,3 +225,38 @@ export const messages = mysqlTable("messages", {
 
 export type Message = typeof messages.$inferSelect;
 export type InsertMessage = typeof messages.$inferInsert;
+
+
+/**
+ * Daily Challenges - special tasks that reset daily
+ */
+export const dailyChallenges = mysqlTable("dailyChallenges", {
+  id: int("id").autoincrement().primaryKey(),
+  childId: int("childId").notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  coinReward: int("coinReward").default(10).notNull(),
+  streakBonus: int("streakBonus").default(5).notNull(), // Bonus coins per streak day
+  maxStreak: int("maxStreak").default(7).notNull(), // Maximum streak days
+  difficulty: mysqlEnum("difficulty", ["easy", "medium", "hard"]).default("medium").notNull(),
+  date: date("date").notNull(), // The date this challenge is for
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type DailyChallenge = typeof dailyChallenges.$inferSelect;
+export type InsertDailyChallenge = typeof dailyChallenges.$inferInsert;
+
+/**
+ * Daily Challenge Completions - track when children complete daily challenges
+ */
+export const dailyChallengeCompletions = mysqlTable("dailyChallengeCompletions", {
+  id: int("id").autoincrement().primaryKey(),
+  childId: int("childId").notNull(),
+  challengeId: int("challengeId").notNull(),
+  completedAt: timestamp("completedAt").defaultNow().notNull(),
+  coinsEarned: int("coinsEarned").notNull(),
+  streakDays: int("streakDays").default(1).notNull(), // Current streak when completed
+});
+
+export type DailyChallengeCompletion = typeof dailyChallengeCompletions.$inferSelect;
+export type InsertDailyChallengeCompletion = typeof dailyChallengeCompletions.$inferInsert;
