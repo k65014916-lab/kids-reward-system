@@ -648,3 +648,9 @@
 - [x] Backend reward.update procedure already supports customSoundUrl
 - [x] Integrate sound editing into ParentPanel EditRewardForm
 - [x] Test reward sound editing functionality
+
+
+## Fixes: Sound UI and Notifications
+- [x] Add file upload input to EditRewardForm for sound files
+- [x] Center SoundPermissionBanner on screen
+- [x] Improve banner styling and positioning

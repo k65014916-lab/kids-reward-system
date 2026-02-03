@@ -296,14 +296,34 @@ function EditRewardForm({ reward, onSuccess }: { reward: any; onSuccess: () => v
         <Label htmlFor="hasCustomSound" className="cursor-pointer">🎵 Custom Sound Effect</Label>
       </div>
       {hasCustomSound && (
-        <div className="space-y-2">
-          <Label>Sound URL</Label>
-          <Input
-            type="text"
-            placeholder="https://example.com/sound.mp3"
-            value={customSoundUrl}
-            onChange={(e) => setCustomSoundUrl(e.target.value)}
-          />
+        <div className="space-y-3">
+          <div>
+            <Label>Upload Sound File</Label>
+            <Input
+              type="file"
+              accept="audio/*"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  const reader = new FileReader();
+                  reader.onload = (event) => {
+                    setCustomSoundUrl(event.target?.result as string);
+                  };
+                  reader.readAsDataURL(file);
+                }
+              }}
+              className="cursor-pointer"
+            />
+          </div>
+          <div>
+            <Label>Or paste Sound URL</Label>
+            <Input
+              type="text"
+              placeholder="https://example.com/sound.mp3"
+              value={customSoundUrl}
+              onChange={(e) => setCustomSoundUrl(e.target.value)}
+            />
+          </div>
           {customSoundUrl && (
             <audio controls className="w-full">
               <source src={customSoundUrl} />

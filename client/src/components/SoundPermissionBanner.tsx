@@ -17,7 +17,7 @@ export function SoundPermissionBanner() {
   if (!showBanner) return null;
 
   return (
-    <div className="fixed top-20 left-4 right-4 md:left-auto md:right-4 md:w-96 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border border-cyan-400/50 rounded-lg p-4 shadow-lg z-50 animate-in slide-in-from-top-2">
+    <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border border-cyan-400/50 rounded-lg p-6 shadow-2xl z-50 animate-in zoom-in-50">
       <div className="flex items-start gap-3">
         <Volume2 className="w-5 h-5 text-cyan-400 mt-0.5 flex-shrink-0" />
         <div className="flex-1">
