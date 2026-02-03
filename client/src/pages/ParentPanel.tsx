@@ -500,6 +500,8 @@ function EditTaskForm({ task, onSuccess }: { task: any; onSuccess: () => void })
   const [imageUrl, setImageUrl] = useState(task.imageUrl || "");
   const [taskLink, setTaskLink] = useState(task.taskLink || "");
   const [isHot, setIsHot] = useState(task.isHot || false);
+  const [useCustomSound, setUseCustomSound] = useState(!!task.customSoundUrl);
+  const [customSoundUrl, setCustomSoundUrl] = useState(task.customSoundUrl || "");
 
   const updateTaskMutation = trpc.task.update.useMutation({
     onSuccess: () => {
@@ -519,6 +521,7 @@ function EditTaskForm({ task, onSuccess }: { task: any; onSuccess: () => void })
       imageUrl: imageUrl || undefined,
       taskLink: taskLink || undefined,
       isHot,
+      customSoundUrl: useCustomSound ? customSoundUrl : undefined,
     });
   };
 
@@ -553,6 +556,29 @@ function EditTaskForm({ task, onSuccess }: { task: any; onSuccess: () => void })
         />
         <Label htmlFor="isHot" className="cursor-pointer">Hot Task (Urgent)</Label>
       </div>
+      <div className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          id="useCustomSound"
+          checked={useCustomSound}
+          onChange={(e) => setUseCustomSound(e.target.checked)}
+        />
+        <Label htmlFor="useCustomSound" className="cursor-pointer">Custom Sound</Label>
+      </div>
+      {useCustomSound && (
+        <div className="space-y-2 p-2 border border-border rounded bg-blue-500/5">
+          <Label>Sound URL or File</Label>
+          <Input
+            type="url"
+            value={customSoundUrl}
+            onChange={(e) => setCustomSoundUrl(e.target.value)}
+            placeholder="https://example.com/sound.mp3"
+          />
+          {customSoundUrl && (
+            <audio controls className="w-full" src={customSoundUrl} />
+          )}
+        </div>
+      )}
       <Button type="submit" className="w-full" disabled={updateTaskMutation.isPending}>
         {updateTaskMutation.isPending ? "Updating..." : "Update Task"}
       </Button>
@@ -569,6 +595,9 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
   const [taskLink, setTaskLink] = useState("");
   const [selectedChildId, setSelectedChildId] = useState<number>(initialChildId);
   const [isHot, setIsHot] = useState(false);
+  const [useCustomSound, setUseCustomSound] = useState(false);
+  const [customSoundUrl, setCustomSoundUrl] = useState("");
+  const [soundFile, setSoundFile] = useState<File | null>(null);
   
   const { data: children } = trpc.child.list.useQuery();
 
@@ -581,10 +610,29 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
       setImageUrl("");
       setTaskLink("");
       setIsHot(false);
+      setUseCustomSound(false);
+      setCustomSoundUrl("");
+      setSoundFile(null);
       onSuccess();
     },
     onError: (error) => toast.error(error.message),
   });
+
+  const handleSoundFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("File size must be less than 5MB");
+        return;
+      }
+      setSoundFile(file);
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setCustomSoundUrl(event.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -664,6 +712,47 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
           🔥 Hot Task (Urgent & Bonus Reward)
         </Label>
       </div>
+      <div className="flex items-center gap-2 p-3 border border-border rounded bg-blue-500/10">
+        <input
+          type="checkbox"
+          id="useCustomSound"
+          checked={useCustomSound}
+          onChange={(e) => setUseCustomSound(e.target.checked)}
+          className="w-4 h-4 cursor-pointer"
+        />
+        <Label htmlFor="useCustomSound" className="cursor-pointer flex items-center gap-2">
+          🎵 Custom Sound Effect
+        </Label>
+      </div>
+      {useCustomSound && (
+        <div className="space-y-3 p-3 border border-border rounded bg-blue-500/5">
+          <div>
+            <Label>Upload Sound File (MP3, WAV, OGG - max 5MB)</Label>
+            <input
+              type="file"
+              accept="audio/mpeg,audio/wav,audio/ogg"
+              onChange={handleSoundFileChange}
+              className="w-full"
+            />
+          </div>
+          <div className="text-sm text-muted-foreground">OR</div>
+          <div>
+            <Label>Paste Sound URL</Label>
+            <Input
+              type="url"
+              value={customSoundUrl}
+              onChange={(e) => setCustomSoundUrl(e.target.value)}
+              placeholder="https://example.com/sound.mp3"
+            />
+          </div>
+          {customSoundUrl && (
+            <div>
+              <Label>Preview</Label>
+              <audio controls className="w-full" src={customSoundUrl} />
+            </div>
+          )}
+        </div>
+      )}
       <DialogFooter>
         <Button
           onClick={() =>
@@ -675,6 +764,7 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
               imageUrl: imageUrl || undefined,
               taskLink: taskLink || undefined,
               isHot,
+              customSoundUrl: useCustomSound ? customSoundUrl : undefined,
             })
           }
           disabled={!title || !coinReward || !selectedChildId || createTaskMutation.isPending}

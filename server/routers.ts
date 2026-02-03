@@ -320,6 +320,7 @@ export const appRouter = router({
         imageUrl: z.string().optional(),
         taskLink: z.string().optional(),
         isHot: z.boolean().optional(),
+        customSoundUrl: z.string().optional(),
       }))
       .mutation(async ({ input, ctx }) => {
         const child = await db.getChildById(input.childId);
@@ -340,6 +341,7 @@ export const appRouter = router({
           imageUrl: input.imageUrl,
           taskLink: input.taskLink,
           isHot: input.isHot || false,
+          customSoundUrl: input.customSoundUrl,
         });
       }),
 
@@ -352,6 +354,7 @@ export const appRouter = router({
         imageUrl: z.string().optional(),
         taskLink: z.string().optional(),
         isHot: z.boolean().optional(),
+        customSoundUrl: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
         const { id, ...updates } = input;

@@ -545,3 +545,21 @@
 - [x] Add colorful confetti burst (8 vibrant colors)
 - [x] Test animation on different screen sizes
 - [x] All tests passing
+
+
+## Feature: Custom Sound Effects for Tasks
+- [x] Add customSoundUrl field to tasks table in schema
+- [x] Generate and execute migration for customSoundUrl
+- [x] Add sound upload/URL input to TaskForm in ParentPanel
+- [x] Add sound preview player in TaskForm
+- [x] Update task.create procedure to include customSoundUrl
+- [x] Update task.update procedure to support customSoundUrl
+- [x] Add sound support to EditTaskForm
+- [x] Test custom sound upload and playback
+
+## Feature: Integrate TaskCompletionEffect into ChildDashboard
+- [ ] Add TaskCompletionEffect component to task submission flow
+- [ ] Trigger effect when child submits task proofs
+- [ ] Pass customSoundUrl from task to effect component
+- [ ] Test effect displays correctly on different screen sizes
+- [ ] Verify sound plays (custom or default celebratory sequence)
