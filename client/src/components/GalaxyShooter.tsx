@@ -401,12 +401,12 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
 
   if (gameState.isPlaying) {
     return (
-      <div className="relative w-full h-full">
+      <div className="relative w-full h-full" style={{ minHeight: '100%' }}>
         <canvas
           ref={canvasRef}
           width={800}
           height={600}
-          className="w-full h-full bg-black"
+          className="w-full h-full bg-black block"
         />
         <div className="absolute top-4 left-4 text-primary text-lg font-bold">
           SCORE: {gameState.score}

@@ -169,7 +169,7 @@ export default function Home() {
         {/* Galaxy Shooter Game Section */}
         <div className="w-full">
           {isPlayingGame ? (
-            <div className="h-[500px] md:h-[600px]">
+            <div className="w-full" style={{ aspectRatio: '4/3', minHeight: '300px' }}>
               <GalaxyShooter 
                 onGameEnd={handleGameEnd}
                 highScore={gameStats?.highScore || 0}

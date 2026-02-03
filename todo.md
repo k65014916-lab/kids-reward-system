@@ -776,3 +776,4 @@
 - [x] Add updateParentTaskHeader function to db.ts
 - [x] Add parent.updateTaskHeader mutation to routers.ts
 - [x] Fix Galaxy Shooter game not launching (added onClick={onPlay} to PLAY button in GameBanner)
+- [x] Fix game canvas not displaying (fixed container height with aspectRatio and minHeight)
