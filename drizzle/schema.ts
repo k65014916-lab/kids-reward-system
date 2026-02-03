@@ -301,3 +301,43 @@ export const activityLogs = mysqlTable("activityLogs", {
 
 export type ActivityLog = typeof activityLogs.$inferSelect;
 export type InsertActivityLog = typeof activityLogs.$inferInsert;
+
+
+/**
+ * Task completion submissions - when children submit proof of task completion
+ */
+export const taskCompletions = mysqlTable("taskCompletions", {
+  id: int("id").autoincrement().primaryKey(),
+  taskId: int("taskId").notNull(),
+  childId: int("childId").notNull(),
+  parentId: int("parentId").notNull(),
+  status: mysqlEnum("status", ["pending", "approved", "rejected"]).default("pending").notNull(),
+  proofUrl: text("proofUrl"), // Photo/video proof URL
+  submittedAt: timestamp("submittedAt").defaultNow().notNull(),
+  approvedAt: timestamp("approvedAt"),
+  rejectionReason: text("rejectionReason"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type TaskCompletion = typeof taskCompletions.$inferSelect;
+export type InsertTaskCompletion = typeof taskCompletions.$inferInsert;
+
+/**
+ * Reward purchase requests - when children purchase rewards (need parent approval)
+ */
+export const rewardPurchases = mysqlTable("rewardPurchases", {
+  id: int("id").autoincrement().primaryKey(),
+  rewardId: int("rewardId").notNull(),
+  childId: int("childId").notNull(),
+  parentId: int("parentId").notNull(),
+  status: mysqlEnum("status", ["pending", "approved", "rejected"]).default("pending").notNull(),
+  requestedAt: timestamp("requestedAt").defaultNow().notNull(),
+  approvedAt: timestamp("approvedAt"),
+  rejectionReason: text("rejectionReason"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type RewardPurchase = typeof rewardPurchases.$inferSelect;
+export type InsertRewardPurchase = typeof rewardPurchases.$inferInsert;

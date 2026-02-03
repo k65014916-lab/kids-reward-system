@@ -16,7 +16,9 @@ import {
   messages, InsertMessage, Message,
   dailyChallenges, InsertDailyChallenge, DailyChallenge,
   dailyChallengeCompletions, InsertDailyChallengeCompletion, DailyChallengeCompletion,
-  activityLogs, InsertActivityLog, ActivityLog
+  activityLogs, InsertActivityLog, ActivityLog,
+  taskCompletions, InsertTaskCompletion, TaskCompletion,
+  rewardPurchases, InsertRewardPurchase, RewardPurchase
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -1116,4 +1118,145 @@ export async function getActivityLogsCount(): Promise<number> {
   
   const result = await db.select({ count: count() }).from(activityLogs);
   return result[0]?.count || 0;
+}
+
+
+// ===== Task Completions =====
+export async function createTaskCompletion(input: InsertTaskCompletion): Promise<TaskCompletion> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(taskCompletions).values(input);
+  const insertedId = Number(result[0].insertId);
+  
+  const inserted = await db.select().from(taskCompletions).where(eq(taskCompletions.id, insertedId)).limit(1);
+  return inserted[0]!;
+}
+
+export async function getPendingTaskCompletions(parentId: number): Promise<(TaskCompletion & { task: Task; child: Child })[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const completions = await db
+    .select()
+    .from(taskCompletions)
+    .where(and(eq(taskCompletions.parentId, parentId), eq(taskCompletions.status, 'pending')))
+    .orderBy(desc(taskCompletions.submittedAt));
+  
+  // Fetch related tasks and children
+  const result = [];
+  for (const completion of completions) {
+    const task = await getTaskById(completion.taskId);
+    const child = await getChildById(completion.childId);
+    if (task && child) {
+      result.push({ ...completion, task, child });
+    }
+  }
+  return result;
+}
+
+export async function approveTaskCompletion(completionId: number, parentId: number): Promise<TaskCompletion> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const completion = await db.select().from(taskCompletions).where(eq(taskCompletions.id, completionId)).limit(1);
+  if (!completion[0] || completion[0].parentId !== parentId) {
+    throw new Error("Unauthorized");
+  }
+  
+  await db.update(taskCompletions).set({
+    status: 'approved',
+    approvedAt: new Date()
+  }).where(eq(taskCompletions.id, completionId));
+  
+  const updated = await db.select().from(taskCompletions).where(eq(taskCompletions.id, completionId)).limit(1);
+  return updated[0]!;
+}
+
+export async function rejectTaskCompletion(completionId: number, parentId: number, reason: string): Promise<TaskCompletion> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const completion = await db.select().from(taskCompletions).where(eq(taskCompletions.id, completionId)).limit(1);
+  if (!completion[0] || completion[0].parentId !== parentId) {
+    throw new Error("Unauthorized");
+  }
+  
+  await db.update(taskCompletions).set({
+    status: 'rejected',
+    rejectionReason: reason
+  }).where(eq(taskCompletions.id, completionId));
+  
+  const updated = await db.select().from(taskCompletions).where(eq(taskCompletions.id, completionId)).limit(1);
+  return updated[0]!;
+}
+
+// ===== Reward Purchases =====
+export async function createRewardPurchase(input: InsertRewardPurchase): Promise<RewardPurchase> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(rewardPurchases).values(input);
+  const insertedId = Number(result[0].insertId);
+  
+  const inserted = await db.select().from(rewardPurchases).where(eq(rewardPurchases.id, insertedId)).limit(1);
+  return inserted[0]!;
+}
+
+export async function getPendingRewardPurchases(parentId: number): Promise<(RewardPurchase & { reward: Reward; child: Child })[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const purchases = await db
+    .select()
+    .from(rewardPurchases)
+    .where(and(eq(rewardPurchases.parentId, parentId), eq(rewardPurchases.status, 'pending')))
+    .orderBy(desc(rewardPurchases.requestedAt));
+  
+  // Fetch related rewards and children
+  const result = [];
+  for (const purchase of purchases) {
+    const reward = await getRewardById(purchase.rewardId);
+    const child = await getChildById(purchase.childId);
+    if (reward && child) {
+      result.push({ ...purchase, reward, child });
+    }
+  }
+  return result;
+}
+
+export async function approveRewardPurchase(purchaseId: number, parentId: number): Promise<RewardPurchase> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const purchase = await db.select().from(rewardPurchases).where(eq(rewardPurchases.id, purchaseId)).limit(1);
+  if (!purchase[0] || purchase[0].parentId !== parentId) {
+    throw new Error("Unauthorized");
+  }
+  
+  await db.update(rewardPurchases).set({
+    status: 'approved',
+    approvedAt: new Date()
+  }).where(eq(rewardPurchases.id, purchaseId));
+  
+  const updated = await db.select().from(rewardPurchases).where(eq(rewardPurchases.id, purchaseId)).limit(1);
+  return updated[0]!;
+}
+
+export async function rejectRewardPurchase(purchaseId: number, parentId: number, reason: string): Promise<RewardPurchase> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const purchase = await db.select().from(rewardPurchases).where(eq(rewardPurchases.id, purchaseId)).limit(1);
+  if (!purchase[0] || purchase[0].parentId !== parentId) {
+    throw new Error("Unauthorized");
+  }
+  
+  await db.update(rewardPurchases).set({
+    status: 'rejected',
+    rejectionReason: reason
+  }).where(eq(rewardPurchases.id, purchaseId));
+  
+  const updated = await db.select().from(rewardPurchases).where(eq(rewardPurchases.id, purchaseId)).limit(1);
+  return updated[0]!;
 }
