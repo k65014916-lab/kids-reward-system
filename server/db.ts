@@ -539,6 +539,16 @@ export async function removeChildFromParent(parentId: number, childId: number): 
   await db.delete(parentChildren).where(and(eq(parentChildren.parentId, parentId), eq(parentChildren.childId, childId)));
 }
 
+export async function linkParentToChild(parentId: number, childId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await getParentChildRelationship(parentId, childId);
+  if (!existing) {
+    await db.insert(parentChildren).values({ parentId, childId });
+  }
+}
+
 export async function getParentChildRelationship(parentId: number, childId: number): Promise<ParentChild | undefined> {
   const db = await getDb();
   if (!db) return undefined;

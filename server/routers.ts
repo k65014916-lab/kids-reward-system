@@ -981,6 +981,22 @@ export const appRouter = router({
         return { success: true };
       }),
     
+    linkChild: adminProcedure
+      .input(z.object({
+        parentId: z.number(),
+        childId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const parent = await db.getParentById(input.parentId);
+        if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent not found' });
+        
+        const child = await db.getChildById(input.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        
+        await db.linkParentToChild(input.parentId, input.childId);
+        return { success: true };
+      }),
+    
     unlinkChild: adminProcedure
       .input(z.object({
         childId: z.number(),

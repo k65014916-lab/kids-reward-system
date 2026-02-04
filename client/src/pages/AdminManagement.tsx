@@ -18,6 +18,8 @@ export function AdminManagement() {
   const utils = trpc.useUtils();
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [selectedRole, setSelectedRole] = useState<"parent" | "child">("parent");
+  const [selectedParentId, setSelectedParentId] = useState<string>("");
+  const [selectedChildId, setSelectedChildId] = useState<string>("");
 
   const assignRoleMutation = trpc.admin.assignUserRole.useMutation({
     onSuccess: () => {
@@ -38,6 +40,28 @@ export function AdminManagement() {
     assignRoleMutation.mutate({
       userId: selectedUserId,
       status: selectedRole === "parent" ? "parent" : "child",
+    });
+  };
+
+  const linkChildMutation = trpc.admin.linkChild.useMutation({
+    onSuccess: () => {
+      toast.success("Child linked successfully!");
+      utils.admin.getAllUsers.invalidate();
+      utils.child.list.invalidate();
+      setSelectedParentId("");
+      setSelectedChildId("");
+    },
+    onError: (error: any) => toast.error(error.message),
+  });
+
+  const handleLinkChild = () => {
+    if (!selectedParentId || !selectedChildId) {
+      toast.error("Please select both parent and child");
+      return;
+    }
+    linkChildMutation.mutate({
+      parentId: parseInt(selectedParentId),
+      childId: parseInt(selectedChildId),
     });
   };
 
@@ -143,6 +167,50 @@ export function AdminManagement() {
 
           <Button onClick={handleAssignRole} disabled={assignRoleMutation.isPending} className="w-full">
             {assignRoleMutation.isPending ? "Assigning..." : "Assign Role"}
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Link Child to Parent */}
+      <Card className="pixel-border">
+        <CardHeader>
+          <CardTitle className="text-sm">Link Child to Parent</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Select Parent</label>
+            <Select value={selectedParentId} onValueChange={setSelectedParentId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Choose parent..." />
+              </SelectTrigger>
+              <SelectContent>
+                {parentUsers.map((user: any) => (
+                  <SelectItem key={user.id} value={user.id.toString()}>
+                    {user.username}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Select Child</label>
+            <Select value={selectedChildId} onValueChange={setSelectedChildId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Choose child..." />
+              </SelectTrigger>
+              <SelectContent>
+                {childUsers.map((user: any) => (
+                  <SelectItem key={user.id} value={user.id.toString()}>
+                    {user.username}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <Button onClick={handleLinkChild} disabled={linkChildMutation.isPending} className="w-full">
+            {linkChildMutation.isPending ? "Linking..." : "Link Child to Parent"}
           </Button>
         </CardContent>
       </Card>
