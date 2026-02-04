@@ -39,11 +39,19 @@ export function ParentTasksManagement() {
   const [coinReward, setCoinReward] = useState("");
   const [selectedChildId, setSelectedChildId] = useState<string>("");
   const [taskType, setTaskType] = useState("normal");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [audioFileName, setAudioFileName] = useState("");
 
   // Form state for edit
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editCoinReward, setEditCoinReward] = useState("");
+  const [editImageFile, setEditImageFile] = useState<File | null>(null);
+  const [editImagePreview, setEditImagePreview] = useState("");
+  const [editAudioFile, setEditAudioFile] = useState<File | null>(null);
+  const [editAudioFileName, setEditAudioFileName] = useState("");
 
   const createTaskMutation = trpc.task.create.useMutation({
     onSuccess: () => {
@@ -54,6 +62,10 @@ export function ParentTasksManagement() {
       setCoinReward("");
       setSelectedChildId("");
       setTaskType("normal");
+      setImageFile(null);
+      setImagePreview("");
+      setAudioFile(null);
+      setAudioFileName("");
       utils.task.list.invalidate();
     },
     onError: (error: any) => toast.error(error.message),
@@ -77,10 +89,45 @@ export function ParentTasksManagement() {
     onError: (error: any) => toast.error(error.message),
   });
 
-  const handleCreateTask = () => {
+  const handleCreateTask = async () => {
     if (!title || !coinReward || !selectedChildId) {
       toast.error("Please fill in all required fields");
       return;
+    }
+
+    let imageUrl = "";
+    let audioUrl = "";
+
+    if (imageFile) {
+      const formData = new FormData();
+      formData.append("file", imageFile);
+      try {
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await response.json();
+        imageUrl = data.url;
+      } catch (error) {
+        toast.error("Failed to upload image");
+        return;
+      }
+    }
+
+    if (audioFile) {
+      const formData = new FormData();
+      formData.append("file", audioFile);
+      try {
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await response.json();
+        audioUrl = data.url;
+      } catch (error) {
+        toast.error("Failed to upload audio");
+        return;
+      }
     }
 
     createTaskMutation.mutate({
@@ -89,6 +136,8 @@ export function ParentTasksManagement() {
       coinReward: parseInt(coinReward),
       childId: parseInt(selectedChildId),
       isHot: taskType === "hot",
+      imageUrl: imageUrl || undefined,
+      customSoundUrl: audioUrl || undefined,
     });
   };
 
@@ -211,6 +260,50 @@ export function ParentTasksManagement() {
                     <SelectItem value="bonus">⭐ Bonus</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="image">📸 Task Image (optional)</Label>
+                <Input
+                  id="image"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      setImageFile(file);
+                      const reader = new FileReader();
+                      reader.onloadend = () => {
+                        setImagePreview(reader.result as string);
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                  className="mt-1"
+                />
+                {imagePreview && (
+                  <img src={imagePreview} alt="Preview" className="mt-2 max-w-full h-auto rounded" />
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="audio">🎵 Task Audio (optional)</Label>
+                <Input
+                  id="audio"
+                  type="file"
+                  accept="audio/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      setAudioFile(file);
+                      setAudioFileName(file.name);
+                    }
+                  }}
+                  className="mt-1"
+                />
+                {audioFileName && (
+                  <p className="text-xs text-muted-foreground mt-2">Selected: {audioFileName}</p>
+                )}
               </div>
             </div>
 
