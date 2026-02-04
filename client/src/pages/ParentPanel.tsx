@@ -34,6 +34,9 @@ import ParentProfile from "./ParentProfile";
 import ParentDashboard from "./ParentDashboard";
 import { RewardsManagement } from "./RewardsManagement";
 import { TasksManagement } from "./TasksManagement";
+import { CoinsManagement } from "./CoinsManagement";
+import { SettingsManagement } from "./SettingsManagement";
+import { AdminManagement } from "./AdminManagement";
 
 export default function ParentPanel() {
   const { user, logout } = useAuth();
@@ -73,6 +76,9 @@ export default function ParentPanel() {
               <SelectItem value="rewards">🎁 REWARDS</SelectItem>
               <SelectItem value="tasks">✓ TASKS</SelectItem>
               <SelectItem value="verify">✔️ VERIFY</SelectItem>
+              <SelectItem value="coins">💰 COINS</SelectItem>
+              <SelectItem value="settings">⚙️ SETTINGS</SelectItem>
+              <SelectItem value="admin">👑 ADMIN</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -80,12 +86,15 @@ export default function ParentPanel() {
         {/* Desktop Tabs - Sticky */}
         <div className="hidden md:flex flex-shrink-0 sticky top-0 z-50 bg-background border-b border-border">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-5 rounded-none">
+            <TabsList className="grid w-full grid-cols-8 rounded-none">
               <TabsTrigger value="dashboard" className="text-xs md:text-sm rounded-none">DASHBOARD</TabsTrigger>
               <TabsTrigger value="profile" className="text-xs md:text-sm rounded-none">PROFILE</TabsTrigger>
               <TabsTrigger value="rewards" className="text-xs md:text-sm rounded-none">REWARDS</TabsTrigger>
               <TabsTrigger value="tasks" className="text-xs md:text-sm rounded-none">TASKS</TabsTrigger>
               <TabsTrigger value="verify" className="text-xs md:text-sm rounded-none">VERIFY</TabsTrigger>
+              <TabsTrigger value="coins" className="text-xs md:text-sm rounded-none">COINS</TabsTrigger>
+              <TabsTrigger value="settings" className="text-xs md:text-sm rounded-none">SETTINGS</TabsTrigger>
+              <TabsTrigger value="admin" className="text-xs md:text-sm rounded-none">ADMIN</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
@@ -111,6 +120,15 @@ export default function ParentPanel() {
             </TabsContent>
             <TabsContent value="verify" className="space-y-6 p-4 md:p-8 m-0">
               <RewardVerification />
+            </TabsContent>
+            <TabsContent value="coins" className="space-y-6 p-4 md:p-8 m-0">
+              <CoinsManagement />
+            </TabsContent>
+            <TabsContent value="settings" className="space-y-6 p-4 md:p-8 m-0">
+              <SettingsManagement />
+            </TabsContent>
+            <TabsContent value="admin" className="space-y-6 p-4 md:p-8 m-0">
+              <AdminManagement />
             </TabsContent>
           </Tabs>
         </div>

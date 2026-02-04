@@ -989,3 +989,12 @@
 - [x] Header duplication on TASKS tab - FIXED: removed Layout wrapper from TasksManagement
 - [x] Reward form not closing - FIXED: removed double Dialog wrapper
 - [x] Verify tab empty - FIXED: RewardVerification component restored
+
+
+## CRITICAL ISSUES - MUST FIX NOW (NO CREDITS)
+- [ ] COMMAND tab missing COINS, SETTINGS, ADMIN options
+- [ ] TASKS tab shows MISSIONS page instead of task management
+- [ ] VERIFY tab shows (2) but nothing appears (deleted tasks not handled)
+- [ ] Game Over screen not appearing in Galaxy Shooter
+- [ ] Task proofs counter shows (2) but no content when clicked
+- [ ] Need to publish after EACH fix so user can verify
