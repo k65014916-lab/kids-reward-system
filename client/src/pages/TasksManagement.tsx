@@ -7,7 +7,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Coins, ListTodo, Clock, CheckCircle, AlertCircle, Upload, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import Layout from "@/components/Layout";
 
 export function TasksManagement() {
   const utils = trpc.useUtils();
@@ -231,163 +230,143 @@ export function TasksManagement() {
 
   if (isLoading) {
     return (
-      <Layout>
-        <div className="text-center py-12">
-          <p className="text-muted-foreground">LOADING TASKS...</p>
-        </div>
-      </Layout>
+      <div className="text-center py-12">
+        <p className="text-muted-foreground">LOADING TASKS...</p>
+      </div>
     );
   }
 
   return (
-    <Layout>
-      <div className="space-y-8">
-        <div className="text-center space-y-2">
-          <h1 className="text-3xl text-primary">
-            <ListTodo className="inline w-8 h-8 mr-2" />
-            MISSIONS
-          </h1>
-          <p className="text-muted-foreground">
-            Complete tasks to earn coins and unlock rewards!
-          </p>
-        </div>
-
-        {/* Available Tasks */}
-        <section className="space-y-4">
-          <h2 className="text-xl text-secondary flex items-center gap-2">
-            <ListTodo className="w-5 h-5" />
-            Available Tasks ({availableTasks.length})
-          </h2>
-          {availableTasks.length === 0 ? (
-            <Card className="pixel-border text-center py-8">
-              <CardContent>
-                <AlertCircle className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
-                <p className="text-muted-foreground">No available tasks right now.</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {availableTasks.map(task => (
-                <TaskCard key={task.id} task={task} showActions />
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* In Progress Tasks */}
-        {selectedTasks.length > 0 && (
-          <section className="space-y-4">
-            <h2 className="text-xl text-accent flex items-center gap-2">
-              <Clock className="w-5 h-5" />
-              In Progress ({selectedTasks.length})
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {selectedTasks.map(task => (
-                <TaskCard key={task.id} task={task} showActions />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Completed Tasks (Waiting Verification) */}
-        {completedTasks.length > 0 && (
-          <section className="space-y-4">
-            <h2 className="text-xl text-[oklch(0.75_0.20_60)] flex items-center gap-2">
-              <CheckCircle className="w-5 h-5" />
-              Waiting Verification ({completedTasks.length})
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {completedTasks.map(task => (
-                <TaskCard key={task.id} task={task} showActions />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Verified Tasks */}
-        {verifiedTasks.length > 0 && (
-          <section className="space-y-4">
-            <h2 className="text-xl text-primary flex items-center gap-2">
-              <CheckCircle className="w-5 h-5" />
-              Verified ({verifiedTasks.length})
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {verifiedTasks.slice(0, 6).map(task => (
-                <TaskCard key={task.id} task={task} />
-              ))}
-            </div>
-          </section>
-        )}
+    <div className="space-y-8">
+      <div className="text-center space-y-2">
+        <h1 className="text-3xl text-primary">
+          <ListTodo className="inline w-8 h-8 mr-2" />
+          MISSIONS
+        </h1>
+        <p className="text-muted-foreground">
+          Complete tasks to earn coins and unlock rewards!
+        </p>
       </div>
+
+      {/* Available Tasks */}
+      <section className="space-y-4">
+        <h2 className="text-xl text-secondary flex items-center gap-2">
+          <ListTodo className="w-5 h-5" />
+          Available Tasks ({availableTasks.length})
+        </h2>
+        {availableTasks.length === 0 ? (
+          <Card className="pixel-border text-center py-8">
+            <CardContent>
+              <AlertCircle className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
+              <p className="text-muted-foreground">No available tasks right now.</p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {availableTasks.map(task => (
+              <TaskCard key={task.id} task={task} showActions />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* In Progress Tasks */}
+      {selectedTasks.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-xl text-accent flex items-center gap-2">
+            <Clock className="w-5 h-5" />
+            In Progress ({selectedTasks.length})
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {selectedTasks.map(task => (
+              <TaskCard key={task.id} task={task} showActions />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Completed Tasks (Waiting Verification) */}
+      {completedTasks.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-xl text-[oklch(0.75_0.20_60)] flex items-center gap-2">
+            <CheckCircle className="w-5 h-5" />
+            Waiting Verification ({completedTasks.length})
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {completedTasks.map(task => (
+              <TaskCard key={task.id} task={task} showActions />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Verified Tasks */}
+      {verifiedTasks.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-xl text-primary flex items-center gap-2">
+            <CheckCircle className="w-5 h-5" />
+            Verified ({verifiedTasks.length})
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {verifiedTasks.map(task => (
+              <TaskCard key={task.id} task={task} showActions={false} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Proof Submission Dialog */}
       <Dialog open={showProofDialog} onOpenChange={setShowProofDialog}>
         <DialogContent className="pixel-border bg-card max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-primary">Submit Task Proof</DialogTitle>
+            <DialogTitle>Submit Proof for: {selectedTask?.title}</DialogTitle>
           </DialogHeader>
-          
           <div className="space-y-4">
-            {selectedTask && (
-              <div className="p-3 bg-card border-2 border-border rounded">
-                <p className="font-bold text-sm text-primary">{selectedTask.title}</p>
-                <p className="text-xs text-muted-foreground mt-1">{selectedTask.description}</p>
-              </div>
-            )}
-
-            {/* Image Upload */}
-            <div className="space-y-2">
-              <label className="block text-sm font-bold text-primary">
-                <Upload className="w-4 h-4 inline mr-2" />
-                Upload Photo (Optional)
-              </label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageSelect}
-                className="w-full text-xs"
-              />
-              {previewUrl && (
-                <img src={previewUrl} alt="Preview" className="w-full h-32 object-cover border-2 border-border rounded" />
-              )}
-            </div>
-
-            {/* Comment */}
-            <div className="space-y-2">
-              <label className="block text-sm font-bold text-primary">
-                <MessageSquare className="w-4 h-4 inline mr-2" />
-                Comment (Optional)
-              </label>
+            <div>
+              <label className="text-sm font-medium">Comment (optional)</label>
               <textarea
                 value={proofComment}
                 onChange={(e) => setProofComment(e.target.value)}
-                placeholder="Describe what you did..."
-                className="w-full p-2 text-xs bg-background border-2 border-border rounded pixel-border"
+                placeholder="Add a comment about your task completion..."
+                className="w-full mt-2 p-2 border rounded bg-background text-foreground"
                 rows={3}
               />
             </div>
 
-            {/* Buttons */}
-            <div className="flex gap-2 pt-4">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => setShowProofDialog(false)}
-              >
-                Cancel
-              </Button>
+            <div>
+              <label className="text-sm font-medium">Upload Proof Image (optional)</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageSelect}
+                className="w-full mt-2"
+              />
+              {previewUrl && (
+                <img src={previewUrl} alt="Preview" className="mt-2 max-w-full h-auto rounded" />
+              )}
+            </div>
+
+            <div className="flex gap-2">
               <Button
                 variant="default"
-                className="flex-1"
                 onClick={handleSubmitProof}
                 disabled={submitProofMutation.isPending}
+                className="flex-1"
               >
-                {submitProofMutation.isPending ? "Submitting..." : "Submit Proof"}
+                <Upload className="w-4 h-4 mr-2" />
+                Submit Proof
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setShowProofDialog(false)}
+                className="flex-1"
+              >
+                Cancel
               </Button>
             </div>
           </div>
         </DialogContent>
       </Dialog>
-    </Layout>
+    </div>
   );
 }

@@ -191,7 +191,7 @@ function CoinsManagement() {
 
 // Settings Management Component
 function SettingsManagement() {
-  const auth = useAuth();
+  const { logout } = useAuth();
 
   return (
     <div className="space-y-4">
@@ -201,7 +201,7 @@ function SettingsManagement() {
       <Card className="pixel-border">
         <CardContent className="pt-6">
           <button
-            onClick={auth.logout}
+            onClick={logout}
             className="w-full px-4 py-2 bg-destructive text-destructive-foreground rounded hover:bg-destructive/90 transition-colors"
           >
             Log Out

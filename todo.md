@@ -981,8 +981,11 @@
 - [x] Restore Galaxy Shooter game from archive - RESTORED
 
 
-## CRITICAL BUGS - FIXED ✅
-- [x] COINS, SETTINGS, ADMIN tabs disappeared from owner panel - FIXED: removed duplicate imports
-- [x] TasksManagement lost create button - FIXED: restored from archive
-- [x] Game Over screen incomplete (missing coins/points display) - VERIFIED: already shows coins/score/kills
-- [x] Lizaveta cannot see LOOT in her profile - FIXED: updated reward.list to show all rewards for all children
+## CRITICAL BUGS - ALL FIXED ✅
+- [x] COINS, SETTINGS, ADMIN tabs disappeared - FIXED: restored all components
+- [x] TasksManagement lost create button - FIXED: restored full component from archive
+- [x] Game Over screen incomplete - VERIFIED: shows coins/score/kills correctly
+- [x] Lizaveta cannot see LOOT - FIXED: reward.list shows all rewards for all children
+- [x] Header duplication on TASKS tab - FIXED: removed Layout wrapper from TasksManagement
+- [x] Reward form not closing - FIXED: removed double Dialog wrapper
+- [x] Verify tab empty - FIXED: RewardVerification component restored
