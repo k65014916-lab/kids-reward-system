@@ -33,7 +33,7 @@ import { RewardVerification } from "./RewardVerification";
 import ParentProfile from "./ParentProfile";
 import ParentDashboard from "./ParentDashboard";
 import { RewardsManagement } from "./RewardsManagement";
-import { TasksManagement } from "./TasksManagement";
+import { ParentTasksManagement } from "./ParentTasksManagement";
 import { CoinsManagement } from "./CoinsManagement";
 import { SettingsManagement } from "./SettingsManagement";
 import { AdminManagement } from "./AdminManagement";
@@ -112,11 +112,7 @@ export default function ParentPanel() {
               <RewardsManagement />
             </TabsContent>
             <TabsContent value="tasks" className="space-y-6 p-4 md:p-8 m-0">
-              <div className="text-center py-12">
-                <h2 className="text-2xl font-bold mb-4">✓ MANAGE TASKS</h2>
-                <p className="text-muted-foreground mb-4">Tasks component is loading...</p>
-                <TasksManagement />
-              </div>
+              <ParentTasksManagement />
             </TabsContent>
             <TabsContent value="verify" className="space-y-6 p-4 md:p-8 m-0">
               <RewardVerification />

@@ -1,0 +1,361 @@
+import { useState } from "react";
+import { trpc } from "@/lib/trpc";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Plus, Trash2, Edit, ListTodo, AlertCircle } from "lucide-react";
+import { toast } from "sonner";
+
+export function ParentTasksManagement() {
+  const utils = trpc.useUtils();
+  const { data: children } = trpc.child.list.useQuery();
+  const { data: tasks, isLoading } = trpc.task.list.useQuery();
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [editingTask, setEditingTask] = useState<any>(null);
+  
+  // Form state for create
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [coinReward, setCoinReward] = useState("");
+  const [selectedChildId, setSelectedChildId] = useState<string>("");
+  const [taskType, setTaskType] = useState("normal");
+
+  // Form state for edit
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editCoinReward, setEditCoinReward] = useState("");
+
+  const createTaskMutation = trpc.task.create.useMutation({
+    onSuccess: () => {
+      toast.success("Task created successfully!");
+      setShowCreateDialog(false);
+      setTitle("");
+      setDescription("");
+      setCoinReward("");
+      setSelectedChildId("");
+      setTaskType("normal");
+      utils.task.list.invalidate();
+    },
+    onError: (error: any) => toast.error(error.message),
+  });
+
+  const updateTaskMutation = trpc.task.update.useMutation({
+    onSuccess: () => {
+      toast.success("Task updated successfully!");
+      setShowEditDialog(false);
+      setEditingTask(null);
+      utils.task.list.invalidate();
+    },
+    onError: (error: any) => toast.error(error.message),
+  });
+
+  const deleteTaskMutation = trpc.task.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Task deleted successfully!");
+      utils.task.list.invalidate();
+    },
+    onError: (error: any) => toast.error(error.message),
+  });
+
+  const handleCreateTask = () => {
+    if (!title || !coinReward || !selectedChildId) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+
+    createTaskMutation.mutate({
+      title,
+      description,
+      coinReward: parseInt(coinReward),
+      childId: parseInt(selectedChildId),
+      isHot: taskType === "hot",
+    });
+  };
+
+  const handleEditTask = () => {
+    if (!editTitle || !editCoinReward || !editingTask) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+
+    updateTaskMutation.mutate({
+      id: editingTask.id,
+      title: editTitle,
+      description: editDescription,
+      coinReward: parseInt(editCoinReward),
+    });
+  };
+
+  const openEditDialog = (task: any) => {
+    setEditingTask(task);
+    setEditTitle(task.title);
+    setEditDescription(task.description || "");
+    setEditCoinReward(task.coinReward.toString());
+    setShowEditDialog(true);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-muted-foreground">LOADING TASKS...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-primary flex items-center gap-2 mb-2">
+            <ListTodo className="w-6 h-6" />
+            ✓ MANAGE TASKS
+          </h2>
+          <p className="text-muted-foreground">Create and manage tasks for your children</p>
+        </div>
+        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+          <DialogTrigger asChild>
+            <Button className="gap-2">
+              <Plus className="w-4 h-4" />
+              Create Task
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="pixel-border max-h-[85vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Create New Task</DialogTitle>
+              <DialogDescription>
+                Add a new task for your children to complete
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="title">Task Title *</Label>
+                <Input
+                  id="title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g., Clean your room"
+                  className="mt-1"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Describe the task in detail..."
+                  className="mt-1"
+                  rows={3}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="child">Assign to Child *</Label>
+                <Select value={selectedChildId} onValueChange={setSelectedChildId}>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Select a child" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {children?.map((child) => (
+                      <SelectItem key={child.id} value={child.id.toString()}>
+                        {child.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="reward">Coin Reward *</Label>
+                <Input
+                  id="reward"
+                  type="number"
+                  min="1"
+                  value={coinReward}
+                  onChange={(e) => setCoinReward(e.target.value)}
+                  placeholder="10"
+                  className="mt-1"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="type">Task Type</Label>
+                <Select value={taskType} onValueChange={setTaskType}>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="normal">Normal</SelectItem>
+                    <SelectItem value="hot">🔥 Hot (Urgent)</SelectItem>
+                    <SelectItem value="bonus">⭐ Bonus</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setShowCreateDialog(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleCreateTask}
+                disabled={createTaskMutation.isPending}
+              >
+                {createTaskMutation.isPending ? "Creating..." : "Create Task"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Tasks List */}
+      {tasks && tasks.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {tasks.map((task) => {
+            const child = children?.find((c) => c.id === task.childId);
+            return (
+              <Card key={task.id} className="pixel-border">
+                <CardHeader>
+                  <div className="flex items-start justify-between gap-2">
+                    <CardTitle className="text-sm">{task.title}</CardTitle>
+                    <Badge variant="secondary">{task.coinReward} 🪙</Badge>
+                  </div>
+                  {child && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      For: {child.name}
+                    </p>
+                  )}
+                </CardHeader>
+                <CardContent>
+                  {task.description && (
+                    <p className="text-xs text-muted-foreground mb-3">
+                      {task.description}
+                    </p>
+                  )}
+                  <Badge variant="outline" className="text-xs">
+                    {task.status || "available"}
+                  </Badge>
+                </CardContent>
+                <div className="px-6 py-3 border-t border-border flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="flex-1 gap-1"
+                    onClick={() => openEditDialog(task)}
+                  >
+                    <Edit className="w-3 h-3" />
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    className="flex-1 gap-1"
+                    onClick={() => {
+                      if (confirm("Delete this task?")) {
+                        deleteTaskMutation.mutate({ id: task.id });
+                      }
+                    }}
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    Delete
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      ) : (
+        <Card className="pixel-border text-center py-12">
+          <CardContent>
+            <AlertCircle className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
+            <p className="text-muted-foreground">No tasks yet. Create one to get started!</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Edit Task Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="pixel-border max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Task</DialogTitle>
+          </DialogHeader>
+          {editingTask && (
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="edit-title">Task Title</Label>
+                <Input
+                  id="edit-title"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="edit-description">Description</Label>
+                <Textarea
+                  id="edit-description"
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  className="mt-1"
+                  rows={3}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="edit-reward">Coin Reward</Label>
+                <Input
+                  id="edit-reward"
+                  type="number"
+                  min="1"
+                  value={editCoinReward}
+                  onChange={(e) => setEditCoinReward(e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowEditDialog(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleEditTask}
+              disabled={updateTaskMutation.isPending}
+            >
+              {updateTaskMutation.isPending ? "Updating..." : "Update Task"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
