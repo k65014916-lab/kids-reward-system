@@ -1,0 +1,24 @@
+{
+  "query": "SELECT id, name, email, status, role FROM users WHERE name LIKE '%Лиза%' OR email LIKE '%liza%' OR email LIKE '%lisa%' LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, name, email, status, role FROM users WHERE name LIKE '%Лиза%' OR email LIKE '%liza%' OR email LIKE '%lisa%' LIMIT 5;",
+  "rows": [
+    {
+      "id": "2",
+      "name": "Лиза",
+      "email": "undinestail@gmail.com",
+      "status": "parent",
+      "role": "user"
+    },
+    {
+      "id": "332640",
+      "name": "Лизавета Клусковская",
+      "email": "absurdodia@gmail.com",
+      "status": "parent",
+      "role": "user"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\temail\tstatus\trole\n2\tЛиза\tundinestail@gmail.com\tparent\tuser\n332640\tЛизавета Клусковская\tabsurdodia@gmail.com\tparent\tuser\n",
+  "stderr": "",
+  "execution_time_ms": 54
+}

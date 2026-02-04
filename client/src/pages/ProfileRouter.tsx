@@ -10,6 +10,7 @@ import ParentProfile from "./ParentProfile";
 import ParentDashboard from "./ParentDashboard";
 import { RewardsManagement } from "./RewardsManagement";
 import { RewardVerification } from "./RewardVerification";
+import { TasksManagement } from "./TasksManagement";
 import ChildProfile from "./ChildProfile";
 
 /**
@@ -18,7 +19,14 @@ import ChildProfile from "./ChildProfile";
  */
 export default function ProfileRouter() {
   const { user, loading } = useAuth();
+  const { data: ownerInfo, isLoading: ownerLoading } = trpc.system.getOwnerInfo.useQuery(undefined, {
+    enabled: !!user,
+  });
   const [activeTab, setActiveTab] = useState("dashboard");
+  const isOwner = ownerInfo?.isOwner ?? false;
+  
+  console.log('🔵 ProfileRouter activeTab:', activeTab);
+  console.log('🔵 TasksManagement imported:', TasksManagement);
 
   if (loading) {
     return (
@@ -63,9 +71,9 @@ export default function ProfileRouter() {
                 <SelectItem value="rewards">🎁 REWARDS</SelectItem>
                 <SelectItem value="tasks">✓ TASKS</SelectItem>
                 <SelectItem value="verify">✔️ VERIFY</SelectItem>
-                <SelectItem value="settings">⚙️ SETTINGS</SelectItem>
-                {user?.role === 'admin' && <SelectItem value="coins">💰 COINS</SelectItem>}
-                {user?.role === 'admin' && <SelectItem value="admin">👨‍💼 ADMIN</SelectItem>}
+                {isOwner && <SelectItem value="settings">⚙️ SETTINGS</SelectItem>}
+                {isOwner && <SelectItem value="coins">💰 COINS</SelectItem>}
+                {isOwner && <SelectItem value="admin">👨‍💼 ADMIN</SelectItem>}
               </SelectContent>
             </Select>
           </div>
@@ -79,25 +87,45 @@ export default function ProfileRouter() {
                 <TabsTrigger value="rewards" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">REWARDS</TabsTrigger>
                 <TabsTrigger value="tasks" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">TASKS</TabsTrigger>
                 <TabsTrigger value="verify" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">VERIFY</TabsTrigger>
-                <TabsTrigger value="settings" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">SETTINGS</TabsTrigger>
-                {user?.role === 'admin' && <TabsTrigger value="coins" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">COINS</TabsTrigger>}
-                {user?.role === 'admin' && <TabsTrigger value="admin" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">ADMIN</TabsTrigger>}
+                {isOwner && <TabsTrigger value="settings" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">SETTINGS</TabsTrigger>}
+                {isOwner && <TabsTrigger value="coins" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">COINS</TabsTrigger>}
+                {isOwner && <TabsTrigger value="admin" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">ADMIN</TabsTrigger>}
               </TabsList>
             </Tabs>
           </div>
 
-          {/* Content - Scrollable */}
+          {/* Content - Scrollable with TabsContent */}
           <div className="flex-1 overflow-y-auto">
-            <div className="space-y-6 p-4 md:p-8">
-              {activeTab === "dashboard" && <ParentDashboard />}
-              {activeTab === "profile" && <ParentProfile />}
-              {activeTab === "rewards" && <RewardsManagement />}
-              {activeTab === "tasks" && <TasksManagement />}
-              {activeTab === "verify" && <RewardVerification />}
-            {activeTab === "settings" && <SettingsManagement />}
-            {activeTab === "coins" && user?.role === 'admin' && <CoinsManagement />}
-            {activeTab === "admin" && user?.role === 'admin' && <AdminManagement />}
-            </div>
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <TabsContent value="dashboard" className="space-y-6 p-4 md:p-8 m-0">
+                <ParentDashboard />
+              </TabsContent>
+              <TabsContent value="profile" className="space-y-6 p-4 md:p-8 m-0">
+                <ParentProfile />
+              </TabsContent>
+              <TabsContent value="rewards" className="space-y-6 p-4 md:p-8 m-0">
+                <RewardsManagement />
+              </TabsContent>
+              <TabsContent value="tasks" className="space-y-6 p-4 md:p-8 m-0">
+                <TasksManagement />
+              </TabsContent>
+              <TabsContent value="verify" className="space-y-6 p-4 md:p-8 m-0">
+                <RewardVerification />
+              </TabsContent>
+              <TabsContent value="settings" className="space-y-6 p-4 md:p-8 m-0">
+                <SettingsManagement />
+              </TabsContent>
+              {user?.role === 'admin' && (
+                <TabsContent value="coins" className="space-y-6 p-4 md:p-8 m-0">
+                  <CoinsManagement />
+                </TabsContent>
+              )}
+              {user?.role === 'admin' && (
+                <TabsContent value="admin" className="space-y-6 p-4 md:p-8 m-0">
+                  <AdminManagement />
+                </TabsContent>
+              )}
+            </Tabs>
           </div>
         </div>
       </Layout>
@@ -129,28 +157,7 @@ export default function ProfileRouter() {
   );
 }
 
-// Tasks Management Component
-function TasksManagement() {
-  const { data: tasks } = trpc.task.list.useQuery();
-  const utils = trpc.useUtils();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const createTaskMutation = trpc.task.create.useMutation({
-    onSuccess: () => {
-      utils.task.list.invalidate();
-      setIsDialogOpen(false);
-    },
-  });
-
-  return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h2 className="text-lg md:text-xl text-primary">✓ TASKS</h2>
-      </div>
-      <p className="text-sm text-muted-foreground">Task management coming soon</p>
-    </div>
-  );
-}
 
 // Coins Management Component
 function CoinsManagement() {
@@ -173,9 +180,11 @@ function CoinsManagement() {
   );
 }
 
+
+
 // Settings Management Component
 function SettingsManagement() {
-  const { logout } = useAuth();
+  const auth = useAuth();
 
   return (
     <div className="space-y-4">
@@ -185,7 +194,7 @@ function SettingsManagement() {
       <Card className="pixel-border">
         <CardContent className="pt-6">
           <button
-            onClick={logout}
+            onClick={auth.logout}
             className="w-full px-4 py-2 bg-destructive text-destructive-foreground rounded hover:bg-destructive/90 transition-colors"
           >
             Log Out

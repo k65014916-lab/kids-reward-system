@@ -21,6 +21,15 @@ const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
 
 export const appRouter = router({
   system: systemRouter,
+  test: router({
+    parentCheck: protectedProcedure.query(async ({ ctx }) => {
+      console.log('[test.parentCheck] User:', ctx.user.id, ctx.user.name, ctx.user.status);
+      const parent = await db.getParentByUserId(ctx.user.id);
+      console.log('[test.parentCheck] Parent:', parent?.id, parent?.name);
+      return { userId: ctx.user.id, parentId: parent?.id, parentName: parent?.name };
+    }),
+  }),
+
   auth: router({
     me: publicProcedure.query(async opts => {
       const user = opts.ctx.user;
@@ -291,15 +300,22 @@ export const appRouter = router({
         return { success: true, claimId: claim.id };
       }),
 
-    approveClaim: adminProcedure
+    approveClaim: protectedProcedure
       .input(z.object({ claimId: z.number() }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         const claim = await db.getRewardClaimById(input.claimId);
         if (!claim) throw new TRPCError({ code: 'NOT_FOUND' });
         if (claim.status !== 'pending') throw new TRPCError({ code: 'BAD_REQUEST', message: 'Claim is not pending' });
 
+        // Verify parent owns this claim (via child)
         const child = await db.getChildById(claim.childId);
         if (!child) throw new TRPCError({ code: 'NOT_FOUND' });
+        
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
+        
+        const rel = await db.getParentChildRelationship(parent.id, child.id);
+        if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'You do not own this child' });
 
         const newBalance = child.coinBalance - claim.coinsCost;
         await db.updateChildBalance(claim.childId, newBalance);
@@ -320,12 +336,22 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    rejectClaim: adminProcedure
+    rejectClaim: protectedProcedure
       .input(z.object({ claimId: z.number() }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         const claim = await db.getRewardClaimById(input.claimId);
         if (!claim) throw new TRPCError({ code: 'NOT_FOUND' });
         if (claim.status !== 'pending') throw new TRPCError({ code: 'BAD_REQUEST', message: 'Claim is not pending' });
+
+        // Verify parent owns this claim (via child)
+        const child = await db.getChildById(claim.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND' });
+        
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
+        
+        const rel = await db.getParentChildRelationship(parent.id, child.id);
+        if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'You do not own this child' });
 
         await db.updateRewardClaim(input.claimId, {
           status: 'rejected',
@@ -334,7 +360,7 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    listPendingClaims: adminProcedure
+    listPendingClaims: protectedProcedure
       .query(async ({ ctx }) => {
         if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
         const parent = await db.getParentByUserId(ctx.user.id);
@@ -356,7 +382,8 @@ export const appRouter = router({
       if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
       const parent = await db.getParentByUserId(ctx.user.id);
       if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
-      return await db.getTasksByParentId(parent.id);
+      const tasks = await db.getTasksByParentId(parent.id);
+      return tasks;
     }),
 
     listByChild: protectedProcedure
@@ -555,14 +582,22 @@ export const appRouter = router({
       return allProofs;
     }),
 
-    verify: adminProcedure
+    verify: protectedProcedure
       .input(z.object({
         taskId: z.number(),
         approved: z.boolean(),
       }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         const task = await db.getTaskById(input.taskId);
         if (!task) throw new TRPCError({ code: 'NOT_FOUND', message: 'Task not found' });
+        
+        // Verify parent owns this task
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
+        
+        if (task.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'You do not own this task' });
+        }
         
         // Check if there's a submitted proof for this task
         const proofs = await db.getTaskProofsByTask(input.taskId);

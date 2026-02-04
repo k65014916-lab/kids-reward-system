@@ -11,8 +11,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Dialog,
-  DialogContent,
   DialogHeader,
   DialogTitle,
   DialogClose,
@@ -178,20 +176,19 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
   const isSubmitting = isLoading || createMutation.isPending || updateMutation.isPending;
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-purple-900/40 to-pink-900/40 border-purple-500/30">
-        <DialogHeader className="flex flex-row items-center justify-between">
-          <DialogTitle className="text-2xl font-bold text-purple-300">
-            {editingReward ? "Edit Reward" : "Create New Reward"}
-          </DialogTitle>
-          <DialogClose asChild>
-            <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
-              <X size={20} />
-            </Button>
-          </DialogClose>
-        </DialogHeader>
+    <div className="space-y-4">
+      <div className="flex flex-row items-center justify-between mb-4">
+        <h2 className="text-2xl font-bold text-purple-300">
+          {editingReward ? "Edit Reward" : "Create New Reward"}
+        </h2>
+        <DialogClose asChild>
+          <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
+            <X size={20} />
+          </Button>
+        </DialogClose>
+      </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4">
           {/* Child Selection */}
           <div>
             <Label htmlFor="childId" className="text-purple-300 font-semibold">
@@ -389,7 +386,6 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
             </Button>
           </div>
         </form>
-      </DialogContent>
-    </Dialog>
+    </div>
   );
 }

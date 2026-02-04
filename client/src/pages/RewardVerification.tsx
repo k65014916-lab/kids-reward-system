@@ -8,34 +8,44 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function RewardVerification() {
   const utils = trpc.useUtils();
-  const { data: pendingClaims, isLoading: claimsLoading } = trpc.reward.listPendingClaims.useQuery();
-  const { data: pendingProofs, isLoading: proofsLoading } = trpc.task.getPendingProofs.useQuery();
+  // Use parent-specific endpoints that filter by current parent
+  const { data: pendingClaims, isLoading: claimsLoading, error: claimsError } = trpc.reward.listPendingClaims.useQuery();
+  const { data: pendingProofs, isLoading: proofsLoading, error: proofsError } = trpc.task.getPendingProofs.useQuery();
   const { data: rewards } = trpc.reward.list.useQuery();
   const { data: children } = trpc.child.list.useQuery();
   const { data: tasks } = trpc.task.list.useQuery();
 
   const approveMutation = trpc.reward.approveClaim.useMutation({
     onSuccess: () => {
-      toast.success("Reward claim approved!");
+      toast.success("✅ Reward claim approved!");
       utils.reward.listPendingClaims.invalidate();
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error) => {
+      console.error('Approve error:', error);
+      toast.error(`❌ Error: ${error.message}`);
+    },
   });
 
   const rejectMutation = trpc.reward.rejectClaim.useMutation({
     onSuccess: () => {
-      toast.success("Reward claim rejected!");
+      toast.success("✅ Reward claim rejected!");
       utils.reward.listPendingClaims.invalidate();
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error) => {
+      console.error('Reject error:', error);
+      toast.error(`❌ Error: ${error.message}`);
+    },
   });
 
   const verifyTaskMutation = trpc.task.verify.useMutation({
     onSuccess: () => {
-      toast.success("Task verified!");
-      utils.task.listPendingProofs.invalidate();
+      toast.success("✅ Task verified!");
+      utils.task.getPendingProofs.invalidate();
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error) => {
+      console.error('Verify error:', error);
+      toast.error(`❌ Error: ${error.message}`);
+    },
   });
 
   const getRewardTitle = (rewardId: number) => {
@@ -52,10 +62,25 @@ export function RewardVerification() {
 
   const isLoading = claimsLoading || proofsLoading;
 
+  // Show errors if endpoints fail
+  if (claimsError || proofsError) {
+    return (
+      <Card className="pixel-border border-destructive/50 bg-destructive/5">
+        <CardContent className="pt-6">
+          <p className="text-destructive text-sm">
+            ❌ Error loading pending items:
+            {claimsError && <div>{claimsError.message}</div>}
+            {proofsError && <div>{proofsError.message}</div>}
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
   if (isLoading) {
     return (
       <div className="text-center py-12">
-        <p className="text-muted-foreground">Loading pending items...</p>
+        <p className="text-muted-foreground">⏳ Loading pending items...</p>
       </div>
     );
   }

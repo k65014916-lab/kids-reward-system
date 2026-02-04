@@ -1,9 +1,9 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -33,6 +33,7 @@ import { RewardVerification } from "./RewardVerification";
 import ParentProfile from "./ParentProfile";
 import ParentDashboard from "./ParentDashboard";
 import { RewardsManagement } from "./RewardsManagement";
+import { TasksManagement } from "./TasksManagement";
 
 export default function ParentPanel() {
   const { user, logout } = useAuth();
@@ -40,8 +41,8 @@ export default function ParentPanel() {
   const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
   const [activeTab, setActiveTab] = useState("dashboard");
 
-  // Redirect if not admin
-  if (user?.role !== "admin") {
+  // Redirect if not parent
+  if (user?.status !== "parent") {
     return (
       <Layout>
         <Card className="pixel-border text-center py-12">
@@ -72,41 +73,46 @@ export default function ParentPanel() {
               <SelectItem value="rewards">🎁 REWARDS</SelectItem>
               <SelectItem value="tasks">✓ TASKS</SelectItem>
               <SelectItem value="verify">✔️ VERIFY</SelectItem>
-              <SelectItem value="coins">💰 COINS</SelectItem>
-              <SelectItem value="settings">⚙️ SETTINGS</SelectItem>
-              {user?.role === 'admin' && <SelectItem value="admin">👨‍💼 ADMIN</SelectItem>}
             </SelectContent>
           </Select>
         </div>
 
         {/* Desktop Tabs - Sticky */}
-        <div className="hidden md:flex flex-shrink-0 sticky top-0 z-50 bg-background border-b border-border overflow-hidden">
+        <div className="hidden md:flex flex-shrink-0 sticky top-0 z-50 bg-background border-b border-border">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-8">
-              <TabsTrigger value="dashboard" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">DASHBOARD</TabsTrigger>
-              <TabsTrigger value="profile" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">PROFILE</TabsTrigger>
-              <TabsTrigger value="rewards" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">REWARDS</TabsTrigger>
-              <TabsTrigger value="tasks" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">TASKS</TabsTrigger>
-              <TabsTrigger value="verify" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">VERIFY</TabsTrigger>
-              <TabsTrigger value="coins" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">COINS</TabsTrigger>
-              <TabsTrigger value="settings" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">SETTINGS</TabsTrigger>
-              {user?.role === 'admin' && <TabsTrigger value="admin" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">ADMIN</TabsTrigger>}
+            <TabsList className="grid w-full grid-cols-5 rounded-none">
+              <TabsTrigger value="dashboard" className="text-xs md:text-sm rounded-none">DASHBOARD</TabsTrigger>
+              <TabsTrigger value="profile" className="text-xs md:text-sm rounded-none">PROFILE</TabsTrigger>
+              <TabsTrigger value="rewards" className="text-xs md:text-sm rounded-none">REWARDS</TabsTrigger>
+              <TabsTrigger value="tasks" className="text-xs md:text-sm rounded-none">TASKS</TabsTrigger>
+              <TabsTrigger value="verify" className="text-xs md:text-sm rounded-none">VERIFY</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
 
-        {/* Content - Scrollable */}
+        {/* Content - Scrollable with TabsContent */}
         <div className="flex-1 overflow-y-auto">
-          <div className="space-y-6 p-4 md:p-8">
-            {activeTab === "dashboard" && <ParentDashboard />}
-            {activeTab === "profile" && <ParentProfile />}
-            {activeTab === "rewards" && <RewardsManagement />}
-            {activeTab === "tasks" && <TasksManagement />}
-            {activeTab === "verify" && <RewardVerification />}
-            {activeTab === "coins" && <CoinsManagement />}
-            {activeTab === "settings" && <SettingsManagement />}
-            {activeTab === "admin" && user?.role === 'admin' && <AdminManagement />}
-          </div>
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsContent value="dashboard" className="space-y-6 p-4 md:p-8 m-0">
+              <ParentDashboard />
+            </TabsContent>
+            <TabsContent value="profile" className="space-y-6 p-4 md:p-8 m-0">
+              <ParentProfile />
+            </TabsContent>
+            <TabsContent value="rewards" className="space-y-6 p-4 md:p-8 m-0">
+              <RewardsManagement />
+            </TabsContent>
+            <TabsContent value="tasks" className="space-y-6 p-4 md:p-8 m-0">
+              <div className="text-center py-12">
+                <h2 className="text-2xl font-bold mb-4">✓ MANAGE TASKS</h2>
+                <p className="text-muted-foreground mb-4">Tasks component is loading...</p>
+                <TasksManagement />
+              </div>
+            </TabsContent>
+            <TabsContent value="verify" className="space-y-6 p-4 md:p-8 m-0">
+              <RewardVerification />
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </Layout>
@@ -114,211 +120,7 @@ export default function ParentPanel() {
 }
 
 // Rewards Management imported from separate file
-
-// Tasks Management Component
-function TasksManagement() {
-  const { data: tasks } = trpc.task.list.useQuery();
-  const { data: children } = trpc.child.list.useQuery();
-  const utils = trpc.useUtils();
-  const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
-  const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
-  const [selectedQuickTask, setSelectedQuickTask] = useState<{ title: string; description: string; reward: number } | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const filteredTasks = selectedChildId ? tasks?.filter(t => t.childId === selectedChildId) : tasks;
-
-  const [editingTask, setEditingTask] = useState<any>(null);
-  const [editTaskOpen, setEditTaskOpen] = useState(false);
-
-  const deleteTaskMutation = trpc.task.delete.useMutation({
-    onSuccess: () => {
-      toast.success("Task deleted!");
-      utils.task.list.invalidate();
-    },
-    onError: (error) => toast.error(error.message),
-  });
-
-  const updateTaskMutation = trpc.task.update.useMutation({
-    onSuccess: () => {
-      toast.success("Task updated!");
-      utils.task.list.invalidate();
-      setEditTaskOpen(false);
-      setEditingTask(null);
-    },
-    onError: (error) => toast.error(error.message),
-  });
-
-  const createQuickTaskMutation = trpc.task.create.useMutation({
-    onSuccess: () => {
-      toast.success("Quick task created!");
-      utils.task.list.invalidate();
-    },
-    onError: (error) => toast.error(error.message),
-  });
-
-  const quickTasks = [
-    { title: "Wake Up On Time", description: "Wake up before 7 AM", reward: 30 },
-    { title: "Brush Teeth", description: "Brush teeth morning and evening", reward: 10 },
-    { title: "Do Homework", description: "Complete all homework assignments", reward: 50 },
-    { title: "Clean Room", description: "Keep your room clean and organized", reward: 25 },
-  ];
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-0">
-        <h2 className="text-lg md:text-xl text-primary">MANAGE TASKS</h2>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="pixel-button text-xs md:text-sm px-2 md:px-4 py-1 md:py-2 h-auto md:h-auto">
-              <Plus className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
-              <span className="hidden md:inline">ADD TASK</span>
-              <span className="md:hidden">+</span>
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Create New Task</DialogTitle>
-            </DialogHeader>
-            <TaskForm 
-              onSuccess={() => {
-                utils.task.list.invalidate();
-                setIsDialogOpen(false);
-                setSelectedQuickTask(null);
-              }} 
-              initialQuickTask={selectedQuickTask}
-            />
-          </DialogContent>
-        </Dialog>
-      </div>
-
-      {/* Quick Mandatory Tasks */}
-      <Card className="pixel-border border-primary/50 bg-primary/5">
-        <CardHeader>
-          <CardTitle className="text-sm">⚡ QUICK MANDATORY TASKS</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            {quickTasks.map((task) => (
-              <Button
-                key={task.title}
-                variant="outline"
-                size="sm"
-                className="justify-start text-left h-auto py-2 px-3"
-                onClick={() => {
-                  setSelectedQuickTask(task);
-                  setIsDialogOpen(true);
-                }}
-                disabled={createQuickTaskMutation.isPending}
-              >
-                <Plus className="w-3 h-3 mr-2 flex-shrink-0" />
-                <div className="flex-1">
-                  <div className="font-semibold text-xs">{task.title}</div>
-                  <div className="text-xs text-muted-foreground">{task.reward} coins</div>
-                </div>
-              </Button>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Child Filter */}
-      {children && children.length > 0 && (
-        <Card className="pixel-border">
-          <CardContent className="pt-6">
-            <Label>Filter by Child</Label>
-            <Select value={selectedChildId?.toString() || "all"} onValueChange={(v) => setSelectedChildId(v === "all" ? null : Number(v))}>
-              <SelectTrigger>
-                <SelectValue placeholder="All children" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All children</SelectItem>
-                {children.map((child) => (
-                  <SelectItem key={child.id} value={child.id.toString()}>
-                    {child.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* All Tasks */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3 lg:gap-4">
-        {filteredTasks?.map((task) => (
-          <Card key={task.id} className="pixel-border p-2 md:p-4">
-            <CardHeader className="p-0 md:p-2 mb-2 md:mb-3">
-              <CardTitle className="text-xs md:text-sm line-clamp-2">{task.title}</CardTitle>
-              <Badge variant="outline" className="text-xs mt-1 w-fit">{task.status}</Badge>
-            </CardHeader>
-            <CardContent className="p-0 md:p-2 space-y-2 md:space-y-3">
-              {task.imageUrl && (
-                <img src={task.imageUrl} alt={task.title} className="w-full h-16 md:h-32 object-cover rounded border border-border" />
-              )}
-              {task.description && (
-                <p className="text-xs text-muted-foreground line-clamp-2 md:line-clamp-none">{task.description}</p>
-              )}
-              <div className="flex items-center justify-between text-xs">
-                <span>Reward:</span>
-                <div className="coin-display flex items-center gap-1">
-                  <Coins className="w-3 h-3 md:w-4 md:h-4" />
-                  {task.coinReward}
-                </div>
-              </div>
-              {task.taskLink && (
-                <a href={task.taskLink} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline block truncate">
-                  Link
-                </a>
-              )}
-              <div className="flex flex-col md:flex-row gap-1 md:gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-xs px-1 md:px-2 py-1 md:py-2 h-auto flex-1"
-                  onClick={() => {
-                    setEditingTask(task);
-                    setEditTaskOpen(true);
-                  }}
-                >
-                  <Edit className="w-2 h-2 md:w-3 md:h-3 mr-0.5 md:mr-1" />
-                  <span className="hidden md:inline">EDIT</span>
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  className="text-xs px-1 md:px-2 py-1 md:py-2 h-auto flex-1"
-                  onClick={() => deleteTaskMutation.mutate({ id: task.id })}
-                  disabled={deleteTaskMutation.isPending}
-                >
-                  <Trash2 className="w-2 h-2 md:w-3 md:h-3 mr-0.5 md:mr-1" />
-                  <span className="hidden md:inline">DELETE</span>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {/* Edit Task Dialog */}
-      <Dialog open={editTaskOpen} onOpenChange={setEditTaskOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit Task</DialogTitle>
-          </DialogHeader>
-          {editingTask && (
-            <EditTaskForm
-              task={editingTask}
-              onSuccess={() => {
-                utils.task.list.invalidate();
-                setEditTaskOpen(false);
-                setEditingTask(null);
-              }}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-}
+// Tasks Management imported from separate file
 
 // Edit Task Form Component
 function EditTaskForm({ task, onSuccess }: { task: any; onSuccess: () => void }) {
@@ -415,32 +217,23 @@ function EditTaskForm({ task, onSuccess }: { task: any; onSuccess: () => void })
         <Label htmlFor="useCustomSound" className="cursor-pointer">Custom Sound</Label>
       </div>
       {useCustomSound && (
-        <div className="space-y-2 p-2 border border-border rounded bg-blue-500/5">
-          <div>
-            <Label>Upload Sound File</Label>
-            <input
-              type="file"
-              accept="audio/*"
-              onChange={(e) => setSoundFile(e.target.files?.[0] || null)}
-              className="w-full"
-            />
-          </div>
-          <div>
-            <Label>Or enter Sound URL</Label>
-            <Input
-              type="url"
-              value={customSoundUrl}
-              onChange={(e) => setCustomSoundUrl(e.target.value)}
-              placeholder="https://example.com/sound.mp3"
-            />
-          </div>
-          {(customSoundUrl || soundFile) && (
-            <audio controls className="w-full" src={soundFile ? URL.createObjectURL(soundFile) : customSoundUrl} />
-          )}
+        <div>
+          <Label>Sound URL or Upload</Label>
+          <Input
+            value={customSoundUrl}
+            onChange={(e) => setCustomSoundUrl(e.target.value)}
+            placeholder="https://example.com/sound.mp3"
+          />
+          <Input
+            type="file"
+            accept="audio/*"
+            onChange={(e) => setSoundFile(e.target.files?.[0] || null)}
+            className="mt-2"
+          />
         </div>
       )}
-      <Button type="submit" className="w-full" disabled={updateTaskMutation.isPending}>
-        {updateTaskMutation.isPending ? "Updating..." : "Update Task"}
+      <Button type="submit" disabled={updateTaskMutation.isPending} className="w-full">
+        {updateTaskMutation.isPending ? 'Updating...' : 'UPDATE TASK'}
       </Button>
     </form>
   );
@@ -448,62 +241,84 @@ function EditTaskForm({ task, onSuccess }: { task: any; onSuccess: () => void })
 
 // Task Form Component
 function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSuccess: () => void; initialChildId?: number; initialQuickTask?: { title: string; description: string; reward: number } | null }) {
+  const [childId, setChildId] = useState(initialChildId.toString());
   const [title, setTitle] = useState(initialQuickTask?.title || "");
   const [description, setDescription] = useState(initialQuickTask?.description || "");
-  const [coinReward, setCoinReward] = useState(initialQuickTask?.reward.toString() || "10");
+  const [coinReward, setCoinReward] = useState(initialQuickTask?.reward.toString() || "");
   const [imageUrl, setImageUrl] = useState("");
   const [taskLink, setTaskLink] = useState("");
-  const [selectedChildId, setSelectedChildId] = useState<number>(initialChildId);
   const [isHot, setIsHot] = useState(false);
   const [useCustomSound, setUseCustomSound] = useState(false);
   const [customSoundUrl, setCustomSoundUrl] = useState("");
   const [soundFile, setSoundFile] = useState<File | null>(null);
-  
+
   const { data: children } = trpc.child.list.useQuery();
+  const utils = trpc.useUtils();
 
   const createTaskMutation = trpc.task.create.useMutation({
     onSuccess: () => {
       toast.success("Task created!");
       setTitle("");
       setDescription("");
-      setCoinReward("10");
+      setCoinReward("");
       setImageUrl("");
       setTaskLink("");
       setIsHot(false);
       setUseCustomSound(false);
       setCustomSoundUrl("");
       setSoundFile(null);
+      utils.task.list.invalidate();
       onSuccess();
     },
     onError: (error) => toast.error(error.message),
   });
 
-  const handleSoundFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("File size must be less than 5MB");
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!childId || !title || !coinReward) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+
+    let finalSoundUrl = useCustomSound ? customSoundUrl : undefined;
+    
+    // Upload sound file if selected
+    if (soundFile && useCustomSound) {
+      const formData = new FormData();
+      formData.append('file', soundFile);
+      try {
+        const response = await fetch('/api/upload/sound', {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await response.json();
+        finalSoundUrl = data.url;
+      } catch (error) {
+        toast.error('Failed to upload sound file');
         return;
       }
-      setSoundFile(file);
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setCustomSoundUrl(event.target?.result as string);
-      };
-      reader.readAsDataURL(file);
     }
+    
+    createTaskMutation.mutate({
+      childId: parseInt(childId),
+      title,
+      description: description || undefined,
+      coinReward: parseInt(coinReward),
+      imageUrl: imageUrl || undefined,
+      taskLink: taskLink || undefined,
+      isHot,
+      customSoundUrl: finalSoundUrl,
+    });
   };
 
   return (
-    <div className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <Label>Assign to Child *</Label>
-        <Select 
-          value={selectedChildId?.toString() || ""} 
-          onValueChange={(v) => setSelectedChildId(Number(v))}
-        >
+        <Label>Child *</Label>
+        <Select value={childId} onValueChange={setChildId}>
           <SelectTrigger>
-            <SelectValue placeholder="Select child..." />
+            <SelectValue placeholder="Select a child" />
           </SelectTrigger>
           <SelectContent>
             {children?.map((child) => (
@@ -515,730 +330,62 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
         </Select>
       </div>
       <div>
-        <Label>Task Title</Label>
-        <Input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Enter task title"
-        />
+        <Label>Title *</Label>
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Task title" />
       </div>
       <div>
         <Label>Description</Label>
-        <Textarea
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="Enter task description"
-        />
+        <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Task description" />
       </div>
       <div>
-        <Label>Coin Reward</Label>
-        <Input
-          type="number"
-          value={coinReward}
-          onChange={(e) => setCoinReward(e.target.value)}
-          placeholder="Enter coin reward"
-        />
+        <Label>Coin Reward *</Label>
+        <Input type="number" value={coinReward} onChange={(e) => setCoinReward(e.target.value)} placeholder="100" min="1" />
       </div>
       <div>
-        <Label>Image URL (optional)</Label>
-        <Input
-          type="url"
-          value={imageUrl}
-          onChange={(e) => setImageUrl(e.target.value)}
-          placeholder="https://example.com/image.jpg"
-        />
-        {imageUrl && (
-          <img src={imageUrl} alt="Preview" className="w-full h-32 object-cover rounded mt-2 border border-border" />
-        )}
+        <Label>Image URL</Label>
+        <Input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://example.com/image.jpg" />
       </div>
       <div>
-        <Label>Task Link (optional)</Label>
-        <Input
-          type="url"
-          value={taskLink}
-          onChange={(e) => setTaskLink(e.target.value)}
-          placeholder="https://example.com/task-details"
-        />
+        <Label>Task Link</Label>
+        <Input value={taskLink} onChange={(e) => setTaskLink(e.target.value)} placeholder="https://example.com" />
       </div>
-      <div className="flex items-center gap-2 p-3 border border-border rounded bg-orange-500/10">
+      <div className="flex items-center gap-2">
         <input
           type="checkbox"
           id="isHot"
           checked={isHot}
           onChange={(e) => setIsHot(e.target.checked)}
-          className="w-4 h-4 cursor-pointer"
         />
-        <Label htmlFor="isHot" className="cursor-pointer flex items-center gap-2">
-          🔥 Hot Task (Urgent & Bonus Reward)
-        </Label>
+        <Label htmlFor="isHot" className="cursor-pointer">Hot Task (Urgent)</Label>
       </div>
-      <div className="flex items-center gap-2 p-3 border border-border rounded bg-blue-500/10">
+      <div className="flex items-center gap-2">
         <input
           type="checkbox"
           id="useCustomSound"
           checked={useCustomSound}
           onChange={(e) => setUseCustomSound(e.target.checked)}
-          className="w-4 h-4 cursor-pointer"
         />
-        <Label htmlFor="useCustomSound" className="cursor-pointer flex items-center gap-2">
-          🎵 Custom Sound Effect
-        </Label>
+        <Label htmlFor="useCustomSound" className="cursor-pointer">Custom Sound</Label>
       </div>
       {useCustomSound && (
-        <div className="space-y-3 p-3 border border-border rounded bg-blue-500/5">
-          <div>
-            <Label>Upload Sound File (MP3, WAV, OGG - max 5MB)</Label>
-            <input
-              type="file"
-              accept="audio/mpeg,audio/wav,audio/ogg"
-              onChange={handleSoundFileChange}
-              className="w-full"
-            />
-          </div>
-          <div className="text-sm text-muted-foreground">OR</div>
-          <div>
-            <Label>Paste Sound URL</Label>
-            <Input
-              type="url"
-              value={customSoundUrl}
-              onChange={(e) => setCustomSoundUrl(e.target.value)}
-              placeholder="https://example.com/sound.mp3"
-            />
-          </div>
-          {customSoundUrl && (
-            <div>
-              <Label>Preview</Label>
-              <audio controls className="w-full" src={customSoundUrl} />
-            </div>
-          )}
+        <div>
+          <Label>Sound URL or Upload</Label>
+          <Input
+            value={customSoundUrl}
+            onChange={(e) => setCustomSoundUrl(e.target.value)}
+            placeholder="https://example.com/sound.mp3"
+          />
+          <Input
+            type="file"
+            accept="audio/*"
+            onChange={(e) => setSoundFile(e.target.files?.[0] || null)}
+            className="mt-2"
+          />
         </div>
       )}
-      <DialogFooter>
-        <Button
-          onClick={() =>
-            createTaskMutation.mutate({
-              title,
-              description,
-              coinReward: parseInt(coinReward),
-              childId: selectedChildId,
-              imageUrl: imageUrl || undefined,
-              taskLink: taskLink || undefined,
-              isHot,
-              customSoundUrl: useCustomSound ? customSoundUrl : undefined,
-            })
-          }
-          disabled={!title || !coinReward || !selectedChildId || createTaskMutation.isPending}
-        >
-          Create Task
-        </Button>
-      </DialogFooter>
-    </div>
-  );
-}
-
-// Task Verification Component
-function TaskVerification() {
-  const { data: tasks } = trpc.task.listPendingProofs.useQuery();
-  const utils = trpc.useUtils();
-  const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
-  const [expandedTaskId, setExpandedTaskId] = useState<number | null>(null);
-
-  const verifyMutation = trpc.task.verify.useMutation({
-    onSuccess: (data) => {
-      toast.success("Task verified!");
-      utils.task.listPendingProofs.invalidate();
-      if (data.rankUp) {
-        setRankUpNotification({ show: true, rankIndex: data.newRankIndex });
-      }
-    },
-    onError: (error) => toast.error(error.message),
-  });
-
-  if (!tasks || tasks.length === 0) {
-    return (
-      <div className="text-center py-8">
-        <p className="text-muted-foreground">No tasks pending verification</p>
-      </div>
-    );
-  }
-
-  return (
-    <>
-      <RankUpNotification
-        rankIndex={rankUpNotification.rankIndex}
-        isVisible={rankUpNotification.show}
-        onClose={() => setRankUpNotification({ show: false, rankIndex: 0 })}
-      />
-
-      <div className="space-y-4">
-        <h2 className="text-xl text-primary">VERIFY COMPLETED TASKS</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {tasks.map((task) => (
-            <TaskVerificationCard
-              key={task.id}
-              task={task}
-              isExpanded={expandedTaskId === task.id}
-              onToggleExpand={() =>
-                setExpandedTaskId(expandedTaskId === task.id ? null : task.id)
-              }
-              onApprove={(taskId) =>
-                verifyMutation.mutate({ taskId, approved: true })
-              }
-              onReject={(taskId) =>
-                verifyMutation.mutate({ taskId, approved: false })
-              }
-              isVerifying={verifyMutation.isPending}
-            />
-          ))}
-        </div>
-      </div>
-    </>
-  );
-}
-
-// Task Verification Card Component
-function TaskVerificationCard({
-  task,
-  isExpanded,
-  onToggleExpand,
-  onApprove,
-  onReject,
-  isVerifying,
-}: {
-  task: any;
-  isExpanded: boolean;
-  onToggleExpand: () => void;
-  onApprove: (taskId: number) => void;
-  onReject: (taskId: number) => void;
-  isVerifying: boolean;
-}) {
-  const handleApprove = () => {
-    onApprove(task.id);
-  };
-
-  const handleReject = () => {
-    onReject(task.id);
-  };
-
-  return (
-    <Card className="pixel-border bg-card/50">
-      <CardHeader>
-        <CardTitle className="text-sm">{task.title}</CardTitle>
-        <Badge variant="outline">Completed</Badge>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {task.description && (
-          <p className="text-xs text-muted-foreground">{task.description}</p>
-        )}
-        <div className="flex items-center justify-between">
-          <span className="text-xs">Reward:</span>
-          <div className="coin-display flex items-center gap-1">
-            <Coins className="w-4 h-4" />
-            {task.coinReward}
-          </div>
-        </div>
-        <button
-          onClick={onToggleExpand}
-          className="w-full text-left px-3 py-2 border border-dashed border-primary/50 rounded hover:bg-primary/5 transition-colors text-xs font-mono"
-        >
-          📸 PROOF SUBMITTED: {isExpanded ? "▼" : "▶"}
-        </button>
-        {isExpanded && (
-          <div className="border-t border-border pt-3 space-y-2">
-            <p className="text-xs text-muted-foreground">Proof details would appear here</p>
-          </div>
-        )}
-        <div className="flex gap-2">
-          <button
-            onClick={handleApprove}
-            disabled={isVerifying}
-            style={{
-              backgroundColor: "#00FF00",
-              color: "#000000",
-              border: "2px solid #00AA00",
-              padding: "8px 16px",
-              fontFamily: "monospace",
-              fontWeight: "bold",
-              cursor: isVerifying ? "not-allowed" : "pointer",
-              opacity: isVerifying ? 0.5 : 1,
-            }}
-          >
-            ✓ APPROVE
-          </button>
-          <button
-            onClick={handleReject}
-            disabled={isVerifying}
-            style={{
-              backgroundColor: "#FF0000",
-              color: "#FFFFFF",
-              border: "2px solid #AA0000",
-              padding: "8px 16px",
-              fontFamily: "monospace",
-              fontWeight: "bold",
-              cursor: isVerifying ? "not-allowed" : "pointer",
-              opacity: isVerifying ? 0.5 : 1,
-            }}
-          >
-            ✕ REJECT
-          </button>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-// Coins Management Component
-function CoinsManagement() {
-  const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
-  const [amount, setAmount] = useState("");
-  const [description, setDescription] = useState("");
-  const [operation, setOperation] = useState<"add" | "subtract">("add");
-  const { data: children } = trpc.child.list.useQuery();
-  const utils = trpc.useUtils();
-  const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
-
-  const addCoinsMutation = trpc.transaction.manual.useMutation({
-    onSuccess: () => {
-      toast.success(operation === "add" ? "Coins added!" : "Coins deducted!");
-      utils.child.list.invalidate();
-      setAmount("");
-      setDescription("");
-    },
-    onError: (error) => toast.error(error.message),
-  });
-
-  const handleTransaction = () => {
-    if (!selectedChildId || !amount || !description) return;
-
-    const finalAmount = operation === "subtract" ? -parseInt(amount) : parseInt(amount);
-    addCoinsMutation.mutate({
-      childId: selectedChildId,
-      amount: finalAmount,
-      description,
-    });
-  };
-
-  return (
-    <div className="space-y-4">
-      <h2 className="text-xl text-primary">MANAGE COINS</h2>
-      <Card className="pixel-border">
-        <CardContent className="space-y-4 pt-6">
-          <div>
-            <Label>Select Child</Label>
-            <Select value={selectedChildId?.toString() || ""} onValueChange={(v) => setSelectedChildId(parseInt(v))}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a child" />
-              </SelectTrigger>
-              <SelectContent>
-                {children?.map((child) => (
-                  <SelectItem key={child.id} value={child.id.toString()}>
-                    {child.name} ({child.coinBalance} coins)
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label>Operation</Label>
-            <Select value={operation} onValueChange={(v) => setOperation(v as "add" | "subtract")}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="add">➕ Add Coins</SelectItem>
-                <SelectItem value="subtract">➖ Subtract Coins</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label>Amount</Label>
-            <Input
-              type="number"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="Enter amount"
-            />
-          </div>
-          <div>
-            <Label>Description</Label>
-            <Input
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Enter description (e.g., Bonus, Penalty)"
-            />
-          </div>
-          <Button
-            onClick={handleTransaction}
-            disabled={!selectedChildId || !amount || !description || addCoinsMutation.isPending}
-            variant={operation === "subtract" ? "destructive" : "default"}
-          >
-            {operation === "add" ? "Add Coins" : "Subtract Coins"}
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
-// Settings Management Component
-function SettingsManagement() {
-  const [exchangeRate, setExchangeRate] = useState("");
-  const { data: settings } = trpc.settings.getExchangeRate.useQuery();
-  const utils = trpc.useUtils();
-  const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
-
-  const updateSettingMutation = trpc.settings.set.useMutation({
-    onSuccess: () => {
-      toast.success("Exchange rate updated!");
-      utils.settings.get.invalidate();
-      setExchangeRate("");
-    },
-    onError: (error: any) => toast.error(error.message),
-  });
-
-  return (
-    <div className="space-y-4">
-      <h2 className="text-xl text-primary">SETTINGS</h2>
-      <Card className="pixel-border">
-        <CardHeader>
-          <CardTitle className="text-sm">💱 Currency Exchange Rate</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <Label>1 EURO = ? COINS</Label>
-            <div className="flex gap-2">
-              <Input
-                type="number"
-                value={exchangeRate || settings || ""}
-                onChange={(e) => setExchangeRate(e.target.value)}
-                placeholder="e.g., 15"
-              />
-              <Button
-                onClick={() =>
-                  exchangeRate &&
-                  updateSettingMutation.mutate({
-                    key: "exchange_rate",
-                    value: exchangeRate,
-                  })
-                }
-                disabled={!exchangeRate || updateSettingMutation.isPending}
-              >
-                <Check className="w-4 h-4" />
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground mt-2">
-              Current rate: 1 EURO = {settings || "15"} COINS
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
-
-// Admin Management Component
-function AdminManagement() {
-  const { data: parents } = trpc.admin.listAllParents.useQuery();
-  const { data: children } = trpc.child.list.useQuery();
-  const utils = trpc.useUtils();
-  const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
-  const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
-  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
-  const [selectedUserForRole, setSelectedUserForRole] = useState<number | null>(null);
-  const [selectedRole, setSelectedRole] = useState<string>('');
-  const [parentChildren, setParentChildren] = useState<any[]>([]);
-  const { data: allUsers } = trpc.admin.getAllUsers.useQuery();
-  
-  const createFromUserMutation = trpc.child.createFromUser.useMutation({
-    onSuccess: () => {
-      toast.success("Child profile created and assigned!");
-      setSelectedUserId(null);
-      setSelectedParentId(null);
-      utils.child.list.invalidate();
-      utils.admin.listAllParents.invalidate();
-    },
-    onError: (error) => toast.error(error.message),
-  });
-
-  const assignMutation = trpc.admin.assignChildToParent.useMutation({
-    onSuccess: () => {
-      toast.success("Child assigned to parent!");
-      setSelectedParentId(null);
-      setSelectedChildId(null);
-      utils.admin.listAllParents.invalidate();
-      utils.child.list.invalidate();
-    },
-    onError: (error) => toast.error(error.message),
-  });
-
-  const removeMutation = trpc.admin.removeChildFromParent.useMutation({
-    onSuccess: () => {
-      toast.success("Child removed from parent!");
-      utils.admin.listAllParents.invalidate();
-      utils.child.list.invalidate();
-    },
-    onError: (error) => toast.error(error.message),
-  });
-
-  const { data: queryParentChildren } = trpc.admin.getParentChildren.useQuery(
-    { parentId: selectedParentId || 0 },
-    { enabled: selectedParentId !== null }
-  );
-
-  const handleSelectParent = (parentId: number) => {
-    setSelectedParentId(parentId);
-  };
-
-  const handleAssignChild = () => {
-    if (!selectedParentId || !selectedChildId) {
-      toast.error("Please select both parent and child");
-      return;
-    }
-    assignMutation.mutate({ parentId: selectedParentId, childId: selectedChildId });
-  };
-
-  const handleRemoveChild = (parentId: number, childId: number) => {
-    removeMutation.mutate({ parentId, childId });
-  };
-  
-  const handleCreateFromUser = () => {
-    if (!selectedParentId || !selectedUserId) {
-      toast.error("Please select both parent and user");
-      return;
-    }
-    createFromUserMutation.mutate({ parentId: selectedParentId, userId: selectedUserId });
-  };
-
-  const updateUserStatusMutation = trpc.admin.updateUserStatus.useMutation({
-    onSuccess: () => {
-      toast.success("User role updated!");
-      setSelectedUserForRole(null);
-      setSelectedRole('');
-      utils.admin.getAllUsers.invalidate();
-    },
-    onError: (error: any) => toast.error(error.message),
-  });
-
-  const unlinkChildMutation = trpc.admin.unlinkChild.useMutation({
-    onSuccess: () => {
-      toast.success("Child unlinked from parent!");
-      utils.admin.listAllParents.invalidate();
-      utils.child.list.invalidate();
-    },
-    onError: (error: any) => toast.error(error.message),
-  });
-
-  const handleUpdateUserStatus = () => {
-    if (!selectedUserForRole || !selectedRole) {
-      toast.error("Please select both user and role");
-      return;
-    }
-    updateUserStatusMutation.mutate({ userId: selectedUserForRole, status: selectedRole as 'parent' | 'child' });
-  };
-
-  return (
-    <div className="space-y-6">
-      <Card className="pixel-border">
-        <CardHeader>
-          <CardTitle className="text-primary">👥 MANAGE PARENT-CHILD RELATIONSHIPS</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label>Select Parent</Label>
-              <Select value={selectedParentId?.toString() || ""} onValueChange={(v) => handleSelectParent(Number(v))}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Choose parent..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {parents?.map((parent) => (
-                    <SelectItem key={parent.id} value={parent.id.toString()}>
-                      {parent.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <Label>Select Child to Assign</Label>
-              <Select value={selectedChildId?.toString() || ""} onValueChange={(v) => setSelectedChildId(Number(v))}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Choose child..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {children?.map((child) => (
-                    <SelectItem key={child.id} value={child.id.toString()}>
-                      {child.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <Button onClick={handleAssignChild} disabled={!selectedParentId || !selectedChildId} className="w-full">
-            <Plus className="w-4 h-4 mr-2" />
-            Assign Child to Parent
-          </Button>
-        </CardContent>
-      </Card>
-      
-      <Card className="pixel-border">
-        <CardHeader>
-          <CardTitle className="text-primary">👤 CREATE CHILD PROFILE FROM USER</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label>Select Parent</Label>
-              <Select value={selectedParentId?.toString() || ""} onValueChange={(v) => setSelectedParentId(Number(v))}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Choose parent..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {parents?.map((parent) => (
-                    <SelectItem key={parent.id} value={parent.id.toString()}>
-                      {parent.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div>
-              <Label>Select User to Convert</Label>
-              <Select value={selectedUserId?.toString() || ""} onValueChange={(v) => setSelectedUserId(Number(v))}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Choose user..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {allUsers?.filter(u => u.status === 'undefined' || u.status === 'child').map((user) => (
-                    <SelectItem key={user.id} value={user.id.toString()}>
-                      {user.name} ({user.status})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          
-          <Button onClick={handleCreateFromUser} disabled={!selectedParentId || !selectedUserId} className="w-full">
-            <Plus className="w-4 h-4 mr-2" />
-            Create Child Profile
-          </Button>
-        </CardContent>
-      </Card>
-
-      {selectedParentId && (
-        <Card className="pixel-border">
-          <CardHeader>
-            <CardTitle className="text-primary">👨‍👧‍👦 Children Assigned to {parents?.find((p) => p.id === selectedParentId)?.name}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {(!queryParentChildren || queryParentChildren.length === 0) ? (
-              <p className="text-muted-foreground">No children assigned yet</p>
-            ) : (
-              <div className="space-y-2">
-                {(queryParentChildren || []).map((child) => (
-                  <div key={child.id} className="flex items-center justify-between p-3 border border-border rounded">
-                    <div>
-                      <p className="font-semibold">{child.name}</p>
-                      <p className="text-xs text-muted-foreground">Balance: {child.coinBalance} coins</p>
-                    </div>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => handleRemoveChild(selectedParentId, child.id)}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      <Card className="pixel-border">
-        <CardHeader>
-          <CardTitle className="text-primary">👤 ASSIGN USER ROLE</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label>Select User</Label>
-              <Select value={selectedUserForRole?.toString() || ""} onValueChange={(v) => setSelectedUserForRole(Number(v))}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Choose user..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {allUsers?.map((user) => (
-                    <SelectItem key={user.id} value={user.id.toString()}>
-                      {user.name} ({user.status})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div>
-              <Label>Select Role</Label>
-              <Select value={selectedRole} onValueChange={setSelectedRole}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Choose role..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="parent">👨‍👩‍👧 Parent</SelectItem>
-                  <SelectItem value="child">👶 Child</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          
-          <Button onClick={handleUpdateUserStatus} disabled={!selectedUserForRole || !selectedRole} className="w-full">
-            <Plus className="w-4 h-4 mr-2" />
-            Assign Role
-          </Button>
-        </CardContent>
-      </Card>
-
-      <Card className="pixel-border">
-        <CardHeader>
-          <CardTitle className="text-primary">🔗 UNLINK CHILD FROM PARENT</CardTitle>
-          <p className="text-xs text-muted-foreground mt-2">Remove parent-child relationship. Child will remain in system.</p>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {!children || children.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No children to unlink</p>
-          ) : (
-            <div className="space-y-2">
-              {children.map((child) => (
-                <div key={child.id} className="flex items-center justify-between p-3 border border-border rounded">
-                  <div className="flex-1">
-                    <p className="font-semibold">{child.name}</p>
-                    <p className="text-xs text-muted-foreground">Balance: {child.coinBalance} coins</p>
-                  </div>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => {
-                      if (confirm(`Are you sure you want to unlink "${child.name}" from their parent? The child will remain in the system.`)) {
-                        unlinkChildMutation.mutate({ childId: child.id });
-                      }
-                    }}
-                    disabled={unlinkChildMutation.isPending}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+      <Button type="submit" disabled={createTaskMutation.isPending} className="w-full">
+        {createTaskMutation.isPending ? 'Creating...' : 'CREATE TASK'}
+      </Button>
+    </form>
   );
 }

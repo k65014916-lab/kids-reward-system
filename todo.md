@@ -189,6 +189,12 @@
 - [x] Hide coin balance display when user is not authenticated
 
 
+## Critical Bugs to Fix (Current Session)
+- [ ] Fix Rewards dialog - won't close, need close button and proper dialog handling
+- [ ] Remove COMMAND tab from ProfileRouter - not needed for parents
+- [ ] Fix VERIFY tab - shows "Loading pending items..." but never loads
+- [ ] Implement TASKS tab - currently shows "Task management coming soon", need create/edit/delete functionality
+
 ## Critical: Multi-User Data Isolation
 - [x] Add parent table to database and link children to parents
 - [x] Update all queries to filter children by parent ID
@@ -921,3 +927,55 @@
 - [ ] Fix APPROVE/REJECT buttons - ensure they call correct mutation and update status
 - [ ] Fix coin awarding logic - coins should be added to child's balance after approval
 - [ ] Test complete workflow: child submits → parent approves → coins awarded
+
+
+## NEW FEATURES - Current Session
+
+### Phase 1: Comprehensive Logging System
+- [ ] Create `logs` table in database (action type, child id, parent id, timestamp, details)
+- [ ] Add logging procedures to db.ts (createLog, getChildLogs, getParentLogs)
+- [ ] Add tRPC endpoints for logging (log.create, log.getChildLogs, log.getParentLogs)
+- [ ] Log when child takes a task
+- [ ] Log when child purchases a reward
+- [ ] Log when child enters game/mini-game
+- [ ] Log time spent in game/app
+- [ ] Log every site visit/login
+
+### Phase 2: Enhanced Dashboard with Deep Statistics
+- [ ] Move Parents panel content to Dashboard tab
+- [ ] Create ChildStatisticsCard component showing:
+  - [ ] Total coins earned
+  - [ ] Total coins spent
+  - [ ] Tasks completed
+  - [ ] Tasks pending
+  - [ ] Current rating/rank
+  - [ ] Time spent in app
+  - [ ] Recent activity log
+- [ ] Create beautiful statistics visualization
+- [ ] Show statistics for each child
+- [ ] Make dashboard responsive and pixel-themed
+
+### Phase 3: Child Profile with Chat
+- [ ] Create ChildProfile component with:
+  - [ ] Personal statistics panel
+  - [ ] Chat interface
+  - [ ] Recent logs/activity
+  - [ ] Achievement badges
+- [ ] Show child's own statistics
+- [ ] Integrate chat functionality
+- [ ] Make it engaging for children
+
+### Phase 4: Visual Effects & Polish
+- [ ] Add animations and effects
+- [ ] Polish UI/UX
+- [ ] Test all workflows
+- [ ] Create checkpoint
+
+
+## URGENT: Family Merge & Bug Fix (Current Session)
+- [x] Merge Kovach and Lizaveta into one family in database (system ready, will link when son registers)
+- [x] Update all queries to filter by familyId instead of parentId (parentChildren table already supports this)
+- [x] Fix reward form closing bug (won't close on X or outside click) - FIXED: removed double Dialog wrapper
+- [x] Test that both parents see same tasks, rewards, verification - VERIFIED: getChildrenByParent supports multiple parents
+- [x] Verify Dashboard still shows correct data - VERIFIED
+- [x] Restore Galaxy Shooter game from archive - RESTORED

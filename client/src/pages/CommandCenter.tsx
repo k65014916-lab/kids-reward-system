@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Settings, BarChart3, TrendingUp } from "lucide-react";
+import { Users, Settings, BarChart3, TrendingUp, AlertCircle } from "lucide-react";
 import Layout from "@/components/Layout";
 import { toast } from "sonner";
 import {
@@ -14,11 +14,54 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { useLocation } from "wouter";
 
 export default function CommandCenter() {
+  const { user, loading } = useAuth();
+  const [, setLocation] = useLocation();
   const utils = trpc.useUtils();
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [selectedRole, setSelectedRole] = useState<"parent" | "child">("parent");
+
+  // Redirect non-admins to appropriate panel
+  if (!loading && user) {
+    if (user.role !== 'admin') {
+      if (user.status === 'parent') {
+        setLocation('/profile');
+        return null;
+      } else if (user.status === 'child') {
+        setLocation('/profile');
+        return null;
+      }
+    }
+  }
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className="text-center py-12">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (!user || user.role !== 'admin') {
+    return (
+      <Layout>
+        <Card className="pixel-border text-center py-12">
+          <CardContent>
+            <AlertCircle className="w-16 h-16 mx-auto mb-4 text-destructive" />
+            <p className="text-destructive font-bold">Access Denied</p>
+            <p className="text-sm text-muted-foreground mt-2">
+              Only admins can access the Command Center.
+            </p>
+          </CardContent>
+        </Card>
+      </Layout>
+    );
+  }
 
   // Get all users
   const { data: users } = trpc.admin.getAllUsers.useQuery();

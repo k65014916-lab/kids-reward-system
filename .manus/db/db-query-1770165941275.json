@@ -1,0 +1,9 @@
+{
+  "query": "SELECT tc.id, tc.childId, tc.taskId, tc.status, tc.createdAt, c.name as childName, t.title as taskTitle FROM taskCompletions tc LEFT JOIN children c ON tc.childId = c.id LEFT JOIN tasks t ON tc.taskId = t.id ORDER BY tc.createdAt DESC LIMIT 20;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT tc.id, tc.childId, tc.taskId, tc.status, tc.createdAt, c.name as childName, t.title as taskTitle FROM taskCompletions tc LEFT JOIN children c ON tc.childId = c.id LEFT JOIN tasks t ON tc.taskId = t.id ORDER BY tc.createdAt DESC LIMIT 20;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 77
+}

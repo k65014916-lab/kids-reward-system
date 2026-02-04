@@ -23,6 +23,7 @@ export function RewardsManagement() {
   const utils = trpc.useUtils();
   const [editingReward, setEditingReward] = useState<any>(null);
   const [editRewardOpen, setEditRewardOpen] = useState(false);
+  const [addRewardOpen, setAddRewardOpen] = useState(false);
 
   const deleteRewardMutation = trpc.reward.delete.useMutation({
     onSuccess: () => {
@@ -37,7 +38,7 @@ export function RewardsManagement() {
       {/* Header with Add Button - Mobile optimized */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-4">
         <h2 className="text-base md:text-xl text-primary font-bold">MANAGE REWARDS</h2>
-        <Dialog>
+        <Dialog open={addRewardOpen} onOpenChange={setAddRewardOpen}>
           <DialogTrigger asChild>
             <Button className="pixel-button w-full md:w-auto text-xs md:text-base py-2 md:py-2.5">
               <Plus className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
@@ -48,7 +49,10 @@ export function RewardsManagement() {
             <DialogHeader>
               <DialogTitle>Create New Reward</DialogTitle>
             </DialogHeader>
-            <RewardForm isOpen={true} onOpenChange={() => {}} editingReward={null} onSuccess={() => utils.reward.list.invalidate()} />
+            <RewardForm isOpen={addRewardOpen} onOpenChange={setAddRewardOpen} editingReward={null} onSuccess={() => {
+              utils.reward.list.invalidate();
+              setAddRewardOpen(false);
+            }} />
           </DialogContent>
         </Dialog>
       </div>

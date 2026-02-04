@@ -26,7 +26,7 @@ function Router() {
       <Route path={"/rewards"} component={RewardStore} />
       <Route path={"/tasks"} component={Tasks} />
       <Route path={"/history"} component={TransactionHistory} />
-      <Route path={"/profile"} component={ProfileRouter} />
+      <Route path={"/profile"} component={ProfileRouter} /> {/* Redirects to /parent or /child */}
       <Route path={"/parent"} component={ParentPanel} />
       <Route path={"/child"} component={ChildPanel} />
       <Route path={"/command"} component={CommandCenter} />
