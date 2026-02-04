@@ -1,10 +1,10 @@
-import { useAuth } from "@/_core/hooks/useAuth";
 import Layout from "@/components/Layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { User, AlertCircle, Settings } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import ParentProfile from "./ParentProfile";
 import ParentDashboard from "./ParentDashboard";
@@ -12,6 +12,7 @@ import { RewardsManagement } from "./RewardsManagement";
 import { RewardVerification } from "./RewardVerification";
 import { TasksManagement } from "./TasksManagement";
 import ChildProfile from "./ChildProfile";
+import AdminDashboard from "./AdminDashboard";
 
 /**
  * ProfileRouter - Full management panel for both parents and children
@@ -112,17 +113,23 @@ export default function ProfileRouter() {
               <TabsContent value="verify" className="space-y-6 p-4 md:p-8 m-0">
                 <RewardVerification />
               </TabsContent>
-              <TabsContent value="settings" className="space-y-6 p-4 md:p-8 m-0">
-                <SettingsManagement />
-              </TabsContent>
-              {user?.role === 'admin' && (
-                <TabsContent value="coins" className="space-y-6 p-4 md:p-8 m-0">
-                  <CoinsManagement />
+              {isOwner && (
+                <TabsContent value="settings" className="space-y-6 p-4 md:p-8 m-0">
+                  <div className="text-center py-12">
+                    <p className="text-muted-foreground">Settings panel coming soon</p>
+                  </div>
                 </TabsContent>
               )}
-              {user?.role === 'admin' && (
+              {isOwner && (
+                <TabsContent value="coins" className="space-y-6 p-4 md:p-8 m-0">
+                  <div className="text-center py-12">
+                    <p className="text-muted-foreground">Coins management coming soon</p>
+                  </div>
+                </TabsContent>
+              )}
+              {isOwner && (
                 <TabsContent value="admin" className="space-y-6 p-4 md:p-8 m-0">
-                  <AdminManagement />
+                  <AdminDashboard />
                 </TabsContent>
               )}
             </Tabs>

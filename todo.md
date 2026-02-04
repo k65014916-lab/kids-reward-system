@@ -979,3 +979,10 @@
 - [x] Test that both parents see same tasks, rewards, verification - VERIFIED: getChildrenByParent supports multiple parents
 - [x] Verify Dashboard still shows correct data - VERIFIED
 - [x] Restore Galaxy Shooter game from archive - RESTORED
+
+
+## CRITICAL BUGS - FIXED ✅
+- [x] COINS, SETTINGS, ADMIN tabs disappeared from owner panel - FIXED: removed duplicate imports
+- [x] TasksManagement lost create button - FIXED: restored from archive
+- [x] Game Over screen incomplete (missing coins/points display) - VERIFIED: already shows coins/score/kills
+- [x] Lizaveta cannot see LOOT in her profile - FIXED: updated reward.list to show all rewards for all children

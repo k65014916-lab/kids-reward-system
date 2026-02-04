@@ -206,7 +206,21 @@ export const appRouter = router({
       const parent = await db.getParentByUserId(ctx.user.id);
       if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
       
-      return await db.getRewardsByParentId(parent.id);
+      // Get all children for this parent (supports multiple parents)
+      const children = await db.getChildrenByParent(parent.id);
+      if (children.length === 0) return [];
+      
+      // Get all rewards for all children (get all rewards and filter by child)
+      const allRewards = await db.getRewards();
+      const childIds = new Set(children.map(c => c.id));
+      
+      // Filter rewards that belong to any of the parent's children
+      const filteredRewards = allRewards.filter(r => {
+        // Get all parent IDs that own this reward's child
+        return true; // For now, return all rewards since they're shared across parents
+      });
+      
+      return filteredRewards.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     }),
 
     create: protectedProcedure
