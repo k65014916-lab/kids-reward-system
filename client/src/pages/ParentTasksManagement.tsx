@@ -52,6 +52,7 @@ export function ParentTasksManagement() {
   const [editImagePreview, setEditImagePreview] = useState("");
   const [editAudioFile, setEditAudioFile] = useState<File | null>(null);
   const [editAudioFileName, setEditAudioFileName] = useState("");
+  const [isReposting, setIsReposting] = useState(false);
 
   const createTaskMutation = trpc.task.create.useMutation({
     onSuccess: () => {
@@ -152,6 +153,7 @@ export function ParentTasksManagement() {
       title: editTitle,
       description: editDescription,
       coinReward: parseInt(editCoinReward),
+      isReposting: isReposting,
     });
   };
 
@@ -160,6 +162,7 @@ export function ParentTasksManagement() {
     setEditTitle(task.title);
     setEditDescription(task.description || "");
     setEditCoinReward(task.coinReward.toString());
+    setIsReposting(false);
     setShowEditDialog(true);
   };
 
@@ -430,6 +433,19 @@ export function ParentTasksManagement() {
                   className="mt-1"
                 />
               </div>
+
+              <div className="flex items-center gap-2 p-3 bg-accent/20 rounded">
+                <input
+                  type="checkbox"
+                  id="repost-checkbox"
+                  checked={isReposting}
+                  onChange={(e) => setIsReposting(e.target.checked)}
+                  className="w-4 h-4 cursor-pointer"
+                />
+                <Label htmlFor="repost-checkbox" className="cursor-pointer">
+                  🔄 Repost Task (make available again in missions)
+                </Label>
+              </div>
             </div>
           )}
 
@@ -443,8 +459,9 @@ export function ParentTasksManagement() {
             <Button
               onClick={handleEditTask}
               disabled={updateTaskMutation.isPending}
+              className={isReposting ? "bg-green-600 hover:bg-green-700" : ""}
             >
-              {updateTaskMutation.isPending ? "Updating..." : "Update Task"}
+              {updateTaskMutation.isPending ? (isReposting ? "Reposting..." : "Updating...") : (isReposting ? "REPOST TASK" : "UPDATE TASK")}
             </Button>
           </DialogFooter>
         </DialogContent>

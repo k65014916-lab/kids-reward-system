@@ -475,6 +475,7 @@ export const appRouter = router({
         isHot: z.boolean().optional(),
         customSoundUrl: z.string().optional(),
         childId: z.number().optional(),
+        isReposting: z.boolean().optional(),
       }))
       .mutation(async ({ input, ctx }) => {
         if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
@@ -492,7 +493,11 @@ export const appRouter = router({
         if (!task || task.parentId !== parent.id) {
           throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
         }
-        const { id, childId, ...updates } = input;
+        const { id, childId, isReposting, ...updates } = input;
+        // If reposting, reset status to available
+        if (isReposting) {
+          return await db.updateTask(id, { ...updates, status: 'available' });
+        }
         return await db.updateTask(id, updates);
       }),
 
