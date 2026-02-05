@@ -1,0 +1,30 @@
+{
+  "query": "SELECT id, userId, name FROM parents ORDER BY id; SELECT id, userId, name, parentId FROM children ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, userId, name FROM parents ORDER BY id; SELECT id, userId, name, parentId FROM children ORDER BY id;",
+  "rows": [
+    {
+      "id": "1",
+      "userId": "1",
+      "name": "Kovach"
+    },
+    {
+      "id": "90002",
+      "userId": "332640",
+      "name": "Лизавета Клусковская"
+    },
+    {
+      "id": "210001",
+      "userId": "960097",
+      "name": "лев клусковский"
+    }
+  ],
+  "messages": [
+    "id\tuserId\tname\tparentId",
+    "150010\t450500\tПолина\t90002",
+    "300002\tNULL\tМаша\t2",
+    "330001\tNULL\tлев\t1"
+  ],
+  "stdout": "id\tuserId\tname\n1\t1\tKovach\n90002\t332640\tЛизавета Клусковская\n210001\t960097\tлев клусковский\nid\tuserId\tname\tparentId\n150010\t450500\tПолина\t90002\n300002\tNULL\tМаша\t2\n330001\tNULL\tлев\t1\n",
+  "stderr": "",
+  "execution_time_ms": 57
+}

@@ -1004,8 +1004,19 @@ export const appRouter = router({
           }
         }
         
-        const child = await db.getChildById(input.childId);
-        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        let child = await db.getChildById(input.childId);
+        if (!child) {
+          const childUser = await db.getUserById(input.childId);
+          if (!childUser) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child user not found' });
+          child = await db.createChild({
+            userId: input.childId,
+            name: childUser.name || 'Child',
+            coinBalance: 0,
+            rating: 0,
+            rank: 1,
+            parentId: input.parentId,
+          });
+        }
         
         await db.linkParentToChild(input.parentId, input.childId);
         return { success: true };
