@@ -131,18 +131,18 @@ export function AdminManagement() {
       </div>
 
       {/* Assign Role */}
-      <Card className="pixel-border">
+      <Card className="pixel-border overflow-visible">
         <CardHeader>
           <CardTitle className="text-sm">Assign Role to User</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
+        <CardContent className="space-y-4 overflow-visible">
+          <div className="space-y-2 relative z-50">
             <label className="text-sm font-medium">Select User</label>
             <Select value={selectedUserId?.toString() || ""} onValueChange={(val) => setSelectedUserId(parseInt(val))}>
               <SelectTrigger>
                 <SelectValue placeholder="Choose user..." />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="z-[9999] fixed">
                 {undefinedUsers.map((user: any) => (
                   <SelectItem key={user.id} value={user.id.toString()}>
                     {user.username}
@@ -152,13 +152,13 @@ export function AdminManagement() {
             </Select>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2 relative z-50">
             <label className="text-sm font-medium">Role</label>
             <Select value={selectedRole} onValueChange={(val: any) => setSelectedRole(val)}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="z-[9999] fixed">
                 <SelectItem value="parent">Parent</SelectItem>
                 <SelectItem value="child">Child</SelectItem>
               </SelectContent>
