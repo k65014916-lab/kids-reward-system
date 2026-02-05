@@ -992,8 +992,15 @@ export const appRouter = router({
         childId: z.number(),
       }))
       .mutation(async ({ input }) => {
-        const parent = await db.getParentById(input.parentId);
-        if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent not found' });
+        let parent = await db.getParentById(input.parentId);
+        if (!parent) {
+          const user = await db.getUserById(input.parentId);
+          if (user) {
+            parent = await db.getOrCreateParent(user.id, user.name || 'Parent', user.email || undefined);
+          } else {
+            throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent user not found' });
+          }
+        }
         
         const child = await db.getChildById(input.childId);
         if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
@@ -1060,9 +1067,9 @@ export const appRouter = router({
         throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can access this' });
       }
       
-      const parent = await db.getParentByUserId(ctx.user.id);
+      let parent = await db.getParentByUserId(ctx.user.id);
       if (!parent) {
-        throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+        parent = await db.getOrCreateParent(ctx.user.id, ctx.user.name || 'Parent', ctx.user.email || undefined);
       }
       
       return parent;
@@ -1077,9 +1084,9 @@ export const appRouter = router({
           throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can access this' });
         }
         
-        const parent = await db.getParentByUserId(ctx.user.id);
+        let parent = await db.getParentByUserId(ctx.user.id);
         if (!parent) {
-          throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+          parent = await db.getOrCreateParent(ctx.user.id, ctx.user.name || 'Parent', ctx.user.email || undefined);
         }
         
         return await db.updateParentTaskHeader(parent.id, input.taskHeaderText);
