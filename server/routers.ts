@@ -183,24 +183,33 @@ export const appRouter = router({
     list: protectedProcedure.query(async ({ ctx }) => {
       if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
       
+      // Check if user is a child
+      if (ctx.user.status === 'child') {
+        // Get child profile
+        const child = await db.getChildByUserId(ctx.user.id);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child profile not found' });
+        
+        // Get all parents of this child (from parentChildren junction table)
+        const parents = await db.getParentsByChild(child.id);
+        if (parents.length === 0) throw new TRPCError({ code: 'NOT_FOUND', message: 'No parent assigned to this child' });
+        
+        // Get all rewards from all parents of this child
+        const allRewards: any[] = [];
+        for (const parent of parents) {
+          const rewards = await db.getRewardsByParentId(parent.id);
+          allRewards.push(...rewards);
+        }
+        
+        return allRewards.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      }
+      
+      // User is a parent - get their rewards
       const parent = await db.getParentByUserId(ctx.user.id);
-      if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+      if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
       
-      // Get all children for this parent (supports multiple parents)
-      const children = await db.getChildrenByParent(parent.id);
-      if (children.length === 0) return [];
-      
-      // Get all rewards for all children (get all rewards and filter by child)
-      const allRewards = await db.getRewards();
-      const childIds = new Set(children.map(c => c.id));
-      
-      // Filter rewards that belong to any of the parent's children
-      const filteredRewards = allRewards.filter(r => {
-        // Get all parent IDs that own this reward's child
-        return true; // For now, return all rewards since they're shared across parents
-      });
-      
-      return filteredRewards.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      // Get all rewards for this parent
+      const rewards = await db.getRewardsByParentId(parent.id);
+      return rewards.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     }),
 
     create: protectedProcedure
@@ -940,19 +949,32 @@ export const appRouter = router({
       }))
       .mutation(async ({ input }) => {
         await db.updateUserStatus(input.userId, input.status);
+        const user = await db.getUserById(input.userId);
+        if (!user) throw new TRPCError({ code: 'NOT_FOUND', message: 'User not found' });
+        
         if (input.status === 'parent') {
-          const user = await db.getUserById(input.userId);
-          if (user) {
-            // Create parent profile when assigning parent role
-            const existingParent = await db.getParentByUserId(user.id);
-            if (!existingParent) {
-              await db.createParent({
-                userId: user.id,
-                name: user.name || 'Parent',
-                email: user.email,
-                coinBalance: 0,
-              });
-            }
+          // Create parent profile when assigning parent role
+          const existingParent = await db.getParentByUserId(user.id);
+          if (!existingParent) {
+            await db.createParent({
+              userId: user.id,
+              name: user.name || 'Parent',
+              email: user.email,
+              coinBalance: 0,
+            });
+          }
+        } else if (input.status === 'child') {
+          // Create child profile when assigning child role
+          const existingChild = await db.getChildByUserId(user.id);
+          if (!existingChild) {
+            await db.createChild({
+              userId: user.id,
+              name: user.name || 'Child',
+              coinBalance: 0,
+              rating: 0,
+              rank: 1,
+              parentId: 0,
+            });
           }
         }
         return { success: true };

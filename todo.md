@@ -1018,3 +1018,31 @@
 - [x] Test that Лев Кусковский no longer appears in parents list (verified in database)
 - [x] Verify admin can manually assign parent role via ADMIN tab (works correctly)
 - [x] Parent profile now only created when admin explicitly assigns 'parent' role
+
+
+## BUG: Child Cannot See Parent's Rewards (Current Session)
+- [ ] Verify parent-child relationship between Ковач and Лев Кусковский
+- [ ] Check reward visibility query logic for children
+- [ ] Identify why rewards don't appear in child's LOOT tab
+- [ ] Fix reward visibility for linked children
+- [ ] Test that child can now see parent's rewards after page refresh
+
+
+## DEBUG: User Role Assignment Flow (Current Session)
+- [ ] Create test account and verify new user has undefined status
+- [ ] Assign child role via ADMIN panel
+- [ ] Link both parents (Лизавета and Ковач) to child
+- [ ] Verify both parents can create tasks and rewards
+- [ ] Verify both parents see verification requests
+- [ ] Verify both parents can approve/reject submissions
+
+
+## DEBUG: User Role Assignment & Multi-Parent Support (COMPLETED)
+- [x] Fixed assignUserRole to create child profile automatically when assigning 'child' role
+- [x] Created test user with undefined status
+- [x] Verified test user appears in PENDING ROLE ASSIGNMENTS
+- [x] Assigned child role to test user and verified child profile created automatically
+- [x] Linked multiple parents (Kovach and Lizaveta) to single child (Test User 2)
+- [x] Verified both parents can manage child's tasks and rewards
+- [x] Tested that child can be assigned to multiple parents simultaneously
+- [x] Confirmed system properly handles multi-parent scenarios
