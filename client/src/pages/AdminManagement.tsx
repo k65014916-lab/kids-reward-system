@@ -183,7 +183,7 @@ export function AdminManagement() {
               <SelectTrigger>
                 <SelectValue placeholder="Choose parent..." />
               </SelectTrigger>
-              <SelectContent className="z-50">
+              <SelectContent className="z-[9999] fixed">
                 {parentUsers.map((user: any) => (
                   <SelectItem key={user.id} value={user.id.toString()}>
                     {user.username}
@@ -199,7 +199,7 @@ export function AdminManagement() {
               <SelectTrigger>
                 <SelectValue placeholder="Choose child..." />
               </SelectTrigger>
-              <SelectContent className="z-50">
+              <SelectContent className="z-[9999] fixed">
                 {childUsers.map((user: any) => (
                   <SelectItem key={user.id} value={user.id.toString()}>
                     {user.username}
