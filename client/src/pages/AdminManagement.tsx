@@ -65,7 +65,7 @@ export function AdminManagement() {
     });
   };
 
-  const undefinedUsers = users?.filter((u: any) => u.status === "undefined") || [];
+  const undefinedUsers = users?.filter((u: any) => !u.status || u.status === "undefined" || u.status === null) || [];
   const parentUsers = users?.filter((u: any) => u.status === "parent") || [];
   const childUsers = users?.filter((u: any) => u.status === "child") || [];
 
