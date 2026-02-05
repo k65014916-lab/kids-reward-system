@@ -1009,3 +1009,12 @@
 - [x] Added better error logging and handling
 - [x] Tested with gorilla image (100KB) - works perfectly ✅
 - [x] Reward with image now displays in reward store
+
+
+## CRITICAL BUG: Auto-Parent Creation (FIXED)
+- [x] Find where new users are automatically added to parents table (found 10 locations)
+- [x] Remove auto-parent creation logic from all routers
+- [x] Ensure new users remain unassigned until admin explicitly designates them
+- [x] Test that Лев Кусковский no longer appears in parents list (verified in database)
+- [x] Verify admin can manually assign parent role via ADMIN tab (works correctly)
+- [x] Parent profile now only created when admin explicitly assigns 'parent' role

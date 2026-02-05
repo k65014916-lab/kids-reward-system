@@ -33,17 +33,8 @@ export const appRouter = router({
   auth: router({
     me: publicProcedure.query(async opts => {
       const user = opts.ctx.user;
-      if (user && user.id) {
-        // Ensure parent exists for this user
-        await db.getOrCreateParent(user.id, user.name || 'Parent', user.email || undefined);
-        
-        // If user is admin, set status to parent automatically
-        if (user.role === 'admin' && user.status === 'undefined') {
-          await db.updateUserStatus(user.id, 'parent');
-          // Update the user object to reflect the new status
-          user.status = 'parent';
-        }
-      }
+      // Just return user without auto-creating parent profile
+      // Parent profile should only be created when admin explicitly assigns the role
       return user;
     }),
     logout: publicProcedure.mutation(({ ctx }) => {
@@ -64,16 +55,8 @@ export const appRouter = router({
         return childProfile ? [childProfile] : [];
       }
       // If user is a parent/admin, return their children
-      let parent = await db.getParentByUserId(ctx.user.id);
-      // Auto-create parent profile if it doesn't exist
-      if (!parent) {
-        parent = await db.createParent({
-          userId: ctx.user.id,
-          name: ctx.user.name || 'Parent',
-          email: ctx.user.email,
-          coinBalance: 0,
-        });
-      }
+      const parent = await db.getParentByUserId(ctx.user.id);
+      // Don't auto-create parent - return empty if parent doesn't exist
       if (!parent) return [];
       return await db.getChildrenByParent(parent.id);
     }),
@@ -84,15 +67,10 @@ export const appRouter = router({
         coinBalance: z.number().default(0),
       }))
       .mutation(async ({ input, ctx }) => {
-        let parent = await db.getParentByUserId(ctx.user.id);
-        // Auto-create parent profile if it doesn't exist
+        const parent = await db.getParentByUserId(ctx.user.id);
+        // Require parent profile to exist - don't auto-create
         if (!parent) {
-          parent = await db.createParent({
-            userId: ctx.user.id,
-            name: ctx.user.name || 'Parent',
-            email: ctx.user.email,
-            coinBalance: 0,
-          });
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
         }
         const child = await db.createChild({
           parentId: parent.id,
@@ -236,14 +214,9 @@ export const appRouter = router({
       }))
       .mutation(async ({ input, ctx }) => {
         if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
-        let parent = await db.getParentByUserId(ctx.user.id);
+        const parent = await db.getParentByUserId(ctx.user.id);
         if (!parent) {
-          parent = await db.createParent({
-            userId: ctx.user.id,
-            name: ctx.user.name || 'Parent',
-            email: ctx.user.email,
-            coinBalance: 0,
-          });
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
         }
         return await db.createReward({ ...input, parentId: parent.id });
       }),
@@ -263,7 +236,7 @@ export const appRouter = router({
         if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
         
         const parent = await db.getParentByUserId(ctx.user.id);
-        if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
         
         // Verify parent owns this reward
         const reward = await db.getRewardById(input.id);
@@ -281,7 +254,7 @@ export const appRouter = router({
         if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
         
         const parent = await db.getParentByUserId(ctx.user.id);
-        if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
         
         const reward = await db.getRewardById(input.id);
         if (!reward || reward.parentId !== parent.id) {
@@ -481,16 +454,10 @@ export const appRouter = router({
       }))
       .mutation(async ({ input, ctx }) => {
         if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
-        let parent = await db.getParentByUserId(ctx.user.id);
+        const parent = await db.getParentByUserId(ctx.user.id);
         if (!parent) {
-          parent = await db.createParent({
-            userId: ctx.user.id,
-            name: ctx.user.name || 'Parent',
-            email: ctx.user.email,
-            coinBalance: 0,
-          });
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
         }
-        if (!parent) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to create parent profile' });
         const task = await db.getTaskById(input.id);
         if (!task || task.parentId !== parent.id) {
           throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
@@ -507,16 +474,10 @@ export const appRouter = router({
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input, ctx }) => {
         if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
-        let parent = await db.getParentByUserId(ctx.user.id);
+        const parent = await db.getParentByUserId(ctx.user.id);
         if (!parent) {
-          parent = await db.createParent({
-            userId: ctx.user.id,
-            name: ctx.user.name || 'Parent',
-            email: ctx.user.email,
-            coinBalance: 0,
-          });
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
         }
-        if (!parent) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to create parent profile' });
         const task = await db.getTaskById(input.id);
         if (!task || task.parentId !== parent.id) {
           throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
@@ -982,7 +943,16 @@ export const appRouter = router({
         if (input.status === 'parent') {
           const user = await db.getUserById(input.userId);
           if (user) {
-            await db.getOrCreateParent(user.id, user.name || 'Parent', user.email || undefined);
+            // Create parent profile when assigning parent role
+            const existingParent = await db.getParentByUserId(user.id);
+            if (!existingParent) {
+              await db.createParent({
+                userId: user.id,
+                name: user.name || 'Parent',
+                email: user.email,
+                coinBalance: 0,
+              });
+            }
           }
         }
         return { success: true };
@@ -994,14 +964,9 @@ export const appRouter = router({
         childId: z.number(),
       }))
       .mutation(async ({ input }) => {
-        let parent = await db.getParentById(input.parentId);
+        const parent = await db.getParentById(input.parentId);
         if (!parent) {
-          const user = await db.getUserById(input.parentId);
-          if (user) {
-            parent = await db.getOrCreateParent(user.id, user.name || 'Parent', user.email || undefined);
-          } else {
-            throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent user not found' });
-          }
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found. Please assign parent role first' });
         }
         
         let child = await db.getChildById(input.childId);
@@ -1080,9 +1045,9 @@ export const appRouter = router({
         throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can access this' });
       }
       
-      let parent = await db.getParentByUserId(ctx.user.id);
+      const parent = await db.getParentByUserId(ctx.user.id);
       if (!parent) {
-        parent = await db.getOrCreateParent(ctx.user.id, ctx.user.name || 'Parent', ctx.user.email || undefined);
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
       }
       
       return parent;
@@ -1097,9 +1062,9 @@ export const appRouter = router({
           throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can access this' });
         }
         
-        let parent = await db.getParentByUserId(ctx.user.id);
+        const parent = await db.getParentByUserId(ctx.user.id);
         if (!parent) {
-          parent = await db.getOrCreateParent(ctx.user.id, ctx.user.name || 'Parent', ctx.user.email || undefined);
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
         }
         
         return await db.updateParentTaskHeader(parent.id, input.taskHeaderText);
