@@ -38,6 +38,9 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
 
   // Fetch all children
   const { data: childrenList = [] } = trpc.child.list.useQuery();
+  
+  // Upload mutations
+  const uploadImageMutation = trpc.upload.rewardImage.useMutation();
 
   // Initialize form with editing reward data
   useEffect(() => {
@@ -121,7 +124,7 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
 
     const formData = new FormData(e.currentTarget);
     const imageFile = formData.get("imageFile") as File;
-    let imageUrl = formData.get("imageUrl") as string;
+    let finalImageUrl = formData.get("imageUrl") as string;
 
     try {
       if (imageFile && imageFile.size > 0) {
@@ -129,15 +132,16 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
         reader.onload = async (event) => {
           try {
             const base64 = (event.target?.result as string).split(',')[1];
-            const uploadResult = await trpc.upload.rewardImage.useMutation().mutateAsync({
+            const uploadResult = await uploadImageMutation.mutateAsync({
               filename: imageFile.name,
               base64: base64,
               mimeType: imageFile.type,
             });
-            imageUrl = uploadResult.url;
-            submitForm(formData, imageUrl);
-          } catch (err) {
-            toast.error("Failed to upload image");
+            finalImageUrl = uploadResult.url;
+            submitForm(formData, finalImageUrl);
+          } catch (err: any) {
+            console.error("Upload error:", err);
+            toast.error(err?.message || "Failed to upload image");
             setIsLoading(false);
           }
         };
@@ -145,8 +149,9 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
         return;
       }
 
-      submitForm(formData, imageUrl);
-    } catch (error) {
+      submitForm(formData, finalImageUrl);
+    } catch (error: any) {
+      console.error("Form error:", error);
       toast.error("Failed to process form");
       setIsLoading(false);
     }
@@ -173,7 +178,7 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
     setIsLoading(false);
   };
 
-  const isSubmitting = isLoading || createMutation.isPending || updateMutation.isPending;
+  const isSubmitting = isLoading || createMutation.isPending || updateMutation.isPending || uploadImageMutation.isPending;
 
   return (
     <div className="space-y-4">

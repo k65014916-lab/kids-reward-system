@@ -998,3 +998,14 @@
 - [ ] Game Over screen not appearing in Galaxy Shooter
 - [ ] Task proofs counter shows (2) but no content when clicked
 - [ ] Need to publish after EACH fix so user can verify
+
+
+## Bug Fix: Reward Image Upload Failing (FIXED)
+- [x] Fixed "Failed to upload Image" error in RewardForm
+- [x] Root cause: Incorrect React hook usage - calling useMutation() inside event handler
+- [x] Solution: Moved uploadImageMutation to component level (outside handler)
+- [x] Changed from: trpc.upload.rewardImage.useMutation().mutateAsync()
+- [x] Changed to: uploadImageMutation.mutateAsync() (proper hook usage)
+- [x] Added better error logging and handling
+- [x] Tested with gorilla image (100KB) - works perfectly ✅
+- [x] Reward with image now displays in reward store
