@@ -176,6 +176,13 @@
       "when": 1770148600726,
       "tag": "0024_swift_genesis",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "5",
+      "when": 1770334833011,
+      "tag": "0025_lively_betty_brant",
+      "breakpoints": true
     }
   ]
 }

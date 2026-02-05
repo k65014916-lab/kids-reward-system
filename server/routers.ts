@@ -991,21 +991,24 @@ export const appRouter = router({
           throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found. Please assign parent role first' });
         }
         
-        let child = await db.getChildById(input.childId);
+        // Find child profile by userId (not by child profile id)
+        let child = await db.getChildByUserId(input.childId);
         if (!child) {
           const childUser = await db.getUserById(input.childId);
           if (!childUser) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child user not found' });
+          // Create child profile WITHOUT parentId - use junction table instead
           child = await db.createChild({
             userId: input.childId,
             name: childUser.name || 'Child',
             coinBalance: 0,
             rating: 0,
             rank: 1,
-            parentId: input.parentId,
+            parentId: null,
           });
         }
         
-        await db.linkParentToChild(input.parentId, input.childId);
+        // Link using the child profile id, not the user id
+        await db.linkParentToChild(input.parentId, child.id);
         return { success: true };
       }),
     
@@ -1113,7 +1116,7 @@ export const appRouter = router({
           if (!childProfile || childProfile.id !== input.childId) {
             throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
           }
-          parentId = child.parentId;
+          parentId = child.parentId || 0;
           senderType = 'child';
         } else {
           const parent = await db.getParentByUserId(ctx.user.id);
@@ -1151,7 +1154,7 @@ export const appRouter = router({
           if (!childProfile || childProfile.id !== input.childId) {
             throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
           }
-          parentId = child.parentId;
+          parentId = child.parentId || 0;
         } else {
           const parent = await db.getParentByUserId(ctx.user.id);
           if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
@@ -1178,7 +1181,7 @@ export const appRouter = router({
           if (!childProfile || childProfile.id !== input.childId) {
             throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
           }
-          parentId = child.parentId;
+          parentId = child.parentId || 0;
           senderType = 'child';
         } else {
           const parent = await db.getParentByUserId(ctx.user.id);

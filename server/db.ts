@@ -140,6 +140,14 @@ export async function getChildById(id: number): Promise<Child | undefined> {
   return result[0];
 }
 
+export async function getChildByUserId(userId: number): Promise<Child | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(children).where(eq(children.userId, userId)).limit(1);
+  return result[0];
+}
+
 export async function updateChildBalance(childId: number, newBalance: number): Promise<void> {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -591,14 +599,7 @@ export async function getAllUsers(): Promise<User[]> {
 }
 
 
-// Get child profile by user ID (for child login)
-export async function getChildByUserId(userId: number): Promise<Child | undefined> {
-  const db = await getDb();
-  if (!db) return undefined;
-  
-  const result = await db.select().from(children).where(eq(children.userId, userId)).limit(1);
-  return result[0];
-}
+
 
 // Link user account to child profile
 export async function linkUserToChild(childId: number, userId: number): Promise<void> {

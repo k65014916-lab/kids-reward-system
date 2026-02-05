@@ -1046,3 +1046,14 @@
 - [x] Verified both parents can manage child's tasks and rewards
 - [x] Tested that child can be assigned to multiple parents simultaneously
 - [x] Confirmed system properly handles multi-parent scenarios
+
+
+## CRITICAL BUG: Duplicate Child Profiles for Multi-Parent System (Current Session)
+- [ ] When child is linked to multiple parents, system creates duplicate child profiles instead of using junction table
+- [ ] Child ID 1 (parentId=2, Lizaveta) and Child ID 2 (parentId=1, Kovach) are duplicates of "New Test Child"
+- [ ] Tasks created by Kovach only visible to his child profile (ID 2), not Lizaveta's (ID 1)
+- [ ] Need to refactor: use single child profile + parentChildren junction table
+- [ ] Ensure both parents see same child and can manage same tasks/rewards
+- [ ] Update child.list to return children from parentChildren junction table
+- [ ] Update task.listByChild to work with multiple parents
+- [ ] Update reward.list to work with multiple parents

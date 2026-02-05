@@ -1,0 +1,20 @@
+{
+  "query": "SELECT id, title, childId, parentId, coinReward FROM tasks; SELECT id, title, parentId, coinPrice FROM rewards;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, title, childId, parentId, coinReward FROM tasks; SELECT id, title, parentId, coinPrice FROM rewards;",
+  "rows": [
+    {
+      "id": "540001",
+      "title": "Clean your room",
+      "childId": "450006",
+      "parentId": "1",
+      "coinReward": "50"
+    }
+  ],
+  "messages": [
+    "id\ttitle\tparentId\tcoinPrice",
+    "600001\tIce Cream\t1\t100"
+  ],
+  "stdout": "id\ttitle\tchildId\tparentId\tcoinReward\n540001\tClean your room\t450006\t1\t50\nid\ttitle\tparentId\tcoinPrice\n600001\tIce Cream\t1\t100\n",
+  "stderr": "",
+  "execution_time_ms": 62
+}
