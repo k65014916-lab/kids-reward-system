@@ -193,10 +193,10 @@ export const appRouter = router({
         const parents = await db.getParentsByChild(child.id);
         if (parents.length === 0) throw new TRPCError({ code: 'NOT_FOUND', message: 'No parent assigned to this child' });
         
-        // Get all rewards from all parents of this child
+        // Get all PUBLISHED rewards from all parents of this child
         const allRewards: any[] = [];
         for (const parent of parents) {
-          const rewards = await db.getRewardsByParentId(parent.id);
+          const rewards = await db.getPublishedRewards(parent.id);
           allRewards.push(...rewards);
         }
         
@@ -227,7 +227,35 @@ export const appRouter = router({
         if (!parent) {
           throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
         }
-        return await db.createReward({ ...input, parentId: parent.id });
+        // Create as draft (published=false)
+        return await db.createReward({ ...input, parentId: parent.id, published: false });
+      }),
+
+    listDrafts: protectedProcedure.query(async ({ ctx }) => {
+      if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+      const parent = await db.getParentByUserId(ctx.user.id);
+      if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
+      
+      const drafts = await db.getRewardDrafts(parent.id);
+      return drafts.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }),
+
+    publish: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
+        
+        const reward = await db.getRewardById(input.id);
+        if (!reward || reward.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        }
+        
+        // Publish the reward
+        return await db.updateReward(input.id, { published: true });
       }),
 
     update: protectedProcedure
@@ -239,6 +267,7 @@ export const appRouter = router({
         imageUrl: z.string().optional(),
         customSoundUrl: z.string().optional(),
         isAvailable: z.boolean().optional(),
+        published: z.boolean().optional(),
         childId: z.number().optional(),
       }))
       .mutation(async ({ input, ctx }) => {
@@ -413,39 +442,61 @@ export const appRouter = router({
         title: z.string().min(1),
         description: z.string().optional(),
         coinReward: z.number().min(1),
-        childId: z.number(),
+        childId: z.number().optional(),
         imageUrl: z.string().optional(),
         taskLink: z.string().optional(),
         isHot: z.boolean().optional(),
         customSoundUrl: z.string().optional(),
       }))
       .mutation(async ({ input, ctx }) => {
-        const child = await db.getChildById(input.childId);
-        if (!child) {
-          throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
-        }
         const parent = await db.getParentByUserId(ctx.user.id);
         if (!parent) {
           throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found. Please create a parent profile first.' });
         }
-        // Auto-assign child to parent if not already assigned
-        if (!child.parentId || child.parentId !== parent.id) {
-          // Assign child to parent
-          await db.assignChildToParent(parent.id, input.childId);
-        }
+        
+        // Create as draft (published=false, childId optional)
         return await db.createTask({
           parentId: parent.id,
           title: input.title,
           description: input.description,
           coinReward: input.coinReward,
-          childId: input.childId,
+          childId: input.childId || null,
           type: 'parent_created',
           status: 'available',
           imageUrl: input.imageUrl,
           taskLink: input.taskLink,
           isHot: input.isHot || false,
           customSoundUrl: input.customSoundUrl,
+          published: false,
         });
+      }),
+
+    listDrafts: protectedProcedure.query(async ({ ctx }) => {
+      if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+      const parent = await db.getParentByUserId(ctx.user.id);
+      if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
+      
+      const drafts = await db.getTaskDrafts(parent.id);
+      return drafts.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }),
+
+    publish: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        childId: z.number(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
+        
+        const task = await db.getTaskById(input.id);
+        if (!task || task.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        }
+        
+        // Publish the task with childId
+        return await db.updateTask(input.id, { published: true, childId: input.childId });
       }),
 
     update: protectedProcedure
@@ -459,6 +510,7 @@ export const appRouter = router({
         isHot: z.boolean().optional(),
         customSoundUrl: z.string().optional(),
         childId: z.number().optional(),
+        published: z.boolean().optional(),
         isReposting: z.boolean().optional(),
       }))
       .mutation(async ({ input, ctx }) => {

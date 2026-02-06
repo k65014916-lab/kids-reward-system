@@ -181,11 +181,35 @@ export async function getRewards(): Promise<Reward[]> {
   return await db.select().from(rewards).orderBy(desc(rewards.createdAt));
 }
 
-export async function getRewardsByParentId(parentId: number): Promise<Reward[]> {
+export async function getRewardsByParentId(parentId: number, publishedOnly = false): Promise<Reward[]> {
   const db = await getDb();
   if (!db) return [];
   
+  if (publishedOnly) {
+    return await db.select().from(rewards)
+      .where(and(eq(rewards.parentId, parentId), eq(rewards.published, true)))
+      .orderBy(desc(rewards.createdAt));
+  }
+  
   return await db.select().from(rewards).where(eq(rewards.parentId, parentId)).orderBy(desc(rewards.createdAt));
+}
+
+export async function getRewardDrafts(parentId: number): Promise<Reward[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(rewards)
+    .where(and(eq(rewards.parentId, parentId), eq(rewards.published, false)))
+    .orderBy(desc(rewards.createdAt));
+}
+
+export async function getPublishedRewards(parentId: number): Promise<Reward[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(rewards)
+    .where(and(eq(rewards.parentId, parentId), eq(rewards.published, true)))
+    .orderBy(desc(rewards.createdAt));
 }
 
 export async function getRewardById(id: number): Promise<Reward | undefined> {
@@ -229,11 +253,35 @@ export async function getTasks(): Promise<Task[]> {
   return await db.select().from(tasks).orderBy(desc(tasks.createdAt));
 }
 
-export async function getTasksByParentId(parentId: number): Promise<Task[]> {
+export async function getTasksByParentId(parentId: number, publishedOnly = false): Promise<Task[]> {
   const db = await getDb();
   if (!db) return [];
   
+  if (publishedOnly) {
+    return await db.select().from(tasks)
+      .where(and(eq(tasks.parentId, parentId), eq(tasks.published, true)))
+      .orderBy(desc(tasks.createdAt));
+  }
+  
   return await db.select().from(tasks).where(eq(tasks.parentId, parentId)).orderBy(desc(tasks.createdAt));
+}
+
+export async function getTaskDrafts(parentId: number): Promise<Task[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(tasks)
+    .where(and(eq(tasks.parentId, parentId), eq(tasks.published, false)))
+    .orderBy(desc(tasks.createdAt));
+}
+
+export async function getPublishedTasks(parentId: number): Promise<Task[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(tasks)
+    .where(and(eq(tasks.parentId, parentId), eq(tasks.published, true)))
+    .orderBy(desc(tasks.createdAt));
 }
 
 export async function getTaskById(id: number): Promise<Task | undefined> {

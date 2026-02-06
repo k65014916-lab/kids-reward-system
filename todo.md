@@ -1057,3 +1057,24 @@
 - [ ] Update child.list to return children from parentChildren junction table
 - [ ] Update task.listByChild to work with multiple parents
 - [ ] Update reward.list to work with multiple parents
+
+
+## Draft Tasks & Rewards Feature (NEW)
+- [ ] Add `published` field to tasks table (boolean, default false)
+- [ ] Add `published` field to rewards table (boolean, default false)
+- [ ] Update createTask procedure to accept optional childId (null for drafts)
+- [ ] Update createReward procedure to accept optional childId (null for drafts)
+- [ ] Add updateTask procedure to update draft and publish
+- [ ] Add updateReward procedure to update draft and publish
+- [ ] Update getTasksByParent to filter by published status
+- [ ] Update getRewardsByParent to filter by published status
+- [ ] Update Tasks UI to show drafts and published separately
+- [ ] Update Rewards UI to show drafts and published separately
+- [ ] Add edit modal for tasks with child selection and publish checkbox
+- [ ] Add edit modal for rewards with child selection and publish checkbox
+- [ ] Add "DRAFT" badge to unpublished task/reward cards
+- [ ] Update task card to show "Edit" button for drafts
+- [ ] Update reward card to show "Edit" button for drafts
+- [ ] Test draft creation workflow
+- [ ] Test draft editing and publishing workflow
+- [ ] Test multi-parent draft publishing

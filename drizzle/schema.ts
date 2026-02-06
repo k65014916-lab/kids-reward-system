@@ -67,6 +67,7 @@ export const rewards = mysqlTable("rewards", {
   imageUrl: text("imageUrl"),
   customSoundUrl: text("customSoundUrl"),
   isAvailable: boolean("isAvailable").default(true).notNull(),
+  published: boolean("published").default(false).notNull(),  // Draft status
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -91,6 +92,7 @@ export const tasks = mysqlTable("tasks", {
   taskLink: text("taskLink"),
   isHot: boolean("isHot").default(false).notNull(),
   customSoundUrl: text("customSoundUrl"),
+  published: boolean("published").default(false).notNull(),  // Draft status
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   completedAt: timestamp("completedAt"),
