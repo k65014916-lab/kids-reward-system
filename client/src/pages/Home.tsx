@@ -60,37 +60,6 @@ export default function Home() {
   const firstChild = selectedChild;
   const availableTasks = tasks?.filter(t => t.status === "available") || [];
   const availableRewards = rewards?.filter(r => r.isAvailable) || [];
-  
-  const stats = [
-    {
-      title: "Coin Balance",
-      value: isChildUser ? (firstChild?.coinBalance || 0) : 0,
-      icon: Coins,
-      color: "text-[oklch(0.75_0.20_60)]",
-      onClick: () => navigate("/rewards"),
-    },
-    {
-      title: "Rating",
-      value: firstChild?.rating || 0,
-      icon: Zap,
-      color: "text-yellow-400",
-      onClick: () => navigate("/profile"),
-    },
-    {
-      title: "Available Tasks",
-      value: availableTasks.length,
-      icon: ListTodo,
-      color: "text-primary",
-      onClick: () => navigate("/tasks"),
-    },
-    {
-      title: "Available Rewards",
-      value: availableRewards.length,
-      icon: Gift,
-      color: "text-accent",
-      onClick: () => navigate("/rewards"),
-    },
-  ];
 
   const handleGameEnd = async (score: number, coinsEarned: number) => {
     if (score > (gameStats?.highScore || 0)) {
@@ -169,34 +138,48 @@ export default function Home() {
           )}
         </div>
 
-        {/* Stats Grid - Clickable Cards - MOVED DOWN - Always visible, pushed down on mobile when playing */}
-        <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 transition-all duration-300 ${isMobile && isPlayingGame ? 'mt-4' : ''}`}>
-          {stats.map((stat, index) => {
-            const Icon = stat.icon;
-            return (
-              <button
-                key={index}
-                onClick={stat.onClick}
-                className="text-left transition-all hover:scale-105 focus:outline-none"
-              >
-                <Card className="pixel-border card-hover bg-card/50 cursor-pointer h-full hover:shadow-lg hover:shadow-primary/50 transition-all">
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground">
-                      {stat.title}
-                    </CardTitle>
-                    <Icon className={`w-4 h-4 md:w-5 md:h-5 ${stat.color}`} />
-                  </CardHeader>
-                  <CardContent>
-                    <div className={`text-2xl md:text-3xl font-bold ${stat.color}`}>
-                      {stat.value}
-                    </div>
-                  </CardContent>
-                </Card>
-              </button>
-            );
-          })}
+        {/* Compact Info Panel - 4 rows below game */}
+        <div className="space-y-2 mt-4 px-4 md:px-0">
+          {/* Row 1: Rank Progress */}
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-bold text-primary min-w-[60px]">RANK:</span>
+            <div className="flex-1 bg-border rounded h-6 overflow-hidden">
+              <div 
+                className="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-300"
+                style={{ width: `${getProgressToNextRank(firstChild?.rating || 0) * 100}%` }}
+              />
+            </div>
+            <span className="text-xs font-bold text-primary min-w-[80px] text-right">
+              {getRankName(firstChild?.rating || 0)}
+            </span>
+          </div>
+          
+          {/* Row 2: Rating Progress */}
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-bold text-yellow-400 min-w-[60px]">RATING:</span>
+            <div className="flex-1 bg-border rounded h-6 overflow-hidden">
+              <div 
+                className="h-full bg-gradient-to-r from-yellow-400 to-orange-400 transition-all duration-300"
+                style={{ width: `${Math.min((firstChild?.rating || 0) / 100 * 100, 100)}%` }}
+              />
+            </div>
+            <span className="text-xs font-bold text-yellow-400 min-w-[40px] text-right">
+              {firstChild?.rating || 0}
+            </span>
+          </div>
+          
+          {/* Row 3: Available Tasks */}
+          <div className="flex items-center gap-3 text-xs">
+            <span className="font-bold text-primary min-w-[60px]">TASKS:</span>
+            <span className="text-muted-foreground">{availableTasks.length} available</span>
+          </div>
+          
+          {/* Row 4: Available Rewards */}
+          <div className="flex items-center gap-3 text-xs">
+            <span className="font-bold text-accent min-w-[60px]">REWARDS:</span>
+            <span className="text-muted-foreground">{availableRewards.length} available</span>
+          </div>
         </div>
-
 
         
         {/* Achievements Modal */}

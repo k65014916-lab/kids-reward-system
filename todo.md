@@ -1083,3 +1083,12 @@
 - [ ] Test draft creation workflow
 - [ ] Test draft editing and publishing workflow
 - [ ] Test multi-parent draft publishing
+
+## Mobile Home Page Redesign (Current)
+- [x] Remove 4 stat cards (Coin Balance, Rating, Tasks, Rewards)
+- [x] Create compact 4-row info panel below Galaxy Shooter game
+- [x] Row 1: Rank progress bar + rank name
+- [x] Row 2: Rating progress bar + rating number
+- [x] Row 3: Available tasks count
+- [x] Row 4: Available rewards count
+- [x] Test layout on mobile and desktop
