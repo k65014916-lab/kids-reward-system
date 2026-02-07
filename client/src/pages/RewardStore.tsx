@@ -197,7 +197,7 @@ export default function RewardStore() {
             <Button
               variant="default"
               onClick={handleClaim}
-              disabled={claimMutation.isPending || !firstChild || firstChild.coinBalance < selectedReward.coinPrice}
+              disabled={claimMutation.isPending || !firstChild || !selectedReward || firstChild.coinBalance < selectedReward.coinPrice}
             >
               <Check className="w-4 h-4 mr-2" />
               {claimMutation.isPending ? "Claiming..." : "Confirm Claim"}

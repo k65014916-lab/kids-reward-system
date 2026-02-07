@@ -1121,3 +1121,7 @@
 ## Bug: Purchase Button Not Disabled When Insufficient Coins
 - [x] Fix "Confirm Claim" button - should be disabled when balance < reward price
 - [x] Added condition: disabled={claimMutation.isPending || !firstChild || firstChild.coinBalance < selectedReward.coinPrice}
+
+## Bug: TypeError - Cannot read properties of null (reading 'coinPrice')
+- [x] Fix null check for selectedReward in modal
+- [x] Added !selectedReward check to disabled condition
