@@ -1,18 +1,10 @@
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Coins, Users, TrendingUp, BarChart3, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Coins, Users, TrendingUp, BarChart3 } from "lucide-react";
 import Layout from "@/components/Layout";
 import { getRankName } from "@shared/ranks";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { useState } from "react";
 
 export default function ParentDashboard() {
   const { data: children } = trpc.child.list.useQuery();
@@ -25,25 +17,9 @@ export default function ParentDashboard() {
   return (
     <div className="space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-primary">👨‍👩‍👧 PARENT DASHBOARD</h1>
-            <p className="text-muted-foreground">Monitor your children's progress</p>
-          </div>
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button className="pixel-button">
-                <Plus className="w-4 h-4 mr-2" />
-                ADD CHILD
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Add New Child</DialogTitle>
-              </DialogHeader>
-              <AddChildForm onSuccess={() => utils.child.list.invalidate()} />
-            </DialogContent>
-          </Dialog>
+        <div>
+          <h1 className="text-3xl font-bold text-primary">👨‍👩‍👧 PARENT DASHBOARD</h1>
+          <p className="text-muted-foreground">Monitor your children's progress</p>
         </div>
 
         {/* System Statistics */}
@@ -150,34 +126,4 @@ export default function ParentDashboard() {
   );
 }
 
-function AddChildForm({ onSuccess }: { onSuccess: () => void }) {
-  const [name, setName] = useState("");
-  const utils = trpc.useUtils();
 
-  const createChildMutation = trpc.child.create.useMutation({
-    onSuccess: () => {
-      onSuccess();
-      utils.child.list.invalidate();
-      setName("");
-    },
-  });
-
-  return (
-    <div className="space-y-4">
-      <input
-        type="text"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder="Child's name"
-        className="w-full px-3 py-2 border border-border rounded bg-background"
-      />
-      <Button
-        onClick={() => createChildMutation.mutate({ name, coinBalance: 0 })}
-        disabled={!name || createChildMutation.isPending}
-        className="w-full"
-      >
-        Create Child
-      </Button>
-    </div>
-  );
-}

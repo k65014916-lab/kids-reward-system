@@ -1092,3 +1092,7 @@
 - [x] Row 3: Available tasks count
 - [x] Row 4: Available rewards count
 - [x] Test layout on mobile and desktop
+
+## Mobile Dashboard Fix
+- [x] Remove "Add Child" button from parent dashboard header
+- [x] Fix mobile layout overflow issue
