@@ -22,6 +22,53 @@ export default function ParentDashboard() {
           <p className="text-muted-foreground">Monitor your children's progress</p>
         </div>
 
+        {/* Children List - MOVED TO TOP */}
+        <Card className="pixel-border">
+          <CardHeader>
+            <CardTitle className="text-lg">👶 YOUR CHILDREN</CardTitle>
+            <p className="text-xs text-muted-foreground">Individual progress and statistics</p>
+          </CardHeader>
+          <CardContent>
+            {!children || children.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-8">No children added yet</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {children.map((child) => (
+                  <Card key={child.id} className="pixel-border bg-background/50">
+                    <CardHeader>
+                      <CardTitle className="text-base">{child.name}</CardTitle>
+                      <Badge variant="outline">{getRankName(child.rank || 0)}</Badge>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs">Coins:</span>
+                        <span className="font-semibold text-yellow-400">{child.coinBalance || 0}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs">Rating:</span>
+                        <span className="font-semibold text-green-400">{child.rating || 0}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs">Rank:</span>
+                        <span className="font-semibold text-blue-400">Level {child.rank || 0}</span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded h-2">
+                        <div 
+                          className="bg-green-400 h-2 rounded transition-all"
+                          style={{ width: `${Math.min((child.rating || 0) % 100, 100)}%` }}
+                        />
+                      </div>
+                      <Button size="sm" variant="outline" className="w-full">
+                        View Details
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {/* System Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card className="pixel-border">
@@ -75,53 +122,6 @@ export default function ParentDashboard() {
             </CardContent>
           </Card>
         </div>
-
-        {/* Children List */}
-        <Card className="pixel-border">
-          <CardHeader>
-            <CardTitle className="text-lg">👶 YOUR CHILDREN</CardTitle>
-            <p className="text-xs text-muted-foreground">Individual progress and statistics</p>
-          </CardHeader>
-          <CardContent>
-            {!children || children.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-8">No children added yet</p>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {children.map((child) => (
-                  <Card key={child.id} className="pixel-border bg-background/50">
-                    <CardHeader>
-                      <CardTitle className="text-base">{child.name}</CardTitle>
-                      <Badge variant="outline">{getRankName(child.rank || 0)}</Badge>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs">Coins:</span>
-                        <span className="font-semibold text-yellow-400">{child.coinBalance || 0}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs">Rating:</span>
-                        <span className="font-semibold text-green-400">{child.rating || 0}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs">Rank:</span>
-                        <span className="font-semibold text-blue-400">Level {child.rank || 0}</span>
-                      </div>
-                      <div className="w-full bg-gray-700 rounded h-2">
-                        <div 
-                          className="bg-green-400 h-2 rounded transition-all"
-                          style={{ width: `${Math.min((child.rating || 0) % 100, 100)}%` }}
-                        />
-                      </div>
-                      <Button size="sm" variant="outline" className="w-full">
-                        View Details
-                      </Button>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
       </div>
   );
 }

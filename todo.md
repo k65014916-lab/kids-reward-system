@@ -1152,3 +1152,8 @@
 - [x] Updated reward.list procedure to show rewards from all co-parents
 - [x] Fixed bug where co-parents couldn't see each other's rewards
 - [x] Build and test changes
+
+
+## Feature: Reorder Parent Dashboard Sections
+- [x] Move "YOUR CHILDREN" section to the top of the dashboard
+- [x] Keep "Average across children" and "Total Rating" below it
