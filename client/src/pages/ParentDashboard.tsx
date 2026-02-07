@@ -7,6 +7,7 @@ import { Coins, Users, TrendingUp, BarChart3 } from "lucide-react";
 
 import { getRankName } from "@shared/ranks";
 import ChildStatsModal from "@/components/ChildStatsModal";
+import { ChatBox } from "@/components/ChatBox";
 
 export default function ParentDashboard() {
   const { data: children } = trpc.child.list.useQuery();
@@ -38,7 +39,7 @@ export default function ParentDashboard() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {children.map((child) => (
-                  <Card key={child.id} className="pixel-border bg-background/50">
+                  <Card key={child.id} className="pixel-border bg-background/50 cursor-pointer hover:bg-background/70 transition-colors" onClick={() => setSelectedChild(child)}>
                     <CardHeader>
                       <CardTitle className="text-base">{child.name}</CardTitle>
                       <Badge variant="outline">{getRankName(child.rating || 0)}</Badge>
@@ -62,17 +63,6 @@ export default function ParentDashboard() {
                           style={{ width: `${Math.min((child.rating || 0) % 100, 100)}%` }}
                         />
                       </div>
-                      <Button 
-                        size="sm" 
-                        variant="outline" 
-                        className="w-full"
-                        onClick={() => {
-                          setSelectedChild(child);
-                          setIsModalOpen(true);
-                        }}
-                      >
-                        View Details
-                      </Button>
                     </CardContent>
                   </Card>
                 ))}
@@ -81,7 +71,58 @@ export default function ParentDashboard() {
           </CardContent>
         </Card>
 
+        {/* Chat and Child Info Grid */}
+        {selectedChild && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Child Info Card */}
+            <Card className="pixel-border bg-background/50">
+              <CardHeader>
+                <CardTitle className="text-base">{selectedChild.name}</CardTitle>
+                <Badge variant="outline">{getRankName(selectedChild.rating || 0)}</Badge>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs">Coins:</span>
+                  <span className="font-semibold text-yellow-400">{selectedChild.coinBalance || 0}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs">Rating:</span>
+                  <span className="font-semibold text-green-400">{selectedChild.rating || 0}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs">Rank:</span>
+                  <span className="font-semibold text-blue-400">{getRankName(selectedChild.rating || 0)}</span>
+                </div>
+                <div className="w-full bg-gray-700 rounded h-2">
+                  <div 
+                    className="bg-green-400 h-2 rounded transition-all"
+                    style={{ width: `${Math.min((selectedChild.rating || 0) % 100, 100)}%` }}
+                  />
+                </div>
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full"
+                  onClick={() => setIsModalOpen(true)}
+                >
+                  View Details
+                </Button>
+              </CardContent>
+            </Card>
 
+            {/* Chat Card */}
+            <Card className="pixel-border bg-background/50">
+              <CardHeader>
+                <CardTitle className="text-base">💬 Chat</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="h-80">
+                  <ChatBox childId={selectedChild.id} childName={selectedChild.name} />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
 
         {/* Child Stats Modal */}
         <ChildStatsModal 

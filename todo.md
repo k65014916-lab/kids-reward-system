@@ -1196,3 +1196,22 @@
 - [x] Removed duplicate rank badge from modal header
 - [x] Made three stat cards (COINS, RATING, RANK) full-width for better text visibility
 - [x] Modal now shows current rank → next rank progression with percentage and points needed
+
+
+## Feature: Parent-Child Chat System
+- [ ] Add chat messages table to database schema
+- [ ] Create backend procedures for sending/receiving messages
+- [ ] Add chat interface to parent dashboard
+- [ ] Allow parents to select child and view conversation history
+- [ ] Implement real-time message updates
+- [ ] Test parent-child messaging workflow
+
+
+## Parent-Child Chat Feature
+- [x] Add chat interface to parent dashboard
+- [x] Display chat as side-by-side modules with child info
+- [x] Fix rank display in parent dashboard (show rank name instead of "Level 1")
+- [x] Fix rank display in detailed statistics modal
+- [x] Make statistics cards wider to fit rank names
+- [x] Add "View Details" button for full statistics modal
+- [x] Implement clickable child cards to open chat and info modules
