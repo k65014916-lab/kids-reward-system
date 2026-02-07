@@ -203,13 +203,36 @@ export const appRouter = router({
         return allRewards.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       }
       
-      // User is a parent - get their rewards
+      // User is a parent - get their rewards AND rewards from co-parents of their shared children
       const parent = await db.getParentByUserId(ctx.user.id);
       if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
       
-      // Get all rewards for this parent
-      const rewards = await db.getRewardsByParentId(parent.id);
-      return rewards.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      // Get all children of this parent
+      const myChildren = await db.getChildrenByParent(parent.id);
+      if (myChildren.length === 0) {
+        // No children, return empty list
+        return [];
+      }
+      
+      // Get all co-parents for each child
+      const allParentIds = new Set<number>();
+      allParentIds.add(parent.id); // Include own ID
+      
+      for (const child of myChildren) {
+        const coParents = await db.getParentsByChild(child.id);
+        for (const coParent of coParents) {
+          allParentIds.add(coParent.id);
+        }
+      }
+      
+      // Get all rewards from all parent IDs
+      const allRewards: any[] = [];
+      for (const parentId of Array.from(allParentIds)) {
+        const rewards = await db.getRewardsByParentId(parentId);
+        allRewards.push(...rewards);
+      }
+      
+      return allRewards.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     }),
 
     create: protectedProcedure
