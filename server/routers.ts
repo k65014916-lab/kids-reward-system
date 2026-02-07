@@ -684,8 +684,9 @@ export const appRouter = router({
       }),
 
     getVerified: protectedProcedure.query(async ({ ctx }) => {
+      if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
       const parent = await db.getParentByUserId(ctx.user.id);
-      if (!parent) return [];
+      if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
       
       const tasks = await db.getTasksByParentId(parent.id);
       return tasks.filter(t => t.status === 'verified');
