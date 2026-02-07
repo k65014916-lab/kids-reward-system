@@ -1125,3 +1125,8 @@
 ## Bug: TypeError - Cannot read properties of null (reading 'coinPrice')
 - [x] Fix null check for selectedReward in modal
 - [x] Added !selectedReward check to disabled condition
+
+## Mobile Layout Fix: Task Management Page
+- [x] Make "+ CREATE TASK" button full-width like reward page
+- [x] Fix layout overflow on mobile version
+- [x] Changed layout to match reward page design
