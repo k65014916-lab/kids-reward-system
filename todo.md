@@ -1103,3 +1103,10 @@
 - [x] Show "Reward Claims" and "Task Submissions" options in dropdown
 - [x] Implement conditional rendering based on selected verification type
 - [x] Test dropdown on mobile and desktop
+
+## Bug: Reward Visibility Issue
+- [x] Child not seeing rewards from all parents (only from one parent)
+- [x] Tasks are visible correctly, but rewards are not
+- [x] Fixed reward query to include all parent rewards
+- [x] Removed draft/publish functionality - rewards now created as published
+- [x] Changed getPublishedRewards() to getRewardsByParentId() in reward.list

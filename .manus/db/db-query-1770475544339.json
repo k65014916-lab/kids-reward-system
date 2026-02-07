@@ -1,0 +1,73 @@
+{
+  "query": "SELECT c.id as childId, c.name as childName, p.id as parentId, p.name as parentName, r.id as rewardId, r.title as rewardTitle, r.published FROM children c LEFT JOIN parentChildren pc ON c.id = pc.childId LEFT JOIN parents p ON pc.parentId = p.id LEFT JOIN rewards r ON p.id = r.parentId ORDER BY c.name, p.name, r.title;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT c.id as childId, c.name as childName, p.id as parentId, p.name as parentName, r.id as rewardId, r.title as rewardTitle, r.published FROM children c LEFT JOIN parentChildren pc ON c.id = pc.childId LEFT JOIN parents p ON pc.parentId = p.id LEFT JOIN rewards r ON p.id = r.parentId ORDER BY c.name, p.name, r.title;",
+  "rows": [
+    {
+      "childId": "480002",
+      "childName": "лев клусковский",
+      "parentId": "1",
+      "parentName": "Kovach",
+      "rewardId": "630003",
+      "rewardTitle": "500 EURO НА СТИМ — ЗАКУП НА МАКСИМАЛКАХ! 🚀",
+      "published": "0"
+    },
+    {
+      "childId": "480002",
+      "childName": "лев клусковский",
+      "parentId": "1",
+      "parentName": "Kovach",
+      "rewardId": "630005",
+      "rewardTitle": "Google Pixel 10 PRO",
+      "published": "0"
+    },
+    {
+      "childId": "480002",
+      "childName": "лев клусковский",
+      "parentId": "1",
+      "parentName": "Kovach",
+      "rewardId": "660001",
+      "rewardTitle": "MAZDA MX-5 SPORT: Твой легальный чит на бесконечный дофамин! 🏎️💨",
+      "published": "0"
+    },
+    {
+      "childId": "480002",
+      "childName": "лев клусковский",
+      "parentId": "1",
+      "parentName": "Kovach",
+      "rewardId": "630001",
+      "rewardTitle": "Твой Full Buy в Бургер Кинге! 🍔🔥",
+      "published": "0"
+    },
+    {
+      "childId": "480002",
+      "childName": "лев клусковский",
+      "parentId": "1",
+      "parentName": "Kovach",
+      "rewardId": "630004",
+      "rewardTitle": "Чипсы Lay's Pizza",
+      "published": "0"
+    },
+    {
+      "childId": "480002",
+      "childName": "лев клусковский",
+      "parentId": "1",
+      "parentName": "Kovach",
+      "rewardId": "630002",
+      "rewardTitle": "🥲 ЭЙ ТЫ, БЕСЧУВСТВЕННЫЙ",
+      "published": "0"
+    },
+    {
+      "childId": "480002",
+      "childName": "лев клусковский",
+      "parentId": "2",
+      "parentName": "Лизавета Клусковская",
+      "rewardId": "NULL",
+      "rewardTitle": "NULL",
+      "published": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "childId\tchildName\tparentId\tparentName\trewardId\trewardTitle\tpublished\n480002\tлев клусковский\t1\tKovach\t630003\t500 EURO НА СТИМ — ЗАКУП НА МАКСИМАЛКАХ! 🚀\t0\n480002\tлев клусковский\t1\tKovach\t630005\tGoogle Pixel 10 PRO\t0\n480002\tлев клусковский\t1\tKovach\t660001\tMAZDA MX-5 SPORT: Твой легальный чит на бесконечный дофамин! 🏎️💨\t0\n480002\tлев клусковский\t1\tKovach\t630001\tТвой Full Buy в Бургер Кинге! 🍔🔥\t0\n480002\tлев клусковский\t1\tKovach\t630004\tЧипсы Lay's Pizza\t0\n480002\tлев клусковский\t1\tKovach\t630002\t🥲 ЭЙ ТЫ, БЕСЧУВСТВЕННЫЙ\t0\n480002\tлев клусковский\t2\tЛизавета Клусковская\tNULL\tNULL\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 110
+}

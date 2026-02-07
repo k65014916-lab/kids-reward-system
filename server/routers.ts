@@ -193,10 +193,10 @@ export const appRouter = router({
         const parents = await db.getParentsByChild(child.id);
         if (parents.length === 0) throw new TRPCError({ code: 'NOT_FOUND', message: 'No parent assigned to this child' });
         
-        // Get all PUBLISHED rewards from all parents of this child
+        // Get all rewards from all parents of this child
         const allRewards: any[] = [];
         for (const parent of parents) {
-          const rewards = await db.getPublishedRewards(parent.id);
+          const rewards = await db.getRewardsByParentId(parent.id);
           allRewards.push(...rewards);
         }
         
@@ -227,36 +227,11 @@ export const appRouter = router({
         if (!parent) {
           throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
         }
-        // Create as draft (published=false)
-        return await db.createReward({ ...input, parentId: parent.id, published: false });
+        // Create rewards as published (no draft mode)
+        return await db.createReward({ ...input, parentId: parent.id, published: true });
       }),
 
-    listDrafts: protectedProcedure.query(async ({ ctx }) => {
-      if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
-      const parent = await db.getParentByUserId(ctx.user.id);
-      if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
-      
-      const drafts = await db.getRewardDrafts(parent.id);
-      return drafts.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    }),
 
-    publish: protectedProcedure
-      .input(z.object({
-        id: z.number(),
-      }))
-      .mutation(async ({ input, ctx }) => {
-        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
-        const parent = await db.getParentByUserId(ctx.user.id);
-        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
-        
-        const reward = await db.getRewardById(input.id);
-        if (!reward || reward.parentId !== parent.id) {
-          throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
-        }
-        
-        // Publish the reward
-        return await db.updateReward(input.id, { published: true });
-      }),
 
     update: protectedProcedure
       .input(z.object({
