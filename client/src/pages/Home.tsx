@@ -169,8 +169,8 @@ export default function Home() {
           )}
         </div>
 
-        {/* Stats Grid - Clickable Cards - MOVED DOWN - Hidden on mobile */}
-        <div className="hidden md:grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+        {/* Stats Grid - Clickable Cards - MOVED DOWN - Always visible, pushed down on mobile when playing */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
