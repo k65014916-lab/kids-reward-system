@@ -1180,3 +1180,19 @@
 - [x] Remove duplicate statistics cards (Total Children, Total Coins, Avg Rating, Total Rating)
 - [x] Keep only YOUR CHILDREN section with individual child cards
 - [x] Verify modal still displays all expanded statistics
+
+
+## Bug Fix: Rank Display in Parent Dashboard
+- [x] Fixed rank display showing "Level 1" instead of rank name "Следопыт"
+- [x] Updated ParentDashboard to use getRankName(child.rating) instead of getRankName(child.rank)
+- [x] Fixed badge in child card header to show correct rank name
+- [x] Rank now displays consistently across Home page and Parent Dashboard
+
+## Bug Fix: Child Stats Modal Rank Display
+- [x] Fixed LEVEL card showing numeric rank instead of rank name
+- [x] Updated modal to use getRankName(child.rating) for all rank displays
+- [x] Added proper rank progression calculation using getProgressToNextRank()
+- [x] Added next rank name display in PROGRESS TO NEXT RANK section
+- [x] Removed duplicate rank badge from modal header
+- [x] Made three stat cards (COINS, RATING, RANK) full-width for better text visibility
+- [x] Modal now shows current rank → next rank progression with percentage and points needed

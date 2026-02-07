@@ -41,7 +41,7 @@ export default function ParentDashboard() {
                   <Card key={child.id} className="pixel-border bg-background/50">
                     <CardHeader>
                       <CardTitle className="text-base">{child.name}</CardTitle>
-                      <Badge variant="outline">{getRankName(child.rank || 0)}</Badge>
+                      <Badge variant="outline">{getRankName(child.rating || 0)}</Badge>
                     </CardHeader>
                     <CardContent className="space-y-3">
                       <div className="flex items-center justify-between">
@@ -54,7 +54,7 @@ export default function ParentDashboard() {
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-xs">Rank:</span>
-                        <span className="font-semibold text-blue-400">Level {child.rank || 0}</span>
+                        <span className="font-semibold text-blue-400">{getRankName(child.rating || 0)}</span>
                       </div>
                       <div className="w-full bg-gray-700 rounded h-2">
                         <div 

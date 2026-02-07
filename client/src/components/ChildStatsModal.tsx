@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Coins, TrendingUp, Zap, Target, Trophy, Clock } from "lucide-react";
-import { getRankName } from "@shared/ranks";
+import { getRankName, getProgressToNextRank, getPointsToNextRank, getRankByRating, RANKS } from "@shared/ranks";
 
 interface Child {
   id: number;
@@ -23,7 +23,12 @@ export default function ChildStatsModal({ child, isOpen, onClose }: ChildStatsMo
   if (!child) return null;
 
   // Calculate progress to next rank (0-100)
-  const ratingProgress = (child.rating || 0) % 100;
+  const ratingProgress = getProgressToNextRank(child.rating || 0);
+  const pointsToNextRank = getPointsToNextRank(child.rating || 0);
+  const currentRank = getRankByRating(child.rating || 0);
+  const nextRankIndex = currentRank.rank + 1;
+  const nextRank = RANKS[nextRankIndex];
+  const nextRankName = nextRank ? nextRank.name : "Max Rank";
   
   // Calculate achievement level based on coins
   const achievementLevel = Math.floor((child.coinBalance || 0) / 50);
@@ -39,25 +44,20 @@ export default function ChildStatsModal({ child, isOpen, onClose }: ChildStatsMo
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-gradient-to-b from-slate-900 to-slate-950 border-4 border-cyan-400 shadow-2xl">
-        {/* Header with child name and rank */}
+        {/* Header with child name */}
         <DialogHeader className="border-b-2 border-cyan-400 pb-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <DialogTitle className="text-2xl font-bold text-cyan-300 pixel-text">
-                {child.name}
-              </DialogTitle>
-              <p className="text-xs text-cyan-200 mt-1">DETAILED STATISTICS</p>
-            </div>
-            <Badge className={`${getRankColor(child.rank || 0)} bg-slate-800 border-2 border-current text-lg px-3 py-1`}>
-              {getRankName(child.rank || 0)}
-            </Badge>
+          <div>
+            <DialogTitle className="text-2xl font-bold text-cyan-300 pixel-text">
+              {child.name}
+            </DialogTitle>
+            <p className="text-xs text-cyan-200 mt-1">DETAILED STATISTICS</p>
           </div>
         </DialogHeader>
 
         {/* Main stats grid */}
         <div className="space-y-4">
           {/* Primary Stats Row */}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3">
             {/* Coins */}
             <Card className="pixel-border bg-slate-800/50">
               <CardHeader className="pb-2">
@@ -91,11 +91,11 @@ export default function ChildStatsModal({ child, isOpen, onClose }: ChildStatsMo
               <CardHeader className="pb-2">
                 <CardTitle className="text-xs flex items-center gap-1 text-blue-400">
                   <Zap className="w-3 h-3" />
-                  LEVEL
+                  RANK
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-bold text-blue-300">{child.rank || 0}</p>
+                <p className="text-2xl font-bold text-blue-300">{getRankName(child.rating || 0)}</p>
                 <p className="text-xs text-blue-200/60 mt-1">Current rank</p>
               </CardContent>
             </Card>
@@ -109,10 +109,15 @@ export default function ChildStatsModal({ child, isOpen, onClose }: ChildStatsMo
                 PROGRESS TO NEXT RANK
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="space-y-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-purple-300 font-semibold">{getRankName(child.rating || 0)}</span>
+                <span className="text-purple-200">→</span>
+                <span className="text-purple-300 font-semibold">{nextRankName}</span>
+              </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-purple-200">{ratingProgress}%</span>
-                <span className="text-xs text-purple-200">{child.rating || 0} / {Math.ceil((child.rank || 1) * 100)} pts</span>
+                <span className="text-xs text-purple-200">{Math.round(ratingProgress)}%</span>
+                <span className="text-xs text-purple-200">{pointsToNextRank} pts to next rank</span>
               </div>
               <Progress value={ratingProgress} className="h-3 bg-slate-700" />
               <p className="text-xs text-purple-200/60 mt-2">Earn more points to advance to the next rank</p>
@@ -181,7 +186,7 @@ export default function ChildStatsModal({ child, isOpen, onClose }: ChildStatsMo
               <CardTitle className="text-xs text-cyan-300">SUMMARY</CardTitle>
             </CardHeader>
             <CardContent className="space-y-1 text-xs text-slate-300">
-              <p>✓ Rank: <span className="text-cyan-300 font-bold">{getRankName(child.rank || 0)}</span></p>
+              <p>✓ Rank: <span className="text-cyan-300 font-bold">{getRankName(child.rating || 0)}</span></p>
               <p>✓ Total Rating: <span className="text-green-300 font-bold">{child.rating || 0} points</span></p>
               <p>✓ Available Coins: <span className="text-yellow-300 font-bold">{child.coinBalance || 0}</span></p>
               <p>✓ Achievement Level: <span className="text-orange-300 font-bold">{achievementLevel}</span></p>
