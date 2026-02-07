@@ -1145,3 +1145,10 @@
 - [x] Show "VERIFICATION ARCHIVE" header when only verified tasks exist
 - [x] Allow parents to view complete history of verified tasks
 - [x] Tested dropdown functionality and verified tasks display working correctly
+
+
+## Feature: Co-Parent Reward Visibility
+- [x] Updated getParentsByChild to include primary parent from children.parentId
+- [x] Updated reward.list procedure to show rewards from all co-parents
+- [x] Fixed bug where co-parents couldn't see each other's rewards
+- [x] Build and test changes

@@ -1,0 +1,16 @@
+{
+  "query": "SELECT p.id as parentId, p.name as parentName, c.id as childId, c.name as childName FROM parents p LEFT JOIN parentChildren pc ON p.id = pc.parentId LEFT JOIN children c ON pc.childId = c.id WHERE p.name LIKE '%izav%' OR p.name LIKE '%Лиза%' OR c.name LIKE '%Lev%' OR c.name LIKE '%Лев%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT p.id as parentId, p.name as parentName, c.id as childId, c.name as childName FROM parents p LEFT JOIN parentChildren pc ON p.id = pc.parentId LEFT JOIN children c ON pc.childId = c.id WHERE p.name LIKE '%izav%' OR p.name LIKE '%Лиза%' OR c.name LIKE '%Lev%' OR c.name LIKE '%Лев%';",
+  "rows": [
+    {
+      "parentId": "2",
+      "parentName": "Лизавета Клусковская",
+      "childId": "480002",
+      "childName": "лев клусковский"
+    }
+  ],
+  "messages": [],
+  "stdout": "parentId\tparentName\tchildId\tchildName\n2\tЛизавета Клусковская\t480002\tлев клусковский\n",
+  "stderr": "",
+  "execution_time_ms": 52
+}

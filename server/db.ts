@@ -580,11 +580,21 @@ export async function getParentsByChild(childId: number): Promise<Parent[]> {
   if (!db) return [];
   
   // Get all parent IDs assigned to this child
+  const allParentIds = new Set<number>();
+  
+  // 1. Get primary parent from children.parentId
+  const child = await db.select().from(children).where(eq(children.id, childId)).limit(1);
+  if (child.length > 0 && child[0].parentId) {
+    allParentIds.add(child[0].parentId);
+  }
+  
+  // 2. Get co-parents from parentChildren table
   const assignments = await db.select({ parentId: parentChildren.parentId }).from(parentChildren).where(eq(parentChildren.childId, childId));
+  assignments.forEach(a => allParentIds.add(a.parentId));
   
-  if (assignments.length === 0) return [];
+  if (allParentIds.size === 0) return [];
   
-  const parentIds = assignments.map(a => a.parentId);
+  const parentIds = Array.from(allParentIds);
   return await db.select().from(parents).where(inArray(parents.id, parentIds));
 }
 

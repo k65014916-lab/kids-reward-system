@@ -1,0 +1,28 @@
+{
+  "query": "SELECT u.id, u.name, u.status, u.openId FROM users u ORDER BY u.name;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT u.id, u.name, u.status, u.openId FROM users u ORDER BY u.name;",
+  "rows": [
+    {
+      "id": "1",
+      "name": "Kovach",
+      "status": "parent",
+      "openId": "YmEKMajJNRkmGpxPNKbypY"
+    },
+    {
+      "id": "2",
+      "name": "Лизавета Клусковская",
+      "status": "parent",
+      "openId": "cbh3MPveUnB4RWjaZ4jejM"
+    },
+    {
+      "id": "1950001",
+      "name": "лев клусковский",
+      "status": "child",
+      "openId": "Yt3borfUgyidwsq2bYd6er"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tstatus\topenId\n1\tKovach\tparent\tYmEKMajJNRkmGpxPNKbypY\n2\tЛизавета Клусковская\tparent\tcbh3MPveUnB4RWjaZ4jejM\n1950001\tлев клусковский\tchild\tYt3borfUgyidwsq2bYd6er\n",
+  "stderr": "",
+  "execution_time_ms": 51
+}
