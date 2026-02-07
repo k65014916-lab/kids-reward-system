@@ -1096,3 +1096,10 @@
 ## Mobile Dashboard Fix
 - [x] Remove "Add Child" button from parent dashboard header
 - [x] Fix mobile layout overflow issue
+
+## Verification Screen Mobile Optimization
+- [x] Replace two verification tabs with dropdown selector
+- [x] Add Select component for verification type selection
+- [x] Show "Reward Claims" and "Task Submissions" options in dropdown
+- [x] Implement conditional rendering based on selected verification type
+- [x] Test dropdown on mobile and desktop

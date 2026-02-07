@@ -4,9 +4,17 @@ import { Badge } from "@/components/ui/badge";
 import { Check, X, Gift, Coins, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useState } from "react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export function RewardVerification() {
+  const [verificationType, setVerificationType] = useState<"rewards" | "tasks">("rewards");
   const utils = trpc.useUtils();
   // Use parent-specific endpoints that filter by current parent
   const { data: pendingClaims, isLoading: claimsLoading, error: claimsError } = trpc.reward.listPendingClaims.useQuery();
@@ -102,17 +110,24 @@ export function RewardVerification() {
     <div className="space-y-4">
       <h2 className="text-xl text-primary">⚠️ PENDING VERIFICATION ({totalPending})</h2>
       
-      <Tabs defaultValue="rewards" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="rewards">
+      {/* Dropdown Selector for Mobile Optimization */}
+      <Select value={verificationType} onValueChange={(value: any) => setVerificationType(value)}>
+        <SelectTrigger className="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="rewards">
             Reward Claims ({pendingClaims?.length || 0})
-          </TabsTrigger>
-          <TabsTrigger value="tasks">
+          </SelectItem>
+          <SelectItem value="tasks">
             Task Submissions ({pendingProofs?.length || 0})
-          </TabsTrigger>
-        </TabsList>
+          </SelectItem>
+        </SelectContent>
+      </Select>
 
-        <TabsContent value="rewards" className="space-y-4">
+      {/* Reward Claims Section */}
+      {verificationType === "rewards" && (
+        <div className="space-y-4">
           {!pendingClaims || pendingClaims.length === 0 ? (
             <Card className="pixel-border text-center py-8">
               <CardContent>
@@ -176,9 +191,12 @@ export function RewardVerification() {
               ))}
             </div>
           )}
-        </TabsContent>
+        </div>
+      )}
 
-        <TabsContent value="tasks" className="space-y-4">
+      {/* Task Submissions Section */}
+      {verificationType === "tasks" && (
+        <div className="space-y-4">
           {!pendingProofs || pendingProofs.length === 0 ? (
             <Card className="pixel-border text-center py-8">
               <CardContent>
@@ -248,8 +266,8 @@ export function RewardVerification() {
               ))}
             </div>
           )}
-        </TabsContent>
-      </Tabs>
+        </div>
+      )}
     </div>
   );
 }
