@@ -1117,3 +1117,7 @@
 - [x] Display full product information in modal
 - [x] Implement conditional purchase button based on coin balance
 - [x] Test modal on mobile and desktop
+
+## Bug: Purchase Button Not Disabled When Insufficient Coins
+- [x] Fix "Confirm Claim" button - should be disabled when balance < reward price
+- [x] Added condition: disabled={claimMutation.isPending || !firstChild || firstChild.coinBalance < selectedReward.coinPrice}
