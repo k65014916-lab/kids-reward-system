@@ -81,59 +81,7 @@ export default function ParentDashboard() {
           </CardContent>
         </Card>
 
-        {/* System Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="pixel-border">
-            <CardHeader>
-              <CardTitle className="text-sm flex items-center gap-2">
-                <Users className="w-4 h-4" />
-                Total Children
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold text-primary">{children?.length || 0}</p>
-            </CardContent>
-          </Card>
 
-          <Card className="pixel-border">
-            <CardHeader>
-              <CardTitle className="text-sm flex items-center gap-2">
-                <Coins className="w-4 h-4" />
-                Total Coins
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold text-yellow-400">{totalCoins}</p>
-              <p className="text-xs text-muted-foreground mt-2">In circulation</p>
-            </CardContent>
-          </Card>
-
-          <Card className="pixel-border">
-            <CardHeader>
-              <CardTitle className="text-sm flex items-center gap-2">
-                <TrendingUp className="w-4 h-4" />
-                Avg Rating
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold text-green-400">{avgRating}</p>
-              <p className="text-xs text-muted-foreground mt-2">Average across children</p>
-            </CardContent>
-          </Card>
-
-          <Card className="pixel-border">
-            <CardHeader>
-              <CardTitle className="text-sm flex items-center gap-2">
-                <BarChart3 className="w-4 h-4" />
-                Total Rating
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold text-blue-400">{totalRating}</p>
-              <p className="text-xs text-muted-foreground mt-2">Combined rating</p>
-            </CardContent>
-          </Card>
-        </div>
 
         {/* Child Stats Modal */}
         <ChildStatsModal 
