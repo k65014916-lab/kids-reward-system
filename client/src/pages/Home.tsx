@@ -140,7 +140,24 @@ export default function Home() {
           </Card>
         )}
 
-        {/* Stats Grid - Clickable Cards */}
+        {/* Galaxy Shooter Game Section - MOVED UP */}
+        <div className="w-full">
+          {isPlayingGame ? (
+            <div className="w-full" style={{ aspectRatio: '4/3', minHeight: '300px' }}>
+              <GalaxyShooter 
+                onGameEnd={handleGameEnd}
+                highScore={gameStats?.highScore || 0}
+              />
+            </div>
+          ) : (
+            <GameBanner 
+              onPlay={() => setIsPlayingGame(true)}
+              highScore={gameStats?.highScore || 0}
+            />
+          )}
+        </div>
+
+        {/* Stats Grid - Clickable Cards - MOVED DOWN */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
@@ -166,23 +183,6 @@ export default function Home() {
               </button>
             );
           })}
-        </div>
-
-        {/* Galaxy Shooter Game Section */}
-        <div className="w-full">
-          {isPlayingGame ? (
-            <div className="w-full" style={{ aspectRatio: '4/3', minHeight: '300px' }}>
-              <GalaxyShooter 
-                onGameEnd={handleGameEnd}
-                highScore={gameStats?.highScore || 0}
-              />
-            </div>
-          ) : (
-            <GameBanner 
-              onPlay={() => setIsPlayingGame(true)}
-              highScore={gameStats?.highScore || 0}
-            />
-          )}
         </div>
 
 
