@@ -1136,12 +1136,12 @@
 - [x] Verified tasks should disappear after parent verification
 - [x] History remains visible in FLIGHT LOG
 
-## Feature: Move Verified Tasks to COMMAND Panel
-- [x] Add "Verified Tasks" option to verification dropdown selector
-- [x] Display verified tasks in COMMAND panel with other verification types
-- [x] Remove verified tasks section from TasksManagement child page
-- [x] Verified tasks show in parent's COMMAND under Verify dropdown
-- [x] Backend task.getVerified procedure already exists and working
-- [x] RewardVerification component updated with verified tasks section
-- [x] Verified tasks display with green badge and coin reward info
-- [x] Tested dropdown selector rendering and component structure
+## Feature: Add Verified Tasks to VERIFY Dropdown
+- [x] Add "Verified Tasks" option to verification type dropdown selector
+- [x] Create task.getVerified tRPC procedure to fetch verified tasks
+- [x] Display verified tasks in COMMAND panel VERIFY tab with green badges
+- [x] Show verified task count in dropdown (e.g., "Verified Tasks (2)")
+- [x] Display task details: title, child name, coin reward, verification timestamp
+- [x] Show "VERIFICATION ARCHIVE" header when only verified tasks exist
+- [x] Allow parents to view complete history of verified tasks
+- [x] Tested dropdown functionality and verified tasks display working correctly
