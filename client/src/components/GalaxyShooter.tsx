@@ -73,6 +73,7 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
   const gameLoopRef = useRef<number | null>(null);
   const lastShotRef = useRef<number>(0);
   const touchStartRef = useRef<number | null>(null);
+  const gameOverRef = useRef<boolean>(false);
   
   const [gameState, setGameState] = useState<GameState>({
     score: 0,
@@ -433,7 +434,8 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
       ctx.fillText(`⏱ ${remaining}s`, 10, indicatorY);
     }
 
-    if (gameOver) {
+    if (gameOver && !gameOverRef.current) {
+      gameOverRef.current = true;
       const finalCoins = Math.floor(scoreRef.current / 500);
       setGameState((prev) => ({
         ...prev,
@@ -444,6 +446,10 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
         highScore: Math.max(prev.highScore, scoreRef.current),
       }));
       onGameEnd(scoreRef.current, finalCoins);
+      return;
+    }
+    
+    if (gameOverRef.current) {
       return;
     }
 
@@ -476,6 +482,7 @@ export function GalaxyShooter({ onGameEnd, highScore: initialHighScore }: Galaxy
     powerUpsRef.current = [];
     scoreRef.current = 0;
     killsRef.current = 0;
+    gameOverRef.current = false;
     initStars(width, height);
 
     setGameState((prev) => ({

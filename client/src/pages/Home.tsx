@@ -95,8 +95,10 @@ export default function Home() {
       utils.child.list.invalidate();
     }
     
-    // Close the game and return to banner
-    setIsPlayingGame(false);
+    // Show Game Over screen for 3 seconds before closing
+    setTimeout(() => {
+      setIsPlayingGame(false);
+    }, 3000);
   };
 
   return (
