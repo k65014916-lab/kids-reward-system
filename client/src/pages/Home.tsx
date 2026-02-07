@@ -2,7 +2,7 @@ import Layout from "@/components/Layout";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Coins, Gift, ListTodo, Zap } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { GalaxyShooter, GameBanner } from "@/components/GalaxyShooter";
 import { toast } from "sonner";
 import { getRankName, getProgressToNextRank, getPointsToNextRank } from "@shared/ranks";
@@ -18,6 +18,18 @@ export default function Home() {
   const [isPlayingGame, setIsPlayingGame] = useState(false);
   const [showAchievementsModal, setShowAchievementsModal] = useState(false);
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+  
+  // Track window size for responsive game
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
   
   const utils = trpc.useUtils();
   
@@ -103,13 +115,13 @@ export default function Home() {
 
   return (
     <Layout>
-      <div className="space-y-8">
-        {/* Welcome Section - Centered */}
-        <div className="text-center space-y-4 pixel-float py-8">
-          <h1 className="text-5xl font-bold text-primary">
+      <div className="space-y-4 md:space-y-8">
+        {/* Welcome Section - Centered - Responsive */}
+        <div className="text-center space-y-2 md:space-y-4 pixel-float py-4 md:py-8">
+          <h1 className="text-2xl md:text-5xl font-bold text-primary">
             WELCOME PLAYER!
           </h1>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-xs md:text-base text-muted-foreground max-w-2xl mx-auto">
             Complete tasks to earn coins and unlock awesome rewards. 
             Be responsible, honest, and careful to maximize your earnings!
           </p>
@@ -140,10 +152,10 @@ export default function Home() {
           </Card>
         )}
 
-        {/* Galaxy Shooter Game Section - MOVED UP */}
+        {/* Galaxy Shooter Game Section - MOVED UP - Responsive */}
         <div className="w-full">
           {isPlayingGame ? (
-            <div className="w-full" style={{ aspectRatio: '4/3', minHeight: '300px' }}>
+            <div className="w-full" style={{ aspectRatio: isMobile ? '16/9' : '4/3', minHeight: isMobile ? '225px' : '300px' }}>
               <GalaxyShooter 
                 onGameEnd={handleGameEnd}
                 highScore={gameStats?.highScore || 0}
@@ -157,8 +169,8 @@ export default function Home() {
           )}
         </div>
 
-        {/* Stats Grid - Clickable Cards - MOVED DOWN */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+        {/* Stats Grid - Clickable Cards - MOVED DOWN - Hidden on mobile */}
+        <div className="hidden md:grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
