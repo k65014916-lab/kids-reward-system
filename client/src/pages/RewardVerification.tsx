@@ -14,12 +14,11 @@ import {
 } from "@/components/ui/select";
 
 export function RewardVerification() {
-  const [verificationType, setVerificationType] = useState<"rewards" | "tasks" | "verified">("rewards");
+  const [verificationType, setVerificationType] = useState<"rewards" | "tasks">("rewards");
   const utils = trpc.useUtils();
   // Use parent-specific endpoints that filter by current parent
   const { data: pendingClaims, isLoading: claimsLoading, error: claimsError } = trpc.reward.listPendingClaims.useQuery();
   const { data: pendingProofs, isLoading: proofsLoading, error: proofsError } = trpc.task.getPendingProofs.useQuery();
-  const { data: verifiedTasks, isLoading: verifiedLoading } = trpc.task.getVerified.useQuery();
   const { data: rewards } = trpc.reward.list.useQuery();
   const { data: children } = trpc.child.list.useQuery();
   const { data: tasks } = trpc.task.list.useQuery();
@@ -69,7 +68,7 @@ export function RewardVerification() {
     return tasks?.find(t => t.id === taskId)?.title || "Unknown Task";
   };
 
-  const isLoading = claimsLoading || proofsLoading || verifiedLoading;
+  const isLoading = claimsLoading || proofsLoading;
 
   // Show errors if endpoints fail
   if (claimsError || proofsError) {
@@ -95,10 +94,8 @@ export function RewardVerification() {
   }
 
   const totalPending = (pendingClaims?.length || 0) + (pendingProofs?.length || 0);
-  const totalVerified = verifiedTasks?.length || 0;
-  const hasAnything = totalPending > 0 || totalVerified > 0;
 
-  if (!hasAnything) {
+  if (totalPending === 0) {
     return (
       <Card className="pixel-border text-center py-12">
         <CardContent>
@@ -111,12 +108,7 @@ export function RewardVerification() {
 
   return (
     <div className="space-y-4">
-      {totalPending > 0 && (
-        <h2 className="text-xl text-primary">⚠️ PENDING VERIFICATION ({totalPending})</h2>
-      )}
-      {totalPending === 0 && totalVerified > 0 && (
-        <h2 className="text-xl text-primary">✅ VERIFICATION ARCHIVE ({totalVerified})</h2>
-      )}
+      <h2 className="text-xl text-primary">⚠️ PENDING VERIFICATION ({totalPending})</h2>
       
       {/* Dropdown Selector for Mobile Optimization */}
       <Select value={verificationType} onValueChange={(value: any) => setVerificationType(value)}>
@@ -130,56 +122,10 @@ export function RewardVerification() {
           <SelectItem value="tasks">
             Task Submissions ({pendingProofs?.length || 0})
           </SelectItem>
-          <SelectItem value="verified">
-            Verified Tasks ({verifiedTasks?.length || 0})
-          </SelectItem>
         </SelectContent>
       </Select>
 
       {/* Reward Claims Section */}
-      {/* Verified Tasks Section */}
-      {verificationType === "verified" && (
-        <div className="space-y-4">
-          {!verifiedTasks || verifiedTasks.length === 0 ? (
-            <Card className="pixel-border text-center py-8">
-              <CardContent>
-                <CheckCircle2 className="w-12 h-12 mx-auto mb-2 text-green-500" />
-                <p className="text-sm text-muted-foreground">No verified tasks yet</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {verifiedTasks?.map((task: any) => (
-                <Card key={task.id} className="pixel-border border-green-500/50 bg-green-500/5">
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <CardTitle className="text-sm">{task.title}</CardTitle>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          For: <span className="text-primary font-semibold">{getChildName(task.childId)}</span>
-                        </p>
-                      </div>
-                      <Badge className="bg-green-600">Verified</Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-2">
-                    {task.description && (
-                      <p className="text-xs text-muted-foreground">{task.description}</p>
-                    )}
-                    <p className="text-xs font-semibold">
-                      Reward: <span className="text-orange-400">💰 {task.coinReward}</span>
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Verified: {new Date(task.updatedAt).toLocaleString()}
-                    </p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
       {verificationType === "rewards" && (
         <div className="space-y-4">
           {!pendingClaims || pendingClaims.length === 0 ? (
