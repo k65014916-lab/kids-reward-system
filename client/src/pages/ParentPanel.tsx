@@ -25,6 +25,7 @@ import { Settings, Gift, ListTodo, Coins, Plus, Trash2, Edit, Check, X, DollarSi
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useState } from "react";
+import React from "react";
 import { RewardForm } from "@/components/RewardForm";
 import { useAuth } from "@/_core/hooks/useAuth";
 import Layout from "@/components/Layout";
@@ -43,6 +44,14 @@ export default function ParentPanel() {
   const utils = trpc.useUtils();
   const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
   const [activeTab, setActiveTab] = useState("dashboard");
+
+  // Prevent browser scroll restoration
+  React.useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+  }, []);
 
   // Redirect if not parent
   if (user?.status !== "parent") {

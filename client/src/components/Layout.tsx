@@ -47,7 +47,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col retro-grid pb-16 md:pb-0">
       {/* Header with coin balance - Compact on mobile */}
-      <header className="pixel-border-primary bg-card sticky top-0 z-50">
+      <header className="pixel-border-primary bg-card z-50">
         <div className="container py-1 md:py-4">
           <div className="flex items-center justify-between gap-1 md:gap-6">
             <Link href="/">
@@ -98,7 +98,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Desktop Navigation - Top */}
-      <nav className="hidden md:block bg-card border-b-4 border-border sticky top-[72px] z-40">
+      <nav className="hidden md:block bg-card border-b-4 border-border z-40">
         <div className="container">
           <div className="flex gap-2 overflow-x-auto py-2">
             {allNavItems.map((item) => {
@@ -123,7 +123,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Menu - Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-card border-b-4 border-border sticky top-[56px] z-40">
+        <div className="md:hidden bg-card border-b-4 border-border z-40">
           <div className="container py-2 flex flex-col gap-2">
             {secondaryNavItems.map((item) => {
               const Icon = item.icon;

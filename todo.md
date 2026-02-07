@@ -1215,3 +1215,7 @@
 - [x] Make statistics cards wider to fit rank names
 - [x] Add "View Details" button for full statistics modal
 - [x] Implement clickable child cards to open chat and info modules
+- [x] Auto-select first child on dashboard load
+- [x] Remove duplicate children list from dashboard
+- [x] Fix auto-scroll to bottom on dashboard load
+- [x] Disable browser scroll restoration to prevent unwanted scrolling

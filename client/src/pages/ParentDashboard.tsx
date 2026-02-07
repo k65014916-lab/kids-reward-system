@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,29 @@ export default function ParentDashboard() {
   const [selectedChild, setSelectedChild] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  // Scroll to top on mount with multiple methods
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.body.scrollTop = 0;
+    document.documentElement.scrollTop = 0;
+    // Force scroll after a small delay
+    setTimeout(() => {
+      window.scrollTo(0, 0);
+      document.body.scrollTop = 0;
+      document.documentElement.scrollTop = 0;
+    }, 0);
+  }, []);
+
+  // Auto-select first child on load and scroll to top
+  useEffect(() => {
+    if (children && children.length > 0 && !selectedChild) {
+      setSelectedChild(children[0]);
+      window.scrollTo(0, 0);
+      document.body.scrollTop = 0;
+      document.documentElement.scrollTop = 0;
+    }
+  }, [children, selectedChild]);
+
   const totalCoins = children?.reduce((sum, child) => sum + (child.coinBalance || 0), 0) || 0;
   const totalRating = children?.reduce((sum, child) => sum + (child.rating || 0), 0) || 0;
   const avgRating = children && children.length > 0 ? Math.round(totalRating / children.length) : 0;
@@ -27,49 +50,7 @@ export default function ParentDashboard() {
           <p className="text-muted-foreground">Monitor your children's progress</p>
         </div>
 
-        {/* Children List - MOVED TO TOP */}
-        <Card className="pixel-border">
-          <CardHeader>
-            <CardTitle className="text-lg">👶 YOUR CHILDREN</CardTitle>
-            <p className="text-xs text-muted-foreground">Individual progress and statistics</p>
-          </CardHeader>
-          <CardContent>
-            {!children || children.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-8">No children added yet</p>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {children.map((child) => (
-                  <Card key={child.id} className="pixel-border bg-background/50 cursor-pointer hover:bg-background/70 transition-colors" onClick={() => setSelectedChild(child)}>
-                    <CardHeader>
-                      <CardTitle className="text-base">{child.name}</CardTitle>
-                      <Badge variant="outline">{getRankName(child.rating || 0)}</Badge>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs">Coins:</span>
-                        <span className="font-semibold text-yellow-400">{child.coinBalance || 0}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs">Rating:</span>
-                        <span className="font-semibold text-green-400">{child.rating || 0}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs">Rank:</span>
-                        <span className="font-semibold text-blue-400">{getRankName(child.rating || 0)}</span>
-                      </div>
-                      <div className="w-full bg-gray-700 rounded h-2">
-                        <div 
-                          className="bg-green-400 h-2 rounded transition-all"
-                          style={{ width: `${Math.min((child.rating || 0) % 100, 100)}%` }}
-                        />
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+
 
         {/* Chat and Child Info Grid */}
         {selectedChild && (
