@@ -1135,3 +1135,13 @@
 - [x] Remove verified tasks from MISSIONS page display
 - [x] Verified tasks should disappear after parent verification
 - [x] History remains visible in FLIGHT LOG
+
+## Feature: Add Verified Tasks to VERIFY Dropdown
+- [x] Add "Verified Tasks" option to verification type dropdown selector
+- [x] Create task.getVerified tRPC procedure to fetch verified tasks
+- [x] Display verified tasks in COMMAND panel VERIFY tab with green badges
+- [x] Show verified task count in dropdown (e.g., "Verified Tasks (2)")
+- [x] Display task details: title, child name, coin reward, verification timestamp
+- [x] Show "VERIFICATION ARCHIVE" header when only verified tasks exist
+- [x] Allow parents to view complete history of verified tasks
+- [x] Tested dropdown functionality and verified tasks display working correctly

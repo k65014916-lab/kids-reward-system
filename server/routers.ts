@@ -682,6 +682,14 @@ export const appRouter = router({
         
         return { success: true, rankUp: rankUpInfo.rankUp, newRankIndex: rankUpInfo.newRankIndex };
       }),
+
+    getVerified: protectedProcedure.query(async ({ ctx }) => {
+      const parent = await db.getParentByUserId(ctx.user.id);
+      if (!parent) return [];
+      
+      const tasks = await db.getTasksByParentId(parent.id);
+      return tasks.filter(t => t.status === 'verified');
+    }),
   }),
 
   // ============= SETTINGS ROUTES =============
