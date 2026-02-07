@@ -170,7 +170,7 @@ export default function Home() {
         </div>
 
         {/* Stats Grid - Clickable Cards - MOVED DOWN - Always visible, pushed down on mobile when playing */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+        <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 transition-all duration-300 ${isMobile && isPlayingGame ? 'mt-4' : ''}`}>
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (

@@ -606,6 +606,11 @@
 - [x] Test effect and sound on different devices
 
 
+## Feature: Stats Cards Push Down When Game Playing
+- [x] Add margin-top to stats grid when game is playing on mobile
+- [x] Stats cards now push down smoothly when PLAY is clicked
+- [x] Stats cards return to position when game ends
+
 ## Feature: Clickable Stats Cards on Home Page
 - [x] Make Coin Balance card clickable - navigates to LOOT
 - [x] Make Rating card clickable - navigates to PROFILE
