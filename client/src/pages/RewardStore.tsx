@@ -88,9 +88,10 @@ export default function RewardStore() {
               return (
                 <Card
                   key={reward.id}
-                  className={`pixel-border card-hover ${
-                    canAfford ? "bg-card/50" : "bg-card/30 opacity-75"
+                  className={`pixel-border card-hover cursor-pointer transition-all ${
+                    canAfford ? "bg-card/50 hover:bg-card/60" : "bg-card/30 opacity-75"
                   }`}
+                  onClick={() => setSelectedReward(reward)}
                 >
                   <CardHeader>
                     <CardTitle className="text-primary text-sm">
@@ -126,7 +127,10 @@ export default function RewardStore() {
                       variant={canAfford ? "default" : "outline"}
                       className="w-full"
                       disabled={!canAfford || !firstChild}
-                      onClick={() => setSelectedReward(reward)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedReward(reward);
+                      }}
                     >
                       {canAfford ? "Claim Reward" : "Not Enough Coins"}
                     </Button>

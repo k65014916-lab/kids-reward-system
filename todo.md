@@ -1110,3 +1110,10 @@
 - [x] Fixed reward query to include all parent rewards
 - [x] Removed draft/publish functionality - rewards now created as published
 - [x] Changed getPublishedRewards() to getRewardsByParentId() in reward.list
+
+## Feature: Reward Card Click-to-View Modal
+- [x] Create RewardDetailModal component
+- [x] Add click handler to reward cards
+- [x] Display full product information in modal
+- [x] Implement conditional purchase button based on coin balance
+- [x] Test modal on mobile and desktop
