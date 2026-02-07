@@ -300,7 +300,20 @@ export function TasksManagement() {
         </section>
       )}
 
-      {/* Verified Tasks - Hidden from display, visible only in FLIGHT LOG */}
+      {/* Verified Tasks */}
+      {verifiedTasks.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-xl text-primary flex items-center gap-2">
+            <CheckCircle className="w-5 h-5" />
+            Verified ({verifiedTasks.length})
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {verifiedTasks.map(task => (
+              <TaskCard key={task.id} task={task} showActions={false} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Proof Submission Dialog */}
       <Dialog open={showProofDialog} onOpenChange={setShowProofDialog}>

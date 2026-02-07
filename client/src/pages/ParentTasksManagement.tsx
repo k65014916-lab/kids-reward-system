@@ -176,21 +176,21 @@ export function ParentTasksManagement() {
 
   return (
     <div className="space-y-6">
-      <div className="text-center space-y-2">
-        <h1 className="text-3xl text-primary flex items-center justify-center gap-2">
-          <ListTodo className="w-8 h-8" />
-          ✓ MANAGE TASKS
-        </h1>
-        <p className="text-muted-foreground">Create and manage tasks for your children</p>
-      </div>
-
-      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-        <DialogTrigger asChild>
-          <Button className="w-full gap-2 text-lg py-6">
-            <Plus className="w-5 h-5" />
-            + CREATE TASK
-          </Button>
-        </DialogTrigger>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-primary flex items-center gap-2 mb-2">
+            <ListTodo className="w-6 h-6" />
+            ✓ MANAGE TASKS
+          </h2>
+          <p className="text-muted-foreground">Create and manage tasks for your children</p>
+        </div>
+        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+          <DialogTrigger asChild>
+            <Button className="gap-2">
+              <Plus className="w-4 h-4" />
+              Create Task
+            </Button>
+          </DialogTrigger>
           <DialogContent className="pixel-border max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Create New Task</DialogTitle>
@@ -326,6 +326,7 @@ export function ParentTasksManagement() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+      </div>
 
       {/* Tasks List */}
       {tasks && tasks.length > 0 ? (
