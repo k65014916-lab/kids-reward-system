@@ -1,14 +1,18 @@
+import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Coins, Users, TrendingUp, BarChart3 } from "lucide-react";
-import Layout from "@/components/Layout";
+
 import { getRankName } from "@shared/ranks";
+import ChildStatsModal from "@/components/ChildStatsModal";
 
 export default function ParentDashboard() {
   const { data: children } = trpc.child.list.useQuery();
   const utils = trpc.useUtils();
+  const [selectedChild, setSelectedChild] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const totalCoins = children?.reduce((sum, child) => sum + (child.coinBalance || 0), 0) || 0;
   const totalRating = children?.reduce((sum, child) => sum + (child.rating || 0), 0) || 0;
@@ -58,7 +62,15 @@ export default function ParentDashboard() {
                           style={{ width: `${Math.min((child.rating || 0) % 100, 100)}%` }}
                         />
                       </div>
-                      <Button size="sm" variant="outline" className="w-full">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="w-full"
+                        onClick={() => {
+                          setSelectedChild(child);
+                          setIsModalOpen(true);
+                        }}
+                      >
                         View Details
                       </Button>
                     </CardContent>
@@ -122,8 +134,13 @@ export default function ParentDashboard() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Child Stats Modal */}
+        <ChildStatsModal 
+          child={selectedChild} 
+          isOpen={isModalOpen} 
+          onClose={() => setIsModalOpen(false)} 
+        />
       </div>
   );
 }
-
-

@@ -1157,3 +1157,20 @@
 ## Feature: Reorder Parent Dashboard Sections
 - [x] Move "YOUR CHILDREN" section to the top of the dashboard
 - [x] Keep "Average across children" and "Total Rating" below it
+
+
+## Feature: Child Statistics Modal
+- [ ] Create ChildStatsModal component with expanded child statistics
+- [ ] Display detailed stats: coins, rating, rank, achievements, task completion rate
+- [ ] Add visual progress bars and charts in pixel art style
+- [ ] Connect VIEW DETAILS button to open modal
+- [ ] Style modal with 8-bit pixel art theme matching app aesthetic
+- [ ] Test modal on mobile and desktop
+
+
+## Feature: Child Statistics Modal
+- [x] Create ChildStatsModal component with expanded statistics
+- [x] Add modal trigger to VIEW DETAILS button in ParentDashboard
+- [x] Test modal functionality and styling
+- [x] Modal displays coins, rating, level, progress bar, achievements, streak, and multiplier
+- [x] Modal styled in pixel art theme matching app design
