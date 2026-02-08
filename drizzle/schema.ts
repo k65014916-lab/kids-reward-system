@@ -90,6 +90,7 @@ export const tasks = mysqlTable("tasks", {
   childId: int("childId"),
   imageUrl: text("imageUrl"),
   taskLink: text("taskLink"),
+  audioUrl: text("audioUrl"),  // Audio file for task instructions
   isHot: boolean("isHot").default(false).notNull(),
   customSoundUrl: text("customSoundUrl"),
   published: boolean("published").default(false).notNull(),  // Draft status

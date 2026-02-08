@@ -1219,3 +1219,13 @@
 - [x] Remove duplicate children list from dashboard
 - [x] Fix auto-scroll to bottom on dashboard load
 - [x] Disable browser scroll restoration to prevent unwanted scrolling
+
+
+## Task Audio and Photo Editing
+- [x] Add audioUrl field to task schema in database
+- [x] Update task editing form to support audio upload and URL input
+- [x] Update task editing form to support photo upload and URL input
+- [x] Implement file upload handler for audio files
+- [x] Implement file upload handler for photo files
+- [x] Display audio and photo previews in edit form
+- [x] Test audio and photo editing functionality

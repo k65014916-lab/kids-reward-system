@@ -50,8 +50,10 @@ export function ParentTasksManagement() {
   const [editCoinReward, setEditCoinReward] = useState("");
   const [editImageFile, setEditImageFile] = useState<File | null>(null);
   const [editImagePreview, setEditImagePreview] = useState("");
+  const [editImageUrl, setEditImageUrl] = useState("");
   const [editAudioFile, setEditAudioFile] = useState<File | null>(null);
   const [editAudioFileName, setEditAudioFileName] = useState("");
+  const [editAudioUrl, setEditAudioUrl] = useState("");
   const [isReposting, setIsReposting] = useState(false);
 
   const createTaskMutation = trpc.task.create.useMutation({
@@ -142,10 +144,47 @@ export function ParentTasksManagement() {
     });
   };
 
-  const handleEditTask = () => {
+  const handleEditTask = async () => {
     if (!editTitle || !editCoinReward || !editingTask) {
       toast.error("Please fill in all required fields");
       return;
+    }
+
+    let imageUrl = editImageUrl;
+    let audioUrl = editAudioUrl;
+
+    // Upload image file if selected
+    if (editImageFile) {
+      try {
+        const formData = new FormData();
+        formData.append("file", editImageFile);
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await response.json();
+        imageUrl = data.url;
+      } catch (error) {
+        toast.error("Failed to upload image");
+        return;
+      }
+    }
+
+    // Upload audio file if selected
+    if (editAudioFile) {
+      try {
+        const formData = new FormData();
+        formData.append("file", editAudioFile);
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await response.json();
+        audioUrl = data.url;
+      } catch (error) {
+        toast.error("Failed to upload audio");
+        return;
+      }
     }
 
     updateTaskMutation.mutate({
@@ -153,6 +192,8 @@ export function ParentTasksManagement() {
       title: editTitle,
       description: editDescription,
       coinReward: parseInt(editCoinReward),
+      imageUrl: imageUrl || undefined,
+      audioUrl: audioUrl || undefined,
       isReposting: isReposting,
     });
   };
@@ -162,6 +203,10 @@ export function ParentTasksManagement() {
     setEditTitle(task.title);
     setEditDescription(task.description || "");
     setEditCoinReward(task.coinReward.toString());
+    setEditImageUrl(task.imageUrl || "");
+    setEditImagePreview(task.imageUrl || "");
+    setEditAudioUrl(task.audioUrl || "");
+    setEditAudioFileName("");
     setIsReposting(false);
     setShowEditDialog(true);
   };
@@ -431,6 +476,77 @@ export function ParentTasksManagement() {
                   onChange={(e) => setEditCoinReward(e.target.value)}
                   className="mt-1"
                 />
+              </div>
+
+              <div>
+                <Label htmlFor="edit-image-url">📸 Task Image URL (optional)</Label>
+                <Input
+                  id="edit-image-url"
+                  type="url"
+                  value={editImageUrl}
+                  onChange={(e) => {
+                    setEditImageUrl(e.target.value);
+                    setEditImagePreview(e.target.value);
+                  }}
+                  placeholder="https://example.com/image.jpg"
+                  className="mt-1"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="edit-image-file">📸 Or Upload Image File</Label>
+                <Input
+                  id="edit-image-file"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      setEditImageFile(file);
+                      const reader = new FileReader();
+                      reader.onloadend = () => {
+                        setEditImagePreview(reader.result as string);
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                  className="mt-1"
+                />
+                {editImagePreview && (
+                  <img src={editImagePreview} alt="Preview" className="mt-2 max-w-full h-auto rounded" />
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="edit-audio-url">🎵 Task Audio URL (optional)</Label>
+                <Input
+                  id="edit-audio-url"
+                  type="url"
+                  value={editAudioUrl}
+                  onChange={(e) => setEditAudioUrl(e.target.value)}
+                  placeholder="https://example.com/audio.mp3"
+                  className="mt-1"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="edit-audio-file">🎵 Or Upload Audio File</Label>
+                <Input
+                  id="edit-audio-file"
+                  type="file"
+                  accept="audio/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      setEditAudioFile(file);
+                      setEditAudioFileName(file.name);
+                    }
+                  }}
+                  className="mt-1"
+                />
+                {editAudioFileName && (
+                  <p className="text-xs text-muted-foreground mt-2">Selected: {editAudioFileName}</p>
+                )}
               </div>
 
               <div className="flex items-center gap-2 p-3 bg-accent/20 rounded">
