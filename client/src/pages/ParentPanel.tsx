@@ -53,6 +53,14 @@ export default function ParentPanel() {
     window.scrollTo(0, 0);
   }, []);
 
+  // Scroll to top when tab changes
+  React.useEffect(() => {
+    const scrollContainer = document.querySelector('.flex-1.overflow-y-auto');
+    if (scrollContainer) {
+      scrollContainer.scrollTop = 0;
+    }
+  }, [activeTab]);
+
   // Redirect if not parent
   if (user?.status !== "parent") {
     return (
@@ -109,7 +117,7 @@ export default function ParentPanel() {
         </div>
 
         {/* Content - Scrollable with TabsContent */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto" id="tab-content-scroll">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsContent value="dashboard" className="space-y-6 p-4 md:p-8 m-0">
               <ParentDashboard />

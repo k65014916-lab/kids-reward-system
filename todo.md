@@ -1234,3 +1234,8 @@
 ## UI Label Updates
 - [x] Change "MANAGE REWARDS" to "Loot Factory" in RewardsManagement page
 - [x] Change "REWARDS" tab to "Loot" in ParentPanel navigation
+
+
+## Bug: Auto-scroll when navigating from COMMAND to DASHBOARD
+- [x] Fix auto-scroll issue when switching tabs from COMMAND to DASHBOARD
+- [x] Ensure scroll position stays at top when navigating between pages
