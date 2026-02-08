@@ -98,7 +98,7 @@ export default function ParentPanel() {
             <TabsList className="grid w-full grid-cols-8 rounded-none">
               <TabsTrigger value="dashboard" className="text-xs md:text-sm rounded-none">DASHBOARD</TabsTrigger>
               <TabsTrigger value="profile" className="text-xs md:text-sm rounded-none">PROFILE</TabsTrigger>
-              <TabsTrigger value="rewards" className="text-xs md:text-sm rounded-none">REWARDS</TabsTrigger>
+              <TabsTrigger value="rewards" className="text-xs md:text-sm rounded-none">Loot</TabsTrigger>
               <TabsTrigger value="tasks" className="text-xs md:text-sm rounded-none">TASKS</TabsTrigger>
               <TabsTrigger value="verify" className="text-xs md:text-sm rounded-none">VERIFY</TabsTrigger>
               <TabsTrigger value="coins" className="text-xs md:text-sm rounded-none">COINS</TabsTrigger>

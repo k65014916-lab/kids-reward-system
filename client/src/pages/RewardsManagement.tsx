@@ -37,7 +37,7 @@ export function RewardsManagement() {
     <div className="space-y-4">
       {/* Header with Add Button - Mobile optimized */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-4">
-        <h2 className="text-base md:text-xl text-primary font-bold">MANAGE REWARDS</h2>
+        <h2 className="text-base md:text-xl text-primary font-bold">Loot Factory</h2>
         <Dialog open={addRewardOpen} onOpenChange={setAddRewardOpen}>
           <DialogTrigger asChild>
             <Button className="pixel-button w-full md:w-auto text-xs md:text-base py-2 md:py-2.5">

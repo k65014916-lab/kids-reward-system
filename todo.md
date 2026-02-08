@@ -1229,3 +1229,8 @@
 - [x] Implement file upload handler for photo files
 - [x] Display audio and photo previews in edit form
 - [x] Test audio and photo editing functionality
+
+
+## UI Label Updates
+- [x] Change "MANAGE REWARDS" to "Loot Factory" in RewardsManagement page
+- [x] Change "REWARDS" tab to "Loot" in ParentPanel navigation
