@@ -344,3 +344,20 @@ export const rewardPurchases = mysqlTable("rewardPurchases", {
 
 export type RewardPurchase = typeof rewardPurchases.$inferSelect;
 export type InsertRewardPurchase = typeof rewardPurchases.$inferInsert;
+
+/**
+ * Reward likes and views tracking - track when children view and like rewards
+ */
+export const rewardLikes = mysqlTable("rewardLikes", {
+  id: int("id").autoincrement().primaryKey(),
+  rewardId: int("rewardId").notNull(),
+  childId: int("childId").notNull(),
+  parentId: int("parentId").notNull(),
+  isLiked: boolean("isLiked").default(false).notNull(),
+  viewCount: int("viewCount").default(1).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type RewardLike = typeof rewardLikes.$inferSelect;
+export type InsertRewardLike = typeof rewardLikes.$inferInsert;

@@ -2,7 +2,7 @@ import Layout from "@/components/Layout";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Coins, Gift, Check } from "lucide-react";
+import { Coins, Gift, Check, Heart } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 import { PurchaseEffect } from "@/components/PurchaseEffect";
@@ -23,6 +23,8 @@ export default function RewardStore() {
   
   const [selectedReward, setSelectedReward] = useState<any>(null);
   const [purchasedReward, setPurchasedReward] = useState<any>(null);
+  const [likedRewards, setLikedRewards] = useState<Set<number>>(new Set());
+  const [rewardStats, setRewardStats] = useState<Record<number, { views: number; likes: number }>>({});
   
   const claimMutation = trpc.reward.purchase.useMutation({
     onSuccess: () => {
@@ -37,10 +39,41 @@ export default function RewardStore() {
     },
   });
 
+  const trackViewMutation = trpc.reward.trackView.useMutation();
+  const toggleLikeMutation = trpc.reward.toggleLike.useMutation({
+    onSuccess: () => {
+      utils.reward.getStats.invalidate();
+    },
+  });
+  const getStatsMutation = trpc.reward.getStats.useQuery(
+    selectedReward ? { rewardId: selectedReward.id } : { rewardId: 0 },
+    { enabled: !!selectedReward }
+  );
+
   const handleClaim = () => {
     if (!selectedReward) return;
     claimMutation.mutate({
       rewardId: selectedReward.id,
+    });
+  };
+
+  const handleCardClick = (reward: any) => {
+    setSelectedReward(reward);
+    // Track view when card is clicked
+    trackViewMutation.mutate({ rewardId: reward.id });
+  };
+
+  const handleToggleLike = (e: React.MouseEvent, rewardId: number) => {
+    e.stopPropagation();
+    toggleLikeMutation.mutate({ rewardId });
+    setLikedRewards(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(rewardId)) {
+        newSet.delete(rewardId);
+      } else {
+        newSet.add(rewardId);
+      }
+      return newSet;
     });
   };
 
@@ -91,7 +124,7 @@ export default function RewardStore() {
                   className={`pixel-border card-hover cursor-pointer transition-all ${
                     canAfford ? "bg-card/50 hover:bg-card/60" : "bg-card/30 opacity-75"
                   }`}
-                  onClick={() => setSelectedReward(reward)}
+                  onClick={() => handleCardClick(reward)}
                 >
                   <CardHeader>
                     <CardTitle className="text-primary text-sm">
@@ -122,10 +155,24 @@ export default function RewardStore() {
                       </div>
                     </div>
                   </CardContent>
-                  <CardFooter>
+                  <CardFooter className="flex gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="px-2 h-8"
+                      onClick={(e) => handleToggleLike(e, reward.id)}
+                    >
+                      <Heart
+                        className={`w-4 h-4 ${
+                          likedRewards.has(reward.id)
+                            ? "fill-red-500 text-red-500"
+                            : "text-muted-foreground"
+                        }`}
+                      />
+                    </Button>
                     <Button
                       variant={canAfford ? "default" : "outline"}
-                      className="w-full"
+                      className="flex-1"
                       disabled={!canAfford || !firstChild}
                       onClick={(e) => {
                         e.stopPropagation();

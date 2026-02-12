@@ -1245,3 +1245,11 @@
 - [x] Remove confirmation text "Are you sure you want to claim this reward?" from all reward cards
 
 - [x] Remove "Your Balance:" and "After Claim:" from reward claim dialog, keep only "Cost:"
+
+
+## Reward Like System
+- [x] Add rewardLikes table to track likes and views per reward per child
+- [x] Add backend procedures for trackRewardView, toggleRewardLike, getRewardStats
+- [x] Add like button to reward cards in child reward store
+- [x] Add statistics display in parent reward management (views and likes count)
+- [x] Write and run vitest tests for like system and statistics tracking

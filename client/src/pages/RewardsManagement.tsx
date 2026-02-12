@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Coins, Plus, Trash2, Edit, Gift } from "lucide-react";
+import { Coins, Plus, Trash2, Edit, Gift, Heart, Eye } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { RewardForm } from "@/components/RewardForm";
@@ -24,6 +24,18 @@ export function RewardsManagement() {
   const [editingReward, setEditingReward] = useState<any>(null);
   const [editRewardOpen, setEditRewardOpen] = useState(false);
   const [addRewardOpen, setAddRewardOpen] = useState(false);
+  const [rewardStats, setRewardStats] = useState<Record<number, { totalViews: number; totalLikes: number }>>({});
+
+  // Load stats for all rewards using a helper component
+  const RewardStatsLoader = ({ rewardId }: { rewardId: number }) => {
+    const { data: stats } = trpc.reward.getStats.useQuery({ rewardId });
+    useEffect(() => {
+      if (stats) {
+        setRewardStats(prev => ({ ...prev, [rewardId]: stats }));
+      }
+    }, [stats, rewardId]);
+    return null;
+  };
 
   const deleteRewardMutation = trpc.reward.delete.useMutation({
     onSuccess: () => {
@@ -35,6 +47,11 @@ export function RewardsManagement() {
 
   return (
     <div className="space-y-4">
+      {/* Load stats for all rewards */}
+      {rewards?.map(reward => (
+        <RewardStatsLoader key={`stats-${reward.id}`} rewardId={reward.id} />
+      ))}
+
       {/* Header with Add Button - Mobile optimized */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-4">
         <h2 className="text-base md:text-xl text-primary font-bold">Loot Factory</h2>
@@ -98,6 +115,20 @@ export function RewardsManagement() {
                   <span className="text-xs md:text-base font-semibold">{reward.coinPrice}</span>
                 </div>
               </div>
+
+              {/* Statistics - Views and Likes */}
+              {rewardStats[reward.id] && (
+                <div className="flex gap-2 pt-1 md:pt-2">
+                  <div className="flex items-center gap-1 bg-background/50 px-1.5 md:px-2 py-1 rounded text-[9px] md:text-xs flex-1">
+                    <Eye className="w-3 h-3 text-blue-500" />
+                    <span className="text-muted-foreground">{rewardStats[reward.id].totalViews}</span>
+                  </div>
+                  <div className="flex items-center gap-1 bg-background/50 px-1.5 md:px-2 py-1 rounded text-[9px] md:text-xs flex-1">
+                    <Heart className="w-3 h-3 text-red-500 fill-red-500" />
+                    <span className="text-muted-foreground">{rewardStats[reward.id].totalLikes}</span>
+                  </div>
+                </div>
+              )}
 
               {/* Buttons - Stack vertically on mobile */}
               <div className="flex flex-col md:flex-row gap-1 md:gap-2 pt-1 md:pt-2">

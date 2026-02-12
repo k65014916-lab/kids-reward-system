@@ -398,6 +398,52 @@ export const appRouter = router({
         
         return await db.getPendingRewardClaimsByChildren(childIds);
       }),
+    trackView: protectedProcedure
+      .input(z.object({
+        rewardId: z.number(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        const child = await db.getChildByUserId(ctx.user.id);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child profile not found' });
+        const reward = await db.getRewardById(input.rewardId);
+        if (!reward) throw new TRPCError({ code: 'NOT_FOUND', message: 'Reward not found' });
+        const existing = await db.getRewardLike(input.rewardId, child.id);
+        if (existing) {
+          await db.updateRewardLikeViewCount(existing.id, existing.viewCount + 1);
+        } else {
+          await db.createRewardLike(input.rewardId, child.id, reward.parentId, false, 1);
+        }
+        return { success: true };
+      }),
+    toggleLike: protectedProcedure
+      .input(z.object({
+        rewardId: z.number(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        const child = await db.getChildByUserId(ctx.user.id);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child profile not found' });
+        const reward = await db.getRewardById(input.rewardId);
+        if (!reward) throw new TRPCError({ code: 'NOT_FOUND', message: 'Reward not found' });
+        const existing = await db.getRewardLike(input.rewardId, child.id);
+        if (existing) {
+          await db.updateRewardLikeStatus(existing.id, !existing.isLiked);
+        } else {
+          await db.createRewardLike(input.rewardId, child.id, reward.parentId, true, 1);
+        }
+        return { success: true };
+      }),
+    getStats: protectedProcedure
+      .input(z.object({
+        rewardId: z.number(),
+      }))
+      .query(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        const stats = await db.getRewardStats(input.rewardId);
+        return stats;
+      }),
+
 
   }),
 

@@ -18,7 +18,8 @@ import {
   dailyChallengeCompletions, InsertDailyChallengeCompletion, DailyChallengeCompletion,
   activityLogs, InsertActivityLog, ActivityLog,
   taskCompletions, InsertTaskCompletion, TaskCompletion,
-  rewardPurchases, InsertRewardPurchase, RewardPurchase
+  rewardPurchases, InsertRewardPurchase, RewardPurchase,
+  rewardLikes, InsertRewardLike, RewardLike
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -1357,4 +1358,59 @@ export async function getAllRewards() {
   if (!db) return [];
   
   return await db.select().from(rewards);
+}
+
+
+// ============= REWARD LIKE FUNCTIONS =============
+export async function getRewardLike(rewardId: number, childId: number): Promise<RewardLike | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(rewardLikes).where(
+    and(eq(rewardLikes.rewardId, rewardId), eq(rewardLikes.childId, childId))
+  ).limit(1);
+  return result[0];
+}
+
+export async function createRewardLike(rewardId: number, childId: number, parentId: number, isLiked: boolean, viewCount: number): Promise<RewardLike> {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  
+  const insertData: InsertRewardLike = {
+    rewardId,
+    childId,
+    parentId,
+    isLiked,
+    viewCount,
+  };
+  
+  const result = await db.insert(rewardLikes).values(insertData);
+  const inserted = await db.select().from(rewardLikes).where(eq(rewardLikes.id, result[0].insertId as number)).limit(1);
+  return inserted[0]!;
+}
+
+export async function updateRewardLikeViewCount(likeId: number, newViewCount: number): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  
+  await db.update(rewardLikes).set({ viewCount: newViewCount }).where(eq(rewardLikes.id, likeId));
+}
+
+export async function updateRewardLikeStatus(likeId: number, isLiked: boolean): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  
+  await db.update(rewardLikes).set({ isLiked }).where(eq(rewardLikes.id, likeId));
+}
+
+export async function getRewardStats(rewardId: number): Promise<{ totalViews: number; totalLikes: number }> {
+  const db = await getDb();
+  if (!db) return { totalViews: 0, totalLikes: 0 };
+  
+  const likes = await db.select().from(rewardLikes).where(eq(rewardLikes.rewardId, rewardId));
+  
+  const totalViews = likes.reduce((sum, like) => sum + like.viewCount, 0);
+  const totalLikes = likes.filter(like => like.isLiked).length;
+  
+  return { totalViews, totalLikes };
 }
