@@ -1243,3 +1243,5 @@
 
 ## UI Improvements
 - [x] Remove confirmation text "Are you sure you want to claim this reward?" from all reward cards
+
+- [x] Remove "Your Balance:" and "After Claim:" from reward claim dialog, keep only "Cost:"

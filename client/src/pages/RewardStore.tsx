@@ -171,20 +171,6 @@ export default function RewardStore() {
                   {selectedReward.coinPrice}
                 </div>
               </div>
-              <div className="flex items-center justify-between p-4 pixel-border bg-background">
-                <span className="text-sm">Your Balance:</span>
-                <div className="flex items-center gap-1 coin-display">
-                  <Coins className="w-4 h-4" />
-                  {firstChild?.coinBalance || 0}
-                </div>
-              </div>
-              <div className="flex items-center justify-between p-4 pixel-border-primary bg-primary/10">
-                <span className="text-sm text-primary">After Claim:</span>
-                <div className="flex items-center gap-1 coin-display">
-                  <Coins className="w-4 h-4" />
-                  {(firstChild?.coinBalance || 0) - selectedReward.coinPrice}
-                </div>
-              </div>
             </div>
           )}
           <DialogFooter>
