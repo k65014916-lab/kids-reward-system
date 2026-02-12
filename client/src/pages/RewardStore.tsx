@@ -147,9 +147,6 @@ export default function RewardStore() {
         <DialogContent className="pixel-border bg-card max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-primary">Confirm Claim</DialogTitle>
-            <DialogDescription className="text-muted-foreground">
-              Are you sure you want to claim this reward?
-            </DialogDescription>
           </DialogHeader>
           {selectedReward && (
             <div className="space-y-4 py-4">

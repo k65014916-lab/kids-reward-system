@@ -1239,3 +1239,7 @@
 ## Bug: Auto-scroll when navigating from COMMAND to DASHBOARD
 - [x] Fix auto-scroll issue when switching tabs from COMMAND to DASHBOARD
 - [x] Ensure scroll position stays at top when navigating between pages
+
+
+## UI Improvements
+- [x] Remove confirmation text "Are you sure you want to claim this reward?" from all reward cards
