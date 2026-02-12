@@ -45,10 +45,11 @@ export default function RewardStore() {
       utils.reward.getStats.invalidate();
     },
   });
-  const getStatsMutation = trpc.reward.getStats.useQuery(
-    selectedReward ? { rewardId: selectedReward.id } : { rewardId: 0 },
-    { enabled: !!selectedReward }
-  );
+  // Stats query is not used but kept for reference
+  // const getStatsMutation = trpc.reward.getStats.useQuery(
+  //   selectedReward ? { rewardId: selectedReward.id } : { rewardId: 0 },
+  //   { enabled: !!selectedReward }
+  // );
 
   const handleClaim = () => {
     if (!selectedReward) return;
@@ -59,12 +60,15 @@ export default function RewardStore() {
 
   const handleCardClick = (reward: any) => {
     setSelectedReward(reward);
-    // Track view when card is clicked
-    trackViewMutation.mutate({ rewardId: reward.id });
+    // Track view when card is clicked - only if child profile exists
+    if (firstChild) {
+      trackViewMutation.mutate({ rewardId: reward.id });
+    }
   };
 
   const handleToggleLike = (e: React.MouseEvent, rewardId: number) => {
     e.stopPropagation();
+    if (!firstChild) return;
     toggleLikeMutation.mutate({ rewardId });
     setLikedRewards(prev => {
       const newSet = new Set(prev);

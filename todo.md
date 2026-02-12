@@ -1253,3 +1253,8 @@
 - [x] Add like button to reward cards in child reward store
 - [x] Add statistics display in parent reward management (views and likes count)
 - [x] Write and run vitest tests for like system and statistics tracking
+
+## Bug Fixes - Reward Like System
+- [x] Fix infinite update loop in RewardsManagement - use useMemo for reward IDs and fetch stats without React hooks
+- [x] Fix "Child profile not found" error - add child profile check before calling trackRewardView and toggleRewardLike
+- [x] Verify all tests still pass after bug fixes

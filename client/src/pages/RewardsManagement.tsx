@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,16 +26,36 @@ export function RewardsManagement() {
   const [addRewardOpen, setAddRewardOpen] = useState(false);
   const [rewardStats, setRewardStats] = useState<Record<number, { totalViews: number; totalLikes: number }>>({});
 
-  // Load stats for all rewards using a helper component
-  const RewardStatsLoader = ({ rewardId }: { rewardId: number }) => {
-    const { data: stats } = trpc.reward.getStats.useQuery({ rewardId });
-    useEffect(() => {
-      if (stats) {
-        setRewardStats(prev => ({ ...prev, [rewardId]: stats }));
+  // Memoize reward IDs to prevent unnecessary re-renders
+  const rewardIds = useMemo(() => rewards?.map(r => r.id) || [], [rewards]);
+
+  // Load stats for all rewards - only when reward IDs change
+  useEffect(() => {
+    if (!rewardIds.length) return;
+
+    const loadStats = async () => {
+      for (const rewardId of rewardIds) {
+        if (!rewardStats[rewardId]) {
+          try {
+            // Use tRPC directly to fetch stats
+            const response = await fetch(`/api/trpc/reward.getStats?input=${encodeURIComponent(JSON.stringify({ rewardId }))}`);
+            const data = await response.json();
+            if (data.result?.data) {
+              setRewardStats(prev => {
+                // Only update if not already set
+                if (prev[rewardId]) return prev;
+                return { ...prev, [rewardId]: data.result.data };
+              });
+            }
+          } catch (error) {
+            console.error(`Failed to load stats for reward ${rewardId}:`, error);
+          }
+        }
       }
-    }, [stats, rewardId]);
-    return null;
-  };
+    };
+
+    loadStats();
+  }, [rewardIds]); // Only depend on rewardIds, not rewardStats
 
   const deleteRewardMutation = trpc.reward.delete.useMutation({
     onSuccess: () => {
@@ -47,11 +67,6 @@ export function RewardsManagement() {
 
   return (
     <div className="space-y-4">
-      {/* Load stats for all rewards */}
-      {rewards?.map(reward => (
-        <RewardStatsLoader key={`stats-${reward.id}`} rewardId={reward.id} />
-      ))}
-
       {/* Header with Add Button - Mobile optimized */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-4">
         <h2 className="text-base md:text-xl text-primary font-bold">Loot Factory</h2>
