@@ -361,3 +361,59 @@ export const rewardLikes = mysqlTable("rewardLikes", {
 
 export type RewardLike = typeof rewardLikes.$inferSelect;
 export type InsertRewardLike = typeof rewardLikes.$inferInsert;
+
+/**
+ * Viewed Items Tracking - track which tasks and rewards have been viewed by users
+ * Used for showing "NEW" badges and red dot indicators
+ */
+export const viewedTasks = mysqlTable("viewedTasks", {
+  id: int("id").autoincrement().primaryKey(),
+  taskId: int("taskId").notNull(),
+  childId: int("childId").notNull(),
+  viewedAt: timestamp("viewedAt").defaultNow().notNull(),
+});
+
+export type ViewedTask = typeof viewedTasks.$inferSelect;
+export type InsertViewedTask = typeof viewedTasks.$inferInsert;
+
+/**
+ * Viewed Rewards Tracking - track which rewards have been viewed by users
+ * Used for showing "NEW" badges and red dot indicators
+ */
+export const viewedRewards = mysqlTable("viewedRewards", {
+  id: int("id").autoincrement().primaryKey(),
+  rewardId: int("rewardId").notNull(),
+  childId: int("childId").notNull(),
+  viewedAt: timestamp("viewedAt").defaultNow().notNull(),
+});
+
+export type ViewedReward = typeof viewedRewards.$inferSelect;
+export type InsertViewedReward = typeof viewedRewards.$inferInsert;
+
+/**
+ * Parent Viewed Items - track which tasks and rewards have been viewed by parents
+ * Used for showing "NEW" badges and red dot indicators on parent dashboard
+ */
+export const parentViewedTasks = mysqlTable("parentViewedTasks", {
+  id: int("id").autoincrement().primaryKey(),
+  taskId: int("taskId").notNull(),
+  parentId: int("parentId").notNull(),
+  viewedAt: timestamp("viewedAt").defaultNow().notNull(),
+});
+
+export type ParentViewedTask = typeof parentViewedTasks.$inferSelect;
+export type InsertParentViewedTask = typeof parentViewedTasks.$inferInsert;
+
+/**
+ * Parent Viewed Rewards - track which rewards have been viewed by parents
+ * Used for showing "NEW" badges and red dot indicators on parent dashboard
+ */
+export const parentViewedRewards = mysqlTable("parentViewedRewards", {
+  id: int("id").autoincrement().primaryKey(),
+  rewardId: int("rewardId").notNull(),
+  parentId: int("parentId").notNull(),
+  viewedAt: timestamp("viewedAt").defaultNow().notNull(),
+});
+
+export type ParentViewedReward = typeof parentViewedRewards.$inferSelect;
+export type InsertParentViewedReward = typeof parentViewedRewards.$inferInsert;

@@ -25,6 +25,13 @@ export default function RewardStore() {
   const [purchasedReward, setPurchasedReward] = useState<any>(null);
   const [likedRewards, setLikedRewards] = useState<Set<number>>(new Set());
   const [rewardStats, setRewardStats] = useState<Record<number, { views: number; likes: number }>>({});
+  const [newRewardIds, setNewRewardIds] = useState<Set<number>>(new Set());
+  
+  // Load which rewards are new
+  const { data: rewardIsNewResults } = trpc.reward.isNew.useQuery(
+    rewards ? { rewardId: rewards[0]?.id || 0 } : { rewardId: 0 },
+    { enabled: !!rewards && rewards.length > 0 }
+  );
   
   const claimMutation = trpc.reward.purchase.useMutation({
     onSuccess: () => {
@@ -63,6 +70,14 @@ export default function RewardStore() {
     // Track view when card is clicked - only if child profile exists
     if (firstChild) {
       trackViewMutation.mutate({ rewardId: reward.id });
+      // Mark as viewed
+      trpc.reward.markAsViewed.useMutation().mutate({ rewardId: reward.id });
+      // Remove from new set
+      setNewRewardIds(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(reward.id);
+        return newSet;
+      });
     }
   };
 
@@ -92,6 +107,10 @@ export default function RewardStore() {
       </Layout>
     );
   }
+
+  const isNewReward = (rewardId: number): boolean => {
+    return newRewardIds.has(rewardId);
+  };
 
   return (
     <Layout>
@@ -125,11 +144,16 @@ export default function RewardStore() {
               return (
                 <Card
                   key={reward.id}
-                  className={`pixel-border card-hover cursor-pointer transition-all ${
+                  className={`pixel-border card-hover cursor-pointer transition-all relative ${
                     canAfford ? "bg-card/50 hover:bg-card/60" : "bg-card/30 opacity-75"
                   }`}
                   onClick={() => handleCardClick(reward)}
                 >
+                  {newRewardIds.has(reward.id) && (
+                    <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-bold z-10">
+                      NEW
+                    </div>
+                  )}
                   <CardHeader>
                     <CardTitle className="text-primary text-sm">
                       {reward.title}

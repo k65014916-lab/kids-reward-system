@@ -19,7 +19,11 @@ import {
   activityLogs, InsertActivityLog, ActivityLog,
   taskCompletions, InsertTaskCompletion, TaskCompletion,
   rewardPurchases, InsertRewardPurchase, RewardPurchase,
-  rewardLikes, InsertRewardLike, RewardLike
+  rewardLikes, InsertRewardLike, RewardLike,
+  viewedTasks, InsertViewedTask, ViewedTask,
+  viewedRewards, InsertViewedReward, ViewedReward,
+  parentViewedTasks, InsertParentViewedTask, ParentViewedTask,
+  parentViewedRewards, InsertParentViewedReward, ParentViewedReward
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -1413,4 +1417,191 @@ export async function getRewardStats(rewardId: number): Promise<{ totalViews: nu
   const totalLikes = likes.filter(like => like.isLiked).length;
   
   return { totalViews, totalLikes };
+}
+
+
+// ===== VIEWED ITEMS TRACKING =====
+
+export async function markTaskAsViewed(taskId: number, childId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  
+  // Check if already viewed
+  const existing = await db.select().from(viewedTasks)
+    .where(and(eq(viewedTasks.taskId, taskId), eq(viewedTasks.childId, childId)))
+    .limit(1);
+  
+  // Only insert if not already viewed
+  if (existing.length === 0) {
+    await db.insert(viewedTasks).values({ taskId, childId });
+  }
+}
+
+export async function markRewardAsViewed(rewardId: number, childId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  
+  // Check if already viewed
+  const existing = await db.select().from(viewedRewards)
+    .where(and(eq(viewedRewards.rewardId, rewardId), eq(viewedRewards.childId, childId)))
+    .limit(1);
+  
+  // Only insert if not already viewed
+  if (existing.length === 0) {
+    await db.insert(viewedRewards).values({ rewardId, childId });
+  }
+}
+
+export async function markTaskAsViewedByParent(taskId: number, parentId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  
+  // Check if already viewed
+  const existing = await db.select().from(parentViewedTasks)
+    .where(and(eq(parentViewedTasks.taskId, taskId), eq(parentViewedTasks.parentId, parentId)))
+    .limit(1);
+  
+  // Only insert if not already viewed
+  if (existing.length === 0) {
+    await db.insert(parentViewedTasks).values({ taskId, parentId });
+  }
+}
+
+export async function markRewardAsViewedByParent(rewardId: number, parentId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  
+  // Check if already viewed
+  const existing = await db.select().from(parentViewedRewards)
+    .where(and(eq(parentViewedRewards.rewardId, rewardId), eq(parentViewedRewards.parentId, parentId)))
+    .limit(1);
+  
+  // Only insert if not already viewed
+  if (existing.length === 0) {
+    await db.insert(parentViewedRewards).values({ rewardId, parentId });
+  }
+}
+
+export async function getUnviewedTasksCount(childId: number, parentId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  // Get all tasks for this child's parent
+  const allTasks = await db.select({ id: tasks.id })
+    .from(tasks)
+    .where(eq(tasks.parentId, parentId));
+  
+  // Get viewed tasks for this child
+  const viewedTaskIds = await db.select({ taskId: viewedTasks.taskId })
+    .from(viewedTasks)
+    .where(eq(viewedTasks.childId, childId));
+  
+  const viewedIds = new Set(viewedTaskIds.map(v => v.taskId));
+  const unviewedCount = allTasks.filter(t => !viewedIds.has(t.id)).length;
+  
+  return unviewedCount;
+}
+
+export async function getUnviewedRewardsCount(childId: number, parentId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  // Get all rewards for this child's parent
+  const allRewards = await db.select({ id: rewards.id })
+    .from(rewards)
+    .where(eq(rewards.parentId, parentId));
+  
+  // Get viewed rewards for this child
+  const viewedRewardIds = await db.select({ rewardId: viewedRewards.rewardId })
+    .from(viewedRewards)
+    .where(eq(viewedRewards.childId, childId));
+  
+  const viewedIds = new Set(viewedRewardIds.map(v => v.rewardId));
+  const unviewedCount = allRewards.filter(r => !viewedIds.has(r.id)).length;
+  
+  return unviewedCount;
+}
+
+export async function getUnviewedTasksCountForParent(parentId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  // Get all tasks created by this parent
+  const allTasks = await db.select({ id: tasks.id })
+    .from(tasks)
+    .where(eq(tasks.parentId, parentId));
+  
+  // Get viewed tasks by this parent
+  const viewedTaskIds = await db.select({ taskId: parentViewedTasks.taskId })
+    .from(parentViewedTasks)
+    .where(eq(parentViewedTasks.parentId, parentId));
+  
+  const viewedIds = new Set(viewedTaskIds.map(v => v.taskId));
+  const unviewedCount = allTasks.filter(t => !viewedIds.has(t.id)).length;
+  
+  return unviewedCount;
+}
+
+export async function getUnviewedRewardsCountForParent(parentId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  // Get all rewards created by this parent
+  const allRewards = await db.select({ id: rewards.id })
+    .from(rewards)
+    .where(eq(rewards.parentId, parentId));
+  
+  // Get viewed rewards by this parent
+  const viewedRewardIds = await db.select({ rewardId: parentViewedRewards.rewardId })
+    .from(parentViewedRewards)
+    .where(eq(parentViewedRewards.parentId, parentId));
+  
+  const viewedIds = new Set(viewedRewardIds.map(v => v.rewardId));
+  const unviewedCount = allRewards.filter(r => !viewedIds.has(r.id)).length;
+  
+  return unviewedCount;
+}
+
+export async function isTaskViewed(taskId: number, childId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  
+  const viewed = await db.select().from(viewedTasks)
+    .where(and(eq(viewedTasks.taskId, taskId), eq(viewedTasks.childId, childId)))
+    .limit(1);
+  
+  return viewed.length > 0;
+}
+
+export async function isRewardViewed(rewardId: number, childId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  
+  const viewed = await db.select().from(viewedRewards)
+    .where(and(eq(viewedRewards.rewardId, rewardId), eq(viewedRewards.childId, childId)))
+    .limit(1);
+  
+  return viewed.length > 0;
+}
+
+export async function isTaskViewedByParent(taskId: number, parentId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  
+  const viewed = await db.select().from(parentViewedTasks)
+    .where(and(eq(parentViewedTasks.taskId, taskId), eq(parentViewedTasks.parentId, parentId)))
+    .limit(1);
+  
+  return viewed.length > 0;
+}
+
+export async function isRewardViewedByParent(rewardId: number, parentId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  
+  const viewed = await db.select().from(parentViewedRewards)
+    .where(and(eq(parentViewedRewards.rewardId, rewardId), eq(parentViewedRewards.parentId, parentId)))
+    .limit(1);
+  
+  return viewed.length > 0;
 }

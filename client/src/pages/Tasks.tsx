@@ -26,6 +26,7 @@ export default function Tasks() {
   const [previewUrl, setPreviewUrl] = useState("");
   const [showCompletionEffect, setShowCompletionEffect] = useState(false);
   const [effectSound, setEffectSound] = useState<string | undefined>(undefined);
+  const [newTaskIds, setNewTaskIds] = useState<Set<number>>(new Set());
 
   const selectMutation = trpc.task.select.useMutation({
     onSuccess: () => {
@@ -173,7 +174,12 @@ export default function Tasks() {
   };
 
   const TaskCard = ({ task, showActions }: { task: any; showActions?: boolean }) => (
-    <Card key={task.id} className={`pixel-border card-hover bg-card/50 ${ task.isHot ? 'border-orange-500/50 shadow-lg shadow-orange-500/20' : ''}`}>
+    <Card key={task.id} className={`pixel-border card-hover bg-card/50 relative ${ task.isHot ? 'border-orange-500/50 shadow-lg shadow-orange-500/20' : ''}`}>
+      {newTaskIds.has(task.id) && (
+        <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-bold z-10">
+          NEW
+        </div>
+      )}
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <CardTitle className="text-primary text-sm">{task.title}</CardTitle>

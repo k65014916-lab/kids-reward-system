@@ -5,7 +5,7 @@ import { Link, useLocation } from "wouter";
 import { Button } from "./ui/button";
 import { getLoginUrl } from "@/const";
 import { AchievementProgressBar } from "./AchievementProgressBar";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated } = useAuth();
@@ -17,29 +17,37 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const firstChild = childrenList?.[0];
   
   const { data: exchangeRate } = trpc.settings.getExchangeRate.useQuery();
+  
+  // Get unread counts for notifications
+  const { data: unreadRewards } = trpc.reward.getUnviewedCount.useQuery();
+  const { data: unreadTasks } = trpc.task.getUnviewedCount.useQuery();
+  
+  // Memoize notification indicators
+  const hasUnreadRewards = useMemo(() => (unreadRewards ?? 0) > 0, [unreadRewards]);
+  const hasUnreadTasks = useMemo(() => (unreadTasks ?? 0) > 0, [unreadTasks]);
 
   const primaryNavItems = [
-    { path: "/", label: "HOME", icon: Gift },
-    { path: "/rewards", label: "LOOT", icon: Gift },
-    { path: "/tasks", label: "MISSIONS", icon: ListTodo },
+    { path: "/", label: "HOME", icon: Gift, hasNotification: false },
+    { path: "/rewards", label: "LOOT", icon: Gift, hasNotification: hasUnreadRewards },
+    { path: "/tasks", label: "MISSIONS", icon: ListTodo, hasNotification: hasUnreadTasks },
   ];
 
-  const secondaryNavItems = [];
+  const secondaryNavItems: Array<{ path: string; label: string; icon: any; hasNotification?: boolean }> = [];
 
   // Show LOG tab only for parents and admins, not for children
   if (user?.status === 'parent' || user?.role === 'admin') {
-    secondaryNavItems.push({ path: "/history", label: "Log", icon: History });
+    secondaryNavItems.push({ path: "/history", label: "Log", icon: History, hasNotification: false });
   }
 
   // Show COMMAND for all authenticated users - route based on user status
   if (isAuthenticated) {
     const commandPath = user?.status === 'child' ? "/child" : "/parent";
-    secondaryNavItems.push({ path: commandPath, label: "COMMAND", icon: Settings });
+    secondaryNavItems.push({ path: commandPath, label: "COMMAND", icon: Settings, hasNotification: false });
   }
 
   // Show Profile only for non-admin users
   if (user?.role !== "admin" && isAuthenticated) {
-    secondaryNavItems.push({ path: "/profile", label: "Profile", icon: User });
+    secondaryNavItems.push({ path: "/profile", label: "Profile", icon: User, hasNotification: false });
   }
 
   const allNavItems = [...primaryNavItems, ...secondaryNavItems];
@@ -109,10 +117,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   <Button
                     variant={isActive ? "default" : "outline"}
                     size="sm"
-                    className="whitespace-nowrap gap-2"
+                    className="whitespace-nowrap gap-2 relative"
                   >
                     <Icon className="w-4 h-4" />
                     {item.label}
+                    {item.hasNotification && (
+                      <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full" />
+                    )}
                   </Button>
                 </Link>
               );
@@ -160,7 +171,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             return (
               <Link key={item.path} href={item.path} className="flex-1">
                 <button
-                  className={`w-full flex flex-col items-center justify-center gap-0.5 py-2 transition-all min-h-[56px] ${
+                  className={`w-full flex flex-col items-center justify-center gap-0.5 py-2 transition-all min-h-[56px] relative ${
                     isActive
                       ? 'bg-primary/20 text-primary border-t-4 border-primary'
                       : 'text-muted-foreground hover:bg-background/50'
@@ -168,6 +179,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 >
                   <Icon className="w-5 h-5" />
                   <span className="text-[9px] font-semibold leading-tight text-center">{item.label}</span>
+                  {item.hasNotification && (
+                    <div className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full" />
+                  )}
                 </button>
               </Link>
             );

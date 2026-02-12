@@ -1258,3 +1258,13 @@
 - [x] Fix infinite update loop in RewardsManagement - use useMemo for reward IDs and fetch stats without React hooks
 - [x] Fix "Child profile not found" error - add child profile check before calling trackRewardView and toggleRewardLike
 - [x] Verify all tests still pass after bug fixes
+
+
+## Notification System - New Rewards & Tasks
+- [x] Add database tables for tracking viewed items (viewedTasks, viewedRewards, parentViewedTasks, parentViewedRewards)
+- [x] Add backend procedures for marking items as viewed (markAsViewed, getUnviewedCount, isNew)
+- [x] Add red dot indicators on LOOT and MISSIONS tabs in navigation
+- [x] Add NEW badges to reward cards in Loot Vault
+- [x] Add NEW badges to task cards in Missions
+- [x] Write vitest tests for notification tracking system (19 tests passing)
+- [x] Test red dots appear/disappear correctly when viewing items

@@ -444,6 +444,68 @@ export const appRouter = router({
         return stats;
       }),
 
+    markAsViewed: protectedProcedure
+      .input(z.object({
+        rewardId: z.number(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        
+        if (ctx.user.status === 'child') {
+          const child = await db.getChildByUserId(ctx.user.id);
+          if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child profile not found' });
+          await db.markRewardAsViewed(input.rewardId, child.id);
+        } else {
+          const parent = await db.getParentByUserId(ctx.user.id);
+          if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+          await db.markRewardAsViewedByParent(input.rewardId, parent.id);
+        }
+        
+        return { success: true };
+      }),
+
+    getUnviewedCount: protectedProcedure.query(async ({ ctx }) => {
+      if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+      
+      if (ctx.user.status === 'child') {
+        const child = await db.getChildByUserId(ctx.user.id);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child profile not found' });
+        
+        const parents = await db.getParentsByChild(child.id);
+        if (parents.length === 0) return 0;
+        
+        let totalUnviewed = 0;
+        for (const parent of parents) {
+          const count = await db.getUnviewedRewardsCount(child.id, parent.id);
+          totalUnviewed += count;
+        }
+        return totalUnviewed;
+      } else {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+        return await db.getUnviewedRewardsCountForParent(parent.id);
+      }
+    }),
+
+    isNew: protectedProcedure
+      .input(z.object({
+        rewardId: z.number(),
+      }))
+      .query(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        
+        if (ctx.user.status === 'child') {
+          const child = await db.getChildByUserId(ctx.user.id);
+          if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child profile not found' });
+          const viewed = await db.isRewardViewed(input.rewardId, child.id);
+          return !viewed;
+        } else {
+          const parent = await db.getParentByUserId(ctx.user.id);
+          if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+          const viewed = await db.isRewardViewedByParent(input.rewardId, parent.id);
+          return !viewed;
+        }
+      }),
 
   }),
 
@@ -762,6 +824,69 @@ export const appRouter = router({
       const tasks = await db.getTasksByParentId(parent.id);
       return tasks.filter(t => t.status === 'verified');
     }),
+
+    markAsViewed: protectedProcedure
+      .input(z.object({
+        taskId: z.number(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        
+        if (ctx.user.status === 'child') {
+          const child = await db.getChildByUserId(ctx.user.id);
+          if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child profile not found' });
+          await db.markTaskAsViewed(input.taskId, child.id);
+        } else {
+          const parent = await db.getParentByUserId(ctx.user.id);
+          if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+          await db.markTaskAsViewedByParent(input.taskId, parent.id);
+        }
+        
+        return { success: true };
+      }),
+
+    getUnviewedCount: protectedProcedure.query(async ({ ctx }) => {
+      if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+      
+      if (ctx.user.status === 'child') {
+        const child = await db.getChildByUserId(ctx.user.id);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child profile not found' });
+        
+        const parents = await db.getParentsByChild(child.id);
+        if (parents.length === 0) return 0;
+        
+        let totalUnviewed = 0;
+        for (const parent of parents) {
+          const count = await db.getUnviewedTasksCount(child.id, parent.id);
+          totalUnviewed += count;
+        }
+        return totalUnviewed;
+      } else {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+        return await db.getUnviewedTasksCountForParent(parent.id);
+      }
+    }),
+
+    isNew: protectedProcedure
+      .input(z.object({
+        taskId: z.number(),
+      }))
+      .query(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        
+        if (ctx.user.status === 'child') {
+          const child = await db.getChildByUserId(ctx.user.id);
+          if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child profile not found' });
+          const viewed = await db.isTaskViewed(input.taskId, child.id);
+          return !viewed;
+        } else {
+          const parent = await db.getParentByUserId(ctx.user.id);
+          if (!parent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+          const viewed = await db.isTaskViewedByParent(input.taskId, parent.id);
+          return !viewed;
+        }
+      }),
   }),
 
   // ============= SETTINGS ROUTES =============
