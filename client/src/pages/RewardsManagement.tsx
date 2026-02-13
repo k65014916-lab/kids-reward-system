@@ -16,6 +16,7 @@ import { Coins, Plus, Trash2, Edit, Gift, Heart, Eye } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { RewardForm } from "@/components/RewardForm";
+import { TreasureChestForm } from "@/components/TreasureChestForm";
 
 // Rewards Management Component
 export function RewardsManagement() {
@@ -67,6 +68,9 @@ export function RewardsManagement() {
 
   return (
     <div className="space-y-4">
+      {/* Treasure Chest Section */}
+      <TreasureChestForm />
+
       {/* Header with Add Button - Mobile optimized */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-4">
         <h2 className="text-base md:text-xl text-primary font-bold">Loot Factory</h2>

@@ -1317,3 +1317,9 @@
 - [x] Add chest opening sound effect
 - [x] Integrate treasure chest into home page (shows only for children when active)
 - [x] Write tests for treasure chest functionality (6 tests passing)
+
+
+## Treasure Chest Form UI
+- [x] Create TreasureChestForm component with image upload
+- [x] Add treasure chest form to RewardsManagement LOOT tab
+- [x] Test treasure chest creation from UI
