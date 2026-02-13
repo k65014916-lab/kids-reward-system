@@ -1296,3 +1296,24 @@
 - [x] Update claimReward procedure to skip coin deduction for free rewards
 - [x] Add FREE badge to free reward cards
 - [x] Write tests for free reward claiming (6 tests passing)
+
+
+## Treasure Chest Drop System
+- [ ] Add treasureChests table to database schema
+- [ ] Create database migration for treasure chests
+- [ ] Add treasure chest creation form in COMMAND CENTER
+- [ ] Add backend procedures for creating and retrieving active treasure chests
+- [ ] Create TreasureChest component with opening animation and effects
+- [ ] Add sound effect for chest opening
+- [ ] Integrate treasure chest into home page
+- [ ] Write tests for treasure chest functionality
+
+
+## Treasure Chest Drop System
+- [x] Add treasureChests and treasureChestOpens tables to database schema
+- [x] Create and apply database migration for treasure chests
+- [x] Add backend procedures for creating, retrieving, and opening treasure chests
+- [x] Create TreasureChest component with opening animation and visual effects
+- [x] Add chest opening sound effect
+- [x] Integrate treasure chest into home page (shows only for children when active)
+- [x] Write tests for treasure chest functionality (6 tests passing)

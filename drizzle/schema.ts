@@ -418,3 +418,34 @@ export const parentViewedRewards = mysqlTable("parentViewedRewards", {
 
 export type ParentViewedReward = typeof parentViewedRewards.$inferSelect;
 export type InsertParentViewedReward = typeof parentViewedRewards.$inferInsert;
+
+
+/**
+ * Treasure Chests - Interactive drop system for parents to create special chests
+ * Children can open the chest to reveal an image with animation effects
+ */
+export const treasureChests = mysqlTable("treasureChests", {
+  id: int("id").autoincrement().primaryKey(),
+  parentId: int("parentId").notNull(),
+  imageUrl: text("imageUrl").notNull(),  // Image revealed when chest is opened
+  customSoundUrl: text("customSoundUrl"),  // Custom sound effect for opening
+  isActive: boolean("isActive").default(true).notNull(),  // Only one active chest at a time
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type TreasureChest = typeof treasureChests.$inferSelect;
+export type InsertTreasureChest = typeof treasureChests.$inferInsert;
+
+/**
+ * Treasure Chest Opens - track when children open chests
+ */
+export const treasureChestOpens = mysqlTable("treasureChestOpens", {
+  id: int("id").autoincrement().primaryKey(),
+  chestId: int("chestId").notNull(),
+  childId: int("childId").notNull(),
+  openedAt: timestamp("openedAt").defaultNow().notNull(),
+});
+
+export type TreasureChestOpen = typeof treasureChestOpens.$inferSelect;
+export type InsertTreasureChestOpen = typeof treasureChestOpens.$inferInsert;
