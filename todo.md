@@ -1287,3 +1287,12 @@
 
 ## UI Cleanup
 - [x] Remove RANK, RATING, TASKS, REWARDS statistics from home page
+
+
+## Free Reward Feature
+- [x] Add isFree field to rewards table
+- [x] Create database migration for isFree field
+- [x] Add isFree checkbox to reward creation form
+- [x] Update claimReward procedure to skip coin deduction for free rewards
+- [x] Add FREE badge to free reward cards
+- [x] Write tests for free reward claiming (6 tests passing)

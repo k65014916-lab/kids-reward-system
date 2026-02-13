@@ -161,6 +161,11 @@ export default function RewardStore() {
                       NEW
                     </div>
                   )}
+                  {reward.isFree && (
+                    <div className="absolute top-2 left-2 bg-green-500 text-white px-2 py-1 rounded text-xs font-bold z-10">
+                      FREE
+                    </div>
+                  )}
                   <CardHeader>
                     <CardTitle className="text-primary text-sm">
                       {reward.title}
@@ -185,8 +190,14 @@ export default function RewardStore() {
                     <div className="flex items-center justify-between pt-2 border-t-2 border-border">
                       <span className="text-xs text-muted-foreground">PRICE:</span>
                       <div className="flex items-center gap-1 coin-display">
-                        <Coins className="w-4 h-4" />
-                        {reward.coinPrice}
+                        {reward.isFree ? (
+                          <span className="text-green-400 font-bold">FREE</span>
+                        ) : (
+                          <>
+                            <Coins className="w-4 h-4" />
+                            {reward.coinPrice}
+                          </>
+                        )}
                       </div>
                     </div>
                   </CardContent>

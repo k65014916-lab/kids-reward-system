@@ -67,6 +67,7 @@ export const rewards = mysqlTable("rewards", {
   imageUrl: text("imageUrl"),
   customSoundUrl: text("customSoundUrl"),
   isAvailable: boolean("isAvailable").default(true).notNull(),
+  isFree: boolean("isFree").default(false).notNull(),  // Free reward - can be claimed without coins
   published: boolean("published").default(false).notNull(),  // Draft status
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

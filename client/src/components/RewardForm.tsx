@@ -35,6 +35,7 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
   const [customSoundUrl, setCustomSoundUrl] = useState<string>("");
   const [useCustomSound, setUseCustomSound] = useState(false);
   const [selectedChildId, setSelectedChildId] = useState<string>("");
+  const [isFree, setIsFree] = useState(false);
 
   // Fetch all children
   const { data: childrenList = [] } = trpc.child.list.useQuery();
@@ -51,6 +52,7 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
       setSoundPreview(editingReward.customSoundUrl || null);
       setUseCustomSound(!!editingReward.customSoundUrl);
       setSelectedChildId(editingReward.childId?.toString() || "");
+      setIsFree(editingReward.isFree || false);
     } else {
       // Reset form for create mode
       setImageUrl("");
@@ -59,6 +61,7 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
       setSoundPreview(null);
       setUseCustomSound(false);
       setSelectedChildId("");
+      setIsFree(false);
     }
   }, [editingReward, isOpen]);
 
@@ -165,9 +168,10 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
       childId: parseInt(selectedChildId),
       title: formData.get("title") as string,
       description: formData.get("description") as string,
-      coinPrice: parseInt(formData.get("coinPrice") as string),
+      coinPrice: isFree ? 0 : parseInt(formData.get("coinPrice") as string),
       imageUrl: finalImageUrl,
       customSoundUrl: soundUrl,
+      isFree: isFree,
     };
 
     if (editingReward) {
@@ -242,18 +246,33 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
             />
           </div>
 
+          {/* Free Reward Checkbox */}
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="isFree"
+              checked={isFree}
+              onChange={(e) => setIsFree(e.target.checked)}
+              className="w-4 h-4 cursor-pointer accent-purple-500"
+            />
+            <Label htmlFor="isFree" className="cursor-pointer text-purple-300 font-semibold">
+              🎁 Free Reward (no coins needed)
+            </Label>
+          </div>
+
           {/* Coin Price */}
           <div>
             <Label htmlFor="coinPrice" className="text-purple-300 font-semibold">
-              Coin Price *
+              Coin Price {isFree ? "(disabled for free rewards)" : "*"}
             </Label>
             <Input
               id="coinPrice"
               name="coinPrice"
               type="number"
               min="1"
-              required
-              className="mt-2 bg-slate-800/50 border-purple-500/30 text-white placeholder:text-gray-500"
+              required={!isFree}
+              disabled={isFree}
+              className="mt-2 bg-slate-800/50 border-purple-500/30 text-white placeholder:text-gray-500 disabled:opacity-50"
               placeholder="500"
               defaultValue={editingReward?.coinPrice || ""}
             />

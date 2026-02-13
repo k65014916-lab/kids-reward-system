@@ -311,16 +311,28 @@ export const appRouter = router({
         const reward = await db.getRewardById(input.rewardId);
         if (!reward) throw new TRPCError({ code: 'NOT_FOUND' });
 
-        if (child.coinBalance < reward.coinPrice) {
+        // Check coin balance only if not a free reward
+        if (!reward.isFree && child.coinBalance < reward.coinPrice) {
           throw new TRPCError({ code: 'BAD_REQUEST', message: 'Insufficient coins' });
         }
 
         const claim = await db.createRewardClaim({
           childId: child.id,
           rewardId: input.rewardId,
-          coinsCost: reward.coinPrice,
-          status: 'pending',
+          coinsCost: reward.isFree ? 0 : reward.coinPrice,
+          status: reward.isFree ? 'approved' : 'pending',
         });
+
+        // For free rewards, immediately create transaction
+        if (reward.isFree) {
+          await db.createTransaction({
+            childId: child.id,
+            amount: 0,
+            type: 'reward_claim',
+            description: 'Claimed free reward',
+            relatedRewardId: reward.id,
+          });
+        }
 
         return { success: true, claimId: claim.id };
       }),
