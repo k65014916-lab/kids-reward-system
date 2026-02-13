@@ -138,48 +138,7 @@ export default function Home() {
           )}
         </div>
 
-        {/* Compact Info Panel - 4 rows below game */}
-        <div className="space-y-2 mt-4 px-4 md:px-0">
-          {/* Row 1: Rank Progress */}
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-primary min-w-[60px]">RANK:</span>
-            <div className="flex-1 bg-border rounded h-6 overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-300"
-                style={{ width: `${getProgressToNextRank(firstChild?.rating || 0) * 100}%` }}
-              />
-            </div>
-            <span className="text-xs font-bold text-primary min-w-[80px] text-right">
-              {getRankName(firstChild?.rating || 0)}
-            </span>
-          </div>
-          
-          {/* Row 2: Rating Progress */}
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-yellow-400 min-w-[60px]">RATING:</span>
-            <div className="flex-1 bg-border rounded h-6 overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-yellow-400 to-orange-400 transition-all duration-300"
-                style={{ width: `${Math.min((firstChild?.rating || 0) / 100 * 100, 100)}%` }}
-              />
-            </div>
-            <span className="text-xs font-bold text-yellow-400 min-w-[40px] text-right">
-              {firstChild?.rating || 0}
-            </span>
-          </div>
-          
-          {/* Row 3: Available Tasks */}
-          <div className="flex items-center gap-3 text-xs">
-            <span className="font-bold text-primary min-w-[60px]">TASKS:</span>
-            <span className="text-muted-foreground">{availableTasks.length} available</span>
-          </div>
-          
-          {/* Row 4: Available Rewards */}
-          <div className="flex items-center gap-3 text-xs">
-            <span className="font-bold text-accent min-w-[60px]">REWARDS:</span>
-            <span className="text-muted-foreground">{availableRewards.length} available</span>
-          </div>
-        </div>
+
 
         
         {/* Achievements Modal */}

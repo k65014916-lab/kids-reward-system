@@ -1283,3 +1283,7 @@
 - [x] Add onClick handler to RewardStore cards for parents
 - [x] Add onClick handler to RewardsManagement cards for parents
 - [x] Verify tests still pass (19 passing)
+
+
+## UI Cleanup
+- [x] Remove RANK, RATING, TASKS, REWARDS statistics from home page
