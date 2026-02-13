@@ -52,6 +52,12 @@ export default function RewardStore() {
       utils.reward.getStats.invalidate();
     },
   });
+  const markAsViewedMutation = trpc.reward.markAsViewed.useMutation({
+    onSuccess: () => {
+      // Invalidate unviewed count to refresh red dot
+      utils.reward.getUnviewedCount.invalidate();
+    },
+  });
   // Stats query is not used but kept for reference
   // const getStatsMutation = trpc.reward.getStats.useQuery(
   //   selectedReward ? { rewardId: selectedReward.id } : { rewardId: 0 },
@@ -70,8 +76,8 @@ export default function RewardStore() {
     // Track view when card is clicked - only if child profile exists
     if (firstChild) {
       trackViewMutation.mutate({ rewardId: reward.id });
-      // Mark as viewed
-      trpc.reward.markAsViewed.useMutation().mutate({ rewardId: reward.id });
+      // Mark as viewed and refresh notification count
+      markAsViewedMutation.mutate({ rewardId: reward.id });
       // Remove from new set
       setNewRewardIds(prev => {
         const newSet = new Set(prev);

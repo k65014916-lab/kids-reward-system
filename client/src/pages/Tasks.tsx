@@ -50,6 +50,13 @@ export default function Tasks() {
 
   const uploadProofMutation = trpc.upload.taskProof.useMutation();
   
+  const markAsViewedMutation = trpc.task.markAsViewed.useMutation({
+    onSuccess: () => {
+      // Invalidate unviewed count to refresh red dot
+      utils.task.getUnviewedCount.invalidate();
+    },
+  });
+  
   const submitProofMutation = trpc.task.submitProof.useMutation({
     onSuccess: () => {
       toast.success("Proof submitted! Parent will review it soon.");
@@ -76,6 +83,8 @@ export default function Tasks() {
   const handleSelect = (taskId: number) => {
     if (!firstChild) return;
     selectMutation.mutate({ taskId, childId: firstChild.id });
+    // Mark as viewed
+    markAsViewedMutation.mutate({ taskId });
   };
 
   const handleComplete = (taskId: number) => {

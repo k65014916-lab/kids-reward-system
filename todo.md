@@ -1268,3 +1268,10 @@
 - [x] Add NEW badges to task cards in Missions
 - [x] Write vitest tests for notification tracking system (19 tests passing)
 - [x] Test red dots appear/disappear correctly when viewing items
+
+
+## Bug Fix: Red Dots Not Disappearing After Viewing Items
+- [x] Add invalidation to markAsViewedMutation in RewardStore to refresh unviewed count
+- [x] Add invalidation to markAsViewedMutation in Tasks to refresh unviewed count
+- [x] Ensure red dots disappear when all new items are viewed
+- [x] Verify tests still pass (19 passing)
