@@ -1275,3 +1275,11 @@
 - [x] Add invalidation to markAsViewedMutation in Tasks to refresh unviewed count
 - [x] Ensure red dots disappear when all new items are viewed
 - [x] Verify tests still pass (19 passing)
+
+
+## Bug Fix: Red Dots Not Disappearing for Parents
+- [x] Allow parents to mark rewards as viewed when clicking reward cards
+- [x] Allow parents to mark tasks as viewed when clicking task cards  
+- [x] Add onClick handler to RewardStore cards for parents
+- [x] Add onClick handler to RewardsManagement cards for parents
+- [x] Verify tests still pass (19 passing)

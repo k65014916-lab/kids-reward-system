@@ -91,8 +91,13 @@ export function RewardsManagement() {
 
       {/* Rewards Grid - Mobile optimized */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-4">
-        {rewards?.map((reward) => (
-          <Card key={reward.id} className="pixel-border">
+        {rewards?.map((reward) => {
+          const handleRewardClick = () => {
+            // Mark reward as viewed by parent
+            trpc.reward.markAsViewed.useMutation().mutate({ rewardId: reward.id });
+          };
+          return (
+          <Card key={reward.id} className="pixel-border cursor-pointer" onClick={handleRewardClick}>
             {/* Card Header - Compact on mobile */}
             <CardHeader className="p-2 md:p-4">
               <div className="flex items-start justify-between gap-2">
@@ -174,7 +179,8 @@ export function RewardsManagement() {
               </div>
             </CardContent>
           </Card>
-        ))}
+          );
+        })}
       </div>
 
       {/* Empty State */}

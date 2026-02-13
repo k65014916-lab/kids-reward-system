@@ -73,18 +73,19 @@ export default function RewardStore() {
 
   const handleCardClick = (reward: any) => {
     setSelectedReward(reward);
-    // Track view when card is clicked - only if child profile exists
+    // Track view when card is clicked
     if (firstChild) {
+      // For child: track view and mark as viewed
       trackViewMutation.mutate({ rewardId: reward.id });
-      // Mark as viewed and refresh notification count
-      markAsViewedMutation.mutate({ rewardId: reward.id });
-      // Remove from new set
-      setNewRewardIds(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(reward.id);
-        return newSet;
-      });
     }
+    // Mark as viewed for both child and parent (procedure handles both)
+    markAsViewedMutation.mutate({ rewardId: reward.id });
+    // Remove from new set
+    setNewRewardIds(prev => {
+      const newSet = new Set(prev);
+      newSet.delete(reward.id);
+      return newSet;
+    });
   };
 
   const handleToggleLike = (e: React.MouseEvent, rewardId: number) => {
