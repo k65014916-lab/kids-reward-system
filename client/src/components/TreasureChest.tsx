@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { trpc } from '@/lib/trpc';
 import { Sparkles } from 'lucide-react';
+import { useAuth } from '@/_core/hooks/useAuth';
 
 interface TreasureChestProps {
   chest: {
@@ -11,10 +12,16 @@ interface TreasureChestProps {
 }
 
 export function TreasureChest({ chest }: TreasureChestProps) {
+  const { user } = useAuth();
+  const { data: childrenList } = trpc.child.list.useQuery();
   const [isOpening, setIsOpening] = useState(false);
   const [isOpened, setIsOpened] = useState(false);
   const [revealedImage, setRevealedImage] = useState<string | null>(null);
   const openMutation = trpc.treasureChest.open.useMutation();
+  
+  // Get the child profile - either current user (if child) or first child (if parent)
+  const isChildUser = user?.status === 'child';
+  const childProfile = isChildUser ? childrenList?.[0] : childrenList?.[0];
 
   const playSound = (soundUrl?: string | null) => {
     const audio = new Audio(soundUrl || '/chest-open.mp3');
@@ -24,12 +31,12 @@ export function TreasureChest({ chest }: TreasureChestProps) {
   };
 
   const handleChestClick = async () => {
-    if (!chest || isOpening || isOpened) return;
+    if (!chest || isOpening || isOpened || !childProfile) return;
 
     setIsOpening(true);
     
     try {
-      const result = await openMutation.mutateAsync({ chestId: chest.id });
+      const result = await openMutation.mutateAsync({ chestId: chest.id, childId: childProfile.id });
       
       // Play sound
       playSound(result.soundUrl);
@@ -46,7 +53,7 @@ export function TreasureChest({ chest }: TreasureChestProps) {
     }
   };
 
-  if (!chest) {
+  if (!chest || !childProfile) {
     return null;
   }
 
@@ -57,10 +64,10 @@ export function TreasureChest({ chest }: TreasureChestProps) {
           {/* Chest Container */}
           <button
             onClick={handleChestClick}
-            disabled={isOpening}
+            disabled={isOpening || !childProfile}
             className={`relative w-32 h-32 transition-all duration-300 ${
               isOpening ? 'animate-bounce' : 'hover:scale-110'
-            }`}
+            } ${!childProfile ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             {/* Chest SVG */}
             <svg
@@ -115,7 +122,7 @@ export function TreasureChest({ chest }: TreasureChestProps) {
 
           {!isOpened && (
             <p className="mt-4 text-center text-sm font-semibold text-yellow-600 animate-pulse">
-              Click to open!
+              {childProfile ? 'Click to open!' : 'No child profile found'}
             </p>
           )}
         </div>

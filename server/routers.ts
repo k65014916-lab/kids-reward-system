@@ -1570,13 +1570,28 @@ export const appRouter = router({
     open: protectedProcedure
       .input(z.object({
         chestId: z.number(),
+        childId: z.number().optional(),
       }))
       .mutation(async ({ input, ctx }) => {
-        const child = await db.getChildByUserId(ctx.user.id);
+        let child;
+        
+        // If childId is provided (parent opening chest for child), use that
+        // Otherwise, use current user's child profile
+        if (input.childId) {
+          child = await db.getChildById(input.childId);
+        } else {
+          child = await db.getChildByUserId(ctx.user.id);
+        }
+        
         if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child profile not found' });
         
         const chest = await db.getTreasureChestById(input.chestId);
-        if (!chest || !chest.isActive) throw new TRPCError({ code: 'NOT_FOUND', message: 'Chest not found' });
+        if (!chest || !chest.isActive) throw new TRPCError({ code: 'NOT_FOUND', message: 'Chest not found or inactive' });
+        
+        // Verify child belongs to the chest's parent
+        if (child.parentId !== chest.parentId) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'This chest is not for this child' });
+        }
         
         // Record the open
         await db.recordTreasureChestOpen(input.chestId, child.id);

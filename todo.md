@@ -1323,3 +1323,10 @@
 - [x] Create TreasureChestForm component with image upload
 - [x] Add treasure chest form to RewardsManagement LOOT tab
 - [x] Test treasure chest creation from UI
+
+
+## Treasure Chest Testing (Pending)
+- [ ] Test chest opening with child account
+- [ ] Verify image displays with animation
+- [ ] Verify sound plays on open
+- [ ] Verify confetti/sparkles animation

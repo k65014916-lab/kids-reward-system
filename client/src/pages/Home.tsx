@@ -124,7 +124,7 @@ export default function Home() {
         )}
 
         {/* Treasure Chest Section */}
-        {activeTreasureChest && isChildUser && (
+        {activeTreasureChest && (
           <Card className="pixel-border bg-gradient-to-r from-yellow-900/20 to-orange-900/20 border-yellow-600">
             <CardHeader>
               <CardTitle className="text-center text-yellow-600">Treasure Chest</CardTitle>
