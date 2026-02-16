@@ -85,7 +85,7 @@ describe('Temporary Tasks System', () => {
     expect(timeRemaining).toBeDefined();
     expect(timeRemaining).toBeGreaterThan(0);
     expect(timeRemaining).toBeLessThanOrEqual(60 * 60 * 1000 + 1000); // 1 hour + 1 second buffer for test execution
-  });}
+  });
 
   it('should return null time remaining for permanent task', async () => {
     const timeRemaining = await db.getTaskTimeRemaining(permanentTaskId);

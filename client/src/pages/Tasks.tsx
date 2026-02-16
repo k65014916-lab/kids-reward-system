@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import Layout from "@/components/Layout";
 import { TaskCompletionEffect } from "@/components/TaskCompletionEffect";
+import { TaskTimer } from "@/components/TaskTimer";
 
 export default function Tasks() {
   const utils = trpc.useUtils();
@@ -56,6 +57,23 @@ export default function Tasks() {
       utils.task.getUnviewedCount.invalidate();
     },
   });
+
+  const checkExpiredMutation = trpc.task.checkExpiredTasks.useMutation({
+    onSuccess: (result) => {
+      if (result.expiredCount > 0) {
+        utils.task.listByChild.invalidate();
+      }
+    },
+  });
+
+  // Check for expired tasks on component mount and periodically
+  useEffect(() => {
+    checkExpiredMutation.mutate();
+    const interval = setInterval(() => {
+      checkExpiredMutation.mutate();
+    }, 30000); // Check every 30 seconds
+    return () => clearInterval(interval);
+  }, []);
   
   const submitProofMutation = trpc.task.submitProof.useMutation({
     onSuccess: () => {
@@ -219,10 +237,7 @@ export default function Tasks() {
           </div>
         )}
         {task.isTemporary && task.expiresAt && (
-          <div className="flex items-center gap-2 text-xs text-orange-400 font-semibold">
-            <Clock className="w-3 h-3" />
-            Expires: {format(new Date(task.expiresAt), "PPp")}
-          </div>
+          <TaskTimer expiresAt={task.expiresAt} />
         )}
         {task.isHot && (
           <div className="flex items-center justify-end pt-2 border-t-2 border-orange-500/30">

@@ -1361,3 +1361,12 @@
 - [x] Test task expiration marking and logging
 - [x] Test time remaining calculation
 - [x] Test conversion between temporary and permanent tasks
+
+## Temporary Tasks UI Integration
+- [x] Add automatic expiration check on Tasks page load (every 30 seconds)
+- [x] Create TaskTimer component with live countdown display
+- [x] Integrate TaskTimer into task cards
+- [x] Add color indicators (orange -> red when less than 5 min, black when expired)
+- [x] Test temporary task creation through UI
+- [x] Verify timer updates in real-time
+- [x] Verify automatic task removal on expiration
