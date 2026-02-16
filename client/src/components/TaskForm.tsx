@@ -203,7 +203,7 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
           </DialogClose>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 overflow-y-auto flex-1">
+        <form id="task-form" onSubmit={handleSubmit} className="space-y-4 overflow-y-auto flex-1 pr-4">
           {/* Child Selection */}
           <div>
             <Label htmlFor="childId" className="text-cyan-300 font-semibold">
@@ -431,25 +431,27 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
             </div>
           )}
 
-          {/* Submit Buttons */}
-          <div className="flex gap-2 pt-4">
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-bold"
-            >
-              {isSubmitting ? (editingTask ? "Updating..." : "Creating...") : (editingTask ? "Update Task" : "Create Task")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              className="flex-1 border-cyan-500/30 text-cyan-300 hover:bg-cyan-900/20"
-            >
-              Cancel
-            </Button>
-          </div>
         </form>
+        
+        {/* Submit Buttons - Outside scrollable area */}
+        <div className="flex gap-2 pt-4 border-t border-cyan-500/20 flex-shrink-0">
+          <Button
+            type="submit"
+            form="task-form"
+            disabled={isSubmitting}
+            className="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-bold"
+          >
+            {isSubmitting ? (editingTask ? "Updating..." : "Creating...") : (editingTask ? "Update Task" : "Create Task")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            className="flex-1 border-cyan-500/30 text-cyan-300 hover:bg-cyan-900/20"
+          >
+            Cancel
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );
