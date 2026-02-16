@@ -1325,8 +1325,39 @@
 - [x] Test treasure chest creation from UI
 
 
-## Treasure Chest Testing (Pending)
-- [ ] Test chest opening with child account
-- [ ] Verify image displays with animation
-- [ ] Verify sound plays on open
-- [ ] Verify confetti/sparkles animation
+## Treasure Chest Bugs to Fix
+- [ ] Fix chest not appearing for child Liza - getActiveTreasureChest not loading for child
+- [ ] Fix image not displaying when chest is opened - TreasureChest component not showing image
+- [ ] Fix chest not disappearing after opening - need to deactivate chest after first open
+- [ ] Test full workflow: create chest -> appears for child -> child opens -> image shows -> chest disappears
+
+
+## Temporary Tasks System (NEW)
+- [ ] Add expiresAt and durationMinutes fields to tasks table schema
+- [ ] Add taskExpired event type to activityLogs actionType enum
+- [ ] Create migration SQL for schema changes
+- [ ] Add backend procedure to expire tasks automatically
+- [ ] Add backend procedure to log expired tasks
+- [ ] Update task creation form to include duration selector (1h, 2h, 4h, 8h, 24h, custom)
+- [ ] Update task display to show countdown timer
+- [ ] Implement automatic task expiration check on frontend
+- [ ] Update task list to hide expired tasks
+- [ ] Add expired tasks to activity log with coin value
+- [ ] Write tests for temporary tasks functionality
+
+
+## Temporary Tasks System (New)
+- [x] Add isTemporary and expiresAt fields to tasks table schema
+- [x] Create database migration for temporary tasks
+- [x] Add getExpiredTasks, markTaskAsExpired, logExpiredTask functions to db.ts
+- [x] Add getTaskTimeRemaining helper function
+- [x] Update task create procedure to support isTemporary and durationMinutes
+- [x] Update task update procedure to handle expiration time
+- [x] Add temporary task checkbox to TaskForm UI
+- [x] Add duration selection dropdown to TaskForm (1h, 2h, 4h, 8h, 24h)
+- [x] Display expiration time on task cards in Tasks.tsx
+- [x] Add checkExpiredTasks procedure to task router
+- [x] Create comprehensive vitest tests for temporary tasks (11 tests - all passing)
+- [x] Test task expiration marking and logging
+- [x] Test time remaining calculation
+- [x] Test conversion between temporary and permanent tasks

@@ -87,7 +87,7 @@ export const tasks = mysqlTable("tasks", {
   coinReward: int("coinReward").notNull(),
   type: mysqlEnum("type", ["mandatory", "parent_created"]).notNull(),
   deadline: timestamp("deadline"),
-  status: mysqlEnum("status", ["available", "selected", "completed", "verified", "failed"]).default("available").notNull(),
+  status: mysqlEnum("status", ["available", "selected", "completed", "verified", "failed", "expired"]).default("available").notNull(),
   childId: int("childId"),
   imageUrl: text("imageUrl"),
   taskLink: text("taskLink"),
@@ -95,6 +95,8 @@ export const tasks = mysqlTable("tasks", {
   isHot: boolean("isHot").default(false).notNull(),
   customSoundUrl: text("customSoundUrl"),
   published: boolean("published").default(false).notNull(),  // Draft status
+  isTemporary: boolean("isTemporary").default(false).notNull(),  // Whether this task has an expiration time
+  expiresAt: timestamp("expiresAt"),  // When the task expires (becomes unavailable)
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   completedAt: timestamp("completedAt"),
@@ -286,6 +288,7 @@ export const activityLogs = mysqlTable("activityLogs", {
     "task_completed",
     "task_verified",
     "task_rejected",
+    "task_expired",
     "reward_created",
     "reward_edited",
     "reward_deleted",

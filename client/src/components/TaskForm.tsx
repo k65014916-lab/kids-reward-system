@@ -38,6 +38,8 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
   const [useCustomSound, setUseCustomSound] = useState(false);
   const [selectedChildId, setSelectedChildId] = useState<string>("");
   const [isHot, setIsHot] = useState(false);
+  const [isTemporary, setIsTemporary] = useState(false);
+  const [durationMinutes, setDurationMinutes] = useState<string>("60");
 
   // Fetch all children
   const { data: childrenList = [] } = trpc.child.list.useQuery();
@@ -52,6 +54,8 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
       setUseCustomSound(!!editingTask.customSoundUrl);
       setSelectedChildId(editingTask.childId?.toString() || "");
       setIsHot(editingTask.isHot || false);
+      setIsTemporary(editingTask.isTemporary || false);
+      setDurationMinutes(editingTask.durationMinutes?.toString() || "60");
     } else {
       // Reset form for create mode
       setImageUrl("");
@@ -61,6 +65,8 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
       setUseCustomSound(false);
       setSelectedChildId("");
       setIsHot(false);
+      setIsTemporary(false);
+      setDurationMinutes("60");
     }
   }, [editingTask, isOpen]);
 
@@ -169,6 +175,8 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
       imageUrl: finalImageUrl,
       customSoundUrl: soundUrl,
       isHot: isHot,
+      isTemporary: isTemporary,
+      durationMinutes: isTemporary ? parseInt(durationMinutes) : undefined,
     };
 
     if (editingTask) {
@@ -274,6 +282,41 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
               🔥 Hot Task (Urgent/High Priority)
             </Label>
           </div>
+
+          {/* Temporary Task Checkbox */}
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="isTemporary"
+              checked={isTemporary}
+              onChange={(e) => setIsTemporary(e.target.checked)}
+              className="w-4 h-4 cursor-pointer accent-cyan-500"
+            />
+            <Label htmlFor="isTemporary" className="cursor-pointer text-cyan-300 font-semibold">
+              ⏱️ Temporary Task (Limited Time)
+            </Label>
+          </div>
+
+          {/* Duration Selection */}
+          {isTemporary && (
+            <div>
+              <Label htmlFor="duration" className="text-cyan-300 font-semibold">
+                Task Duration *
+              </Label>
+              <Select value={durationMinutes} onValueChange={setDurationMinutes}>
+                <SelectTrigger className="mt-2 bg-slate-800/50 border-cyan-500/30 text-white">
+                  <SelectValue placeholder="Select duration..." />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-900 border-cyan-500/30">
+                  <SelectItem value="60" className="text-white">1 hour</SelectItem>
+                  <SelectItem value="120" className="text-white">2 hours</SelectItem>
+                  <SelectItem value="240" className="text-white">4 hours</SelectItem>
+                  <SelectItem value="480" className="text-white">8 hours</SelectItem>
+                  <SelectItem value="1440" className="text-white">24 hours</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
           {/* Image URL */}
           <div>

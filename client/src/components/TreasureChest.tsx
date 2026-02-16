@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { trpc } from '@/lib/trpc';
 import { Sparkles } from 'lucide-react';
 import { useAuth } from '@/_core/hooks/useAuth';
@@ -14,14 +14,16 @@ interface TreasureChestProps {
 export function TreasureChest({ chest }: TreasureChestProps) {
   const { user } = useAuth();
   const { data: childrenList } = trpc.child.list.useQuery();
+  const { data: currentChildProfile } = trpc.child.getProfile.useQuery();
   const [isOpening, setIsOpening] = useState(false);
   const [isOpened, setIsOpened] = useState(false);
   const [revealedImage, setRevealedImage] = useState<string | null>(null);
   const openMutation = trpc.treasureChest.open.useMutation();
+  const utils = trpc.useUtils();
   
   // Get the child profile - either current user (if child) or first child (if parent)
   const isChildUser = user?.status === 'child';
-  const childProfile = isChildUser ? childrenList?.[0] : childrenList?.[0];
+  const childProfile = isChildUser ? currentChildProfile : childrenList?.[0];
 
   const playSound = (soundUrl?: string | null) => {
     const audio = new Audio(soundUrl || '/chest-open.mp3');
@@ -39,12 +41,14 @@ export function TreasureChest({ chest }: TreasureChestProps) {
       const result = await openMutation.mutateAsync({ chestId: chest.id, childId: childProfile.id });
       
       // Play sound
-      playSound(result.soundUrl);
+      playSound(result.soundUrl || chest.customSoundUrl);
       
       // Animate opening
       setTimeout(() => {
         setRevealedImage(result.imageUrl);
         setIsOpened(true);
+        // Invalidate treasure chest query to refresh (will hide chest after opening)
+        utils.treasureChest.getActive.invalidate();
       }, 600);
     } catch (error) {
       console.error('Failed to open chest:', error);
@@ -53,7 +57,12 @@ export function TreasureChest({ chest }: TreasureChestProps) {
     }
   };
 
-  if (!chest || !childProfile) {
+  if (!chest) {
+    return null;
+  }
+  
+  // Don't render if we don't have child profile yet (still loading)
+  if (!childProfile) {
     return null;
   }
 
@@ -64,7 +73,7 @@ export function TreasureChest({ chest }: TreasureChestProps) {
           {/* Chest Container */}
           <button
             onClick={handleChestClick}
-            disabled={isOpening || !childProfile}
+            disabled={isOpening || isOpened || !childProfile}
             className={`relative w-32 h-32 transition-all duration-300 ${
               isOpening ? 'animate-bounce' : 'hover:scale-110'
             } ${!childProfile ? 'opacity-50 cursor-not-allowed' : ''}`}
@@ -91,7 +100,7 @@ export function TreasureChest({ chest }: TreasureChestProps) {
                   transformOrigin: '100px 80px',
                   transform: isOpening ? 'rotateX(90deg)' : 'rotateX(0deg)',
                   transition: 'transform 0.6s ease-out',
-                }}
+                } as React.CSSProperties}
               >
                 <ellipse cx="100" cy="80" rx="70" ry="20" fill="#CD853F" stroke="#654321" strokeWidth="2" />
                 <path d="M 30 80 Q 30 60 100 50 Q 170 60 170 80" fill="#D2691E" stroke="#654321" strokeWidth="1" />
@@ -122,7 +131,7 @@ export function TreasureChest({ chest }: TreasureChestProps) {
 
           {!isOpened && (
             <p className="mt-4 text-center text-sm font-semibold text-yellow-600 animate-pulse">
-              {childProfile ? 'Click to open!' : 'No child profile found'}
+              Click to open!
             </p>
           )}
         </div>

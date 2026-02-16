@@ -1,0 +1,129 @@
+{
+  "query": "SELECT id, parentId, imageUrl, isActive, createdAt FROM treasureChests;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, parentId, imageUrl, isActive, createdAt FROM treasureChests;",
+  "rows": [
+    {
+      "id": "1",
+      "parentId": "540005",
+      "imageUrl": "https://example.com/treasure.jpg",
+      "isActive": "0",
+      "createdAt": "2026-02-13 22:54:38"
+    },
+    {
+      "id": "2",
+      "parentId": "540005",
+      "imageUrl": "https://example.com/new-treasure.jpg",
+      "isActive": "1",
+      "createdAt": "2026-02-13 22:54:38"
+    },
+    {
+      "id": "3",
+      "parentId": "540006",
+      "imageUrl": "https://example.com/treasure.jpg",
+      "isActive": "1",
+      "createdAt": "2026-02-13 22:54:52"
+    },
+    {
+      "id": "4",
+      "parentId": "540006",
+      "imageUrl": "https://example.com/new-treasure.jpg",
+      "isActive": "1",
+      "createdAt": "2026-02-13 22:54:53"
+    },
+    {
+      "id": "5",
+      "parentId": "540006",
+      "imageUrl": "https://example.com/final-treasure.jpg",
+      "isActive": "1",
+      "createdAt": "2026-02-13 22:54:53"
+    },
+    {
+      "id": "6",
+      "parentId": "540008",
+      "imageUrl": "https://example.com/treasure.jpg",
+      "isActive": "1",
+      "createdAt": "2026-02-13 22:54:58"
+    },
+    {
+      "id": "7",
+      "parentId": "540008",
+      "imageUrl": "https://example.com/new-treasure.jpg",
+      "isActive": "1",
+      "createdAt": "2026-02-13 22:54:59"
+    },
+    {
+      "id": "8",
+      "parentId": "540008",
+      "imageUrl": "https://example.com/final-treasure.jpg",
+      "isActive": "1",
+      "createdAt": "2026-02-13 22:54:59"
+    },
+    {
+      "id": "9",
+      "parentId": "1",
+      "imageUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771024015040-sticker.webp",
+      "isActive": "0",
+      "createdAt": "2026-02-13 23:07:02"
+    },
+    {
+      "id": "10",
+      "parentId": "1",
+      "imageUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771024403558-IMG_1395.png",
+      "isActive": "0",
+      "createdAt": "2026-02-13 23:13:50"
+    },
+    {
+      "id": "30001",
+      "parentId": "1",
+      "imageUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771080087984-sticker.webp",
+      "isActive": "0",
+      "createdAt": "2026-02-14 14:41:45"
+    },
+    {
+      "id": "30002",
+      "parentId": "1",
+      "imageUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771080232216-sticker.webp",
+      "isActive": "0",
+      "createdAt": "2026-02-14 14:43:57"
+    },
+    {
+      "id": "60001",
+      "parentId": "1",
+      "imageUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771081391900-sticker.webp",
+      "isActive": "0",
+      "createdAt": "2026-02-14 15:03:17"
+    },
+    {
+      "id": "60002",
+      "parentId": "1",
+      "imageUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771082012657-sticker.webp",
+      "isActive": "0",
+      "createdAt": "2026-02-14 15:13:38"
+    },
+    {
+      "id": "60003",
+      "parentId": "1",
+      "imageUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771082071687-sticker.webp",
+      "isActive": "0",
+      "createdAt": "2026-02-14 15:14:36"
+    },
+    {
+      "id": "60004",
+      "parentId": "1",
+      "imageUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771082398895-Gemini_Generated_Image_hleovfhleovfhleo.png",
+      "isActive": "0",
+      "createdAt": "2026-02-14 15:20:00"
+    },
+    {
+      "id": "60005",
+      "parentId": "1",
+      "imageUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771082427550-Gemini_Generated_Image_hleovfhleovfhleo.png",
+      "isActive": "1",
+      "createdAt": "2026-02-14 15:20:31"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tparentId\timageUrl\tisActive\tcreatedAt\n1\t540005\thttps://example.com/treasure.jpg\t0\t2026-02-13 22:54:38\n2\t540005\thttps://example.com/new-treasure.jpg\t1\t2026-02-13 22:54:38\n3\t540006\thttps://example.com/treasure.jpg\t1\t2026-02-13 22:54:52\n4\t540006\thttps://example.com/new-treasure.jpg\t1\t2026-02-13 22:54:53\n5\t540006\thttps://example.com/final-treasure.jpg\t1\t2026-02-13 22:54:53\n6\t540008\thttps://example.com/treasure.jpg\t1\t2026-02-13 22:54:58\n7\t540008\thttps://example.com/new-treasure.jpg\t1\t2026-02-13 22:54:59\n8\t540008\thttps://example.com/final-treasure.jpg\t1\t2026-02-13 22:54:59\n9\t1\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771024015040-sticker.webp\t0\t2026-02-13 23:07:02\n10\t1\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771024403558-IMG_1395.png\t0\t2026-02-13 23:13:50\n30001\t1\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771080087984-sticker.webp\t0\t2026-02-14 14:41:45\n30002\t1\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771080232216-sticker.webp\t0\t2026-02-14 14:43:57\n60001\t1\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771081391900-sticker.webp\t0\t2026-02-14 15:03:17\n60002\t1\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771082012657-sticker.webp\t0\t2026-02-14 15:13:38\n60003\t1\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771082071687-sticker.webp\t0\t2026-02-14 15:14:36\n60004\t1\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771082398895-Gemini_Generated_Image_hleovfhleovfhleo.png\t0\t2026-02-14 15:20:00\n60005\t1\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663329311700/aNNEy7Cpv7TV62AxRjNHBb/uploads/1771082427550-Gemini_Generated_Image_hleovfhleovfhleo.png\t1\t2026-02-14 15:20:31\n",
+  "stderr": "",
+  "execution_time_ms": 351
+}

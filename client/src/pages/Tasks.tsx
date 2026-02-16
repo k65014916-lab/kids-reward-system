@@ -218,6 +218,12 @@ export default function Tasks() {
             Deadline: {format(new Date(task.deadline), "PPp")}
           </div>
         )}
+        {task.isTemporary && task.expiresAt && (
+          <div className="flex items-center gap-2 text-xs text-orange-400 font-semibold">
+            <Clock className="w-3 h-3" />
+            Expires: {format(new Date(task.expiresAt), "PPp")}
+          </div>
+        )}
         {task.isHot && (
           <div className="flex items-center justify-end pt-2 border-t-2 border-orange-500/30">
             <span className="text-2xl">🔥</span>

@@ -1,4 +1,4 @@
-import { eq, desc, and, inArray, gte, count } from "drizzle-orm";
+import { eq, desc, and, inArray, gte, count, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, User, users, 
@@ -1678,4 +1678,95 @@ export async function getTreasureChestOpenCount(chestId: number, childId: number
     )
   );
   return result.length;
+}
+
+// ============= TEMPORARY TASKS FUNCTIONS =============
+
+/**
+ * Get all expired tasks that haven't been marked as expired yet
+ */
+export async function getExpiredTasks(): Promise<Task[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const now = new Date();
+  return await db.select().from(tasks).where(
+    and(
+      eq(tasks.isTemporary, true),
+      sql`${tasks.expiresAt} < ${now}`,
+      sql`${tasks.status} != 'expired'`
+    )
+  );
+}
+
+/**
+ * Mark a task as expired
+ */
+export async function markTaskAsExpired(taskId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  
+  await db.update(tasks)
+    .set({ status: 'expired' })
+    .where(eq(tasks.id, taskId));
+}
+
+/**
+ * Log expired task in activity logs
+ */
+export async function logExpiredTask(parentId: number, taskId: number, coinValue: number, taskTitle: string): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  
+  const task = await db.select().from(tasks).where(eq(tasks.id, taskId)).limit(1);
+  if (!task[0]) throw new Error('Task not found');
+  
+  await db.insert(activityLogs).values({
+    userId: 0, // System action
+    parentId,
+    childId: task[0].childId || undefined,
+    action: 'task_expired',
+    actionType: 'task_expired',
+    details: JSON.stringify({
+      taskId,
+      taskTitle,
+      coinValue,
+      reason: 'Task expired - child did not accept within time limit'
+    }),
+  });
+}
+
+/**
+ * Get available tasks for a child (excluding expired ones)
+ */
+export async function getAvailableTasksForChild(childId: number): Promise<Task[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const now = new Date();
+  return await db.select().from(tasks).where(
+    and(
+      eq(tasks.childId, childId),
+      eq(tasks.published, true),
+      sql`(${tasks.isTemporary} = false OR (${tasks.isTemporary} = true AND ${tasks.expiresAt} > ${now}))`,
+      sql`${tasks.status} IN ('available', 'selected')`
+    )
+  );
+}
+
+/**
+ * Get time remaining for a temporary task (in milliseconds)
+ */
+export async function getTaskTimeRemaining(taskId: number): Promise<number | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const task = await db.select().from(tasks).where(eq(tasks.id, taskId)).limit(1);
+  if (!task[0] || !task[0].expiresAt) return null;
+  
+  const expiresAt = new Date(task[0].expiresAt).getTime();
+  const now = Date.now();
+  const remaining = expiresAt - now;
+  
+  return remaining > 0 ? remaining : 0;
 }

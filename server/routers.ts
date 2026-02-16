@@ -566,11 +566,19 @@ export const appRouter = router({
         taskLink: z.string().optional(),
         isHot: z.boolean().optional(),
         customSoundUrl: z.string().optional(),
+        isTemporary: z.boolean().optional(),
+        durationMinutes: z.number().min(1).optional(),
       }))
       .mutation(async ({ input, ctx }) => {
         const parent = await db.getParentByUserId(ctx.user.id);
         if (!parent) {
           throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found. Please create a parent profile first.' });
+        }
+        
+        // Calculate expiration time if temporary
+        let expiresAt: Date | null = null;
+        if (input.isTemporary && input.durationMinutes) {
+          expiresAt = new Date(Date.now() + input.durationMinutes * 60 * 1000);
         }
         
         // Create as draft (published=false, childId optional)
@@ -588,6 +596,8 @@ export const appRouter = router({
           isHot: input.isHot || false,
           customSoundUrl: input.customSoundUrl,
           published: false,
+          isTemporary: input.isTemporary || false,
+          expiresAt,
         });
       }),
 
@@ -633,6 +643,8 @@ export const appRouter = router({
         childId: z.number().optional(),
         published: z.boolean().optional(),
         isReposting: z.boolean().optional(),
+        isTemporary: z.boolean().optional(),
+        durationMinutes: z.number().min(1).optional(),
       }))
       .mutation(async ({ input, ctx }) => {
         if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
@@ -644,12 +656,27 @@ export const appRouter = router({
         if (!task || task.parentId !== parent.id) {
           throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
         }
-        const { id, childId, isReposting, ...updates } = input;
+        const { id, childId, isReposting, durationMinutes, isTemporary, ...updates } = input;
+        
+        // Calculate expiration time if temporary
+        let expiresAt: Date | null | undefined = undefined;
+        if (isTemporary !== undefined) {
+          if (isTemporary && durationMinutes) {
+            expiresAt = new Date(Date.now() + durationMinutes * 60 * 1000);
+          } else if (!isTemporary) {
+            expiresAt = null;
+          }
+        }
+        
         // If reposting, reset status to available
         if (isReposting) {
-          return await db.updateTask(id, { ...updates, status: 'available' });
+          const updateData: any = { ...updates, status: 'available', isTemporary };
+          if (expiresAt !== undefined) updateData.expiresAt = expiresAt;
+          return await db.updateTask(id, updateData);
         }
-        return await db.updateTask(id, updates);
+        const updateData: any = { ...updates, isTemporary };
+        if (expiresAt !== undefined) updateData.expiresAt = expiresAt;
+        return await db.updateTask(id, updateData);
       }),
 
     delete: protectedProcedure
@@ -899,6 +926,28 @@ export const appRouter = router({
           return !viewed;
         }
       }),
+
+    checkExpiredTasks: publicProcedure.mutation(async () => {
+      // Get all expired tasks that haven't been marked as expired yet
+      const expiredTasks = await db.getExpiredTasks();
+      
+      for (const task of expiredTasks) {
+        // Mark task as expired
+        await db.markTaskAsExpired(task.id);
+        
+        // Log the expired task
+        if (task.parentId) {
+          await db.logExpiredTask(
+            task.parentId,
+            task.id,
+            task.coinReward,
+            task.title
+          );
+        }
+      }
+      
+      return { expiredCount: expiredTasks.length };
+    }),
   }),
 
   // ============= SETTINGS ROUTES =============

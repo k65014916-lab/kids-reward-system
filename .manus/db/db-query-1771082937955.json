@@ -1,0 +1,22 @@
+{
+  "query": "SELECT id, name, parentId, userId FROM children ORDER BY parentId;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, name, parentId, userId FROM children ORDER BY parentId;",
+  "rows": [
+    {
+      "id": "480002",
+      "name": "лев клусковский",
+      "parentId": "0",
+      "userId": "1950001"
+    },
+    {
+      "id": "630002",
+      "name": "Лиза",
+      "parentId": "0",
+      "userId": "5400030"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tparentId\tuserId\n480002\tлев клусковский\t0\t1950001\n630002\tЛиза\t0\t5400030\n",
+  "stderr": "",
+  "execution_time_ms": 353
+}
