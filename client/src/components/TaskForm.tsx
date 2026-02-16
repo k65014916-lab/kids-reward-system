@@ -191,8 +191,8 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-cyan-900/40 to-blue-900/40 border-cyan-500/30">
-        <DialogHeader className="flex flex-row items-center justify-between">
+      <DialogContent className="max-w-2xl bg-gradient-to-br from-cyan-900/40 to-blue-900/40 border-cyan-500/30 flex flex-col max-h-[90vh]">
+        <DialogHeader className="flex flex-row items-center justify-between flex-shrink-0">
           <DialogTitle className="text-2xl font-bold text-cyan-300">
             {editingTask ? "Edit Task" : "Create New Task"}
           </DialogTitle>
@@ -203,7 +203,7 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
           </DialogClose>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 overflow-y-auto flex-1">
           {/* Child Selection */}
           <div>
             <Label htmlFor="childId" className="text-cyan-300 font-semibold">
