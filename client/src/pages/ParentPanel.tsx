@@ -282,6 +282,8 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
   const [useCustomSound, setUseCustomSound] = useState(false);
   const [customSoundUrl, setCustomSoundUrl] = useState("");
   const [soundFile, setSoundFile] = useState<File | null>(null);
+  const [isTemporary, setIsTemporary] = useState(false);
+  const [durationMinutes, setDurationMinutes] = useState("60");
 
   const { data: children } = trpc.child.list.useQuery();
   const utils = trpc.useUtils();
@@ -298,6 +300,8 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
       setUseCustomSound(false);
       setCustomSoundUrl("");
       setSoundFile(null);
+      setIsTemporary(false);
+      setDurationMinutes("60");
       utils.task.list.invalidate();
       onSuccess();
     },
@@ -340,6 +344,8 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
       taskLink: taskLink || undefined,
       isHot,
       customSoundUrl: finalSoundUrl,
+      isTemporary,
+      durationMinutes: isTemporary ? parseInt(durationMinutes) : undefined,
     });
   };
 
@@ -389,6 +395,32 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
         />
         <Label htmlFor="isHot" className="cursor-pointer">Hot Task (Urgent)</Label>
       </div>
+      <div className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          id="isTemporary"
+          checked={isTemporary}
+          onChange={(e) => setIsTemporary(e.target.checked)}
+        />
+        <Label htmlFor="isTemporary" className="cursor-pointer">⏱️ Temporary Task (Limited Time)</Label>
+      </div>
+      {isTemporary && (
+        <div>
+          <Label>Task Duration *</Label>
+          <Select value={durationMinutes} onValueChange={setDurationMinutes}>
+            <SelectTrigger>
+              <SelectValue placeholder="Select duration..." />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="60">1 hour</SelectItem>
+              <SelectItem value="120">2 hours</SelectItem>
+              <SelectItem value="240">4 hours</SelectItem>
+              <SelectItem value="480">8 hours</SelectItem>
+              <SelectItem value="1440">24 hours</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      )}
       <div className="flex items-center gap-2">
         <input
           type="checkbox"
