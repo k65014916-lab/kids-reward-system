@@ -43,6 +43,8 @@ export function ParentTasksManagement() {
   const [imagePreview, setImagePreview] = useState("");
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [audioFileName, setAudioFileName] = useState("");
+  const [isTemporary, setIsTemporary] = useState(false);
+  const [durationMinutes, setDurationMinutes] = useState("60");
 
   // Form state for edit
   const [editTitle, setEditTitle] = useState("");
@@ -69,6 +71,8 @@ export function ParentTasksManagement() {
       setImagePreview("");
       setAudioFile(null);
       setAudioFileName("");
+      setIsTemporary(false);
+      setDurationMinutes("60");
       utils.task.list.invalidate();
     },
     onError: (error: any) => toast.error(error.message),
@@ -141,6 +145,8 @@ export function ParentTasksManagement() {
       isHot: taskType === "hot",
       imageUrl: imageUrl || undefined,
       customSoundUrl: audioUrl || undefined,
+      isTemporary,
+      durationMinutes: isTemporary ? parseInt(durationMinutes) : undefined,
     });
   };
 
@@ -309,6 +315,33 @@ export function ParentTasksManagement() {
                   </SelectContent>
                 </Select>
               </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="isTemporary"
+                  checked={isTemporary}
+                  onChange={(e) => setIsTemporary(e.target.checked)}
+                />
+                <Label htmlFor="isTemporary" className="cursor-pointer">⏱️ Temporary Task (Limited Time)</Label>
+              </div>
+              {isTemporary && (
+                <div>
+                  <Label htmlFor="duration">Task Duration *</Label>
+                  <Select value={durationMinutes} onValueChange={setDurationMinutes}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder="Select duration..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="60">1 hour</SelectItem>
+                      <SelectItem value="120">2 hours</SelectItem>
+                      <SelectItem value="240">4 hours</SelectItem>
+                      <SelectItem value="480">8 hours</SelectItem>
+                      <SelectItem value="1440">24 hours</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
 
               <div>
                 <Label htmlFor="image">📸 Task Image (optional)</Label>
