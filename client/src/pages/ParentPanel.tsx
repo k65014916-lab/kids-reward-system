@@ -88,14 +88,14 @@ export default function ParentPanel() {
               <SelectValue placeholder="Select section" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="dashboard">📊 DASHBOARD</SelectItem>
-              <SelectItem value="profile">👤 PROFILE</SelectItem>
-              <SelectItem value="rewards">🎁 REWARDS</SelectItem>
+              <SelectItem value="rewards">🎁 LOOT</SelectItem>
               <SelectItem value="tasks">✓ TASKS</SelectItem>
               <SelectItem value="verify">✔️ VERIFY</SelectItem>
               <SelectItem value="coins">💰 COINS</SelectItem>
-              <SelectItem value="settings">⚙️ SETTINGS</SelectItem>
+              <SelectItem value="dashboard">📊 DASHBOARD</SelectItem>
+              <SelectItem value="profile">👤 PROFILE</SelectItem>
               <SelectItem value="admin">👑 ADMIN</SelectItem>
+              <SelectItem value="settings">⚙️ SETTINGS</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -104,14 +104,14 @@ export default function ParentPanel() {
         <div className="hidden md:flex flex-shrink-0 sticky top-0 z-50 bg-background border-b border-border">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-8 rounded-none">
-              <TabsTrigger value="dashboard" className="text-xs md:text-sm rounded-none">DASHBOARD</TabsTrigger>
-              <TabsTrigger value="profile" className="text-xs md:text-sm rounded-none">PROFILE</TabsTrigger>
               <TabsTrigger value="rewards" className="text-xs md:text-sm rounded-none">Loot</TabsTrigger>
               <TabsTrigger value="tasks" className="text-xs md:text-sm rounded-none">TASKS</TabsTrigger>
               <TabsTrigger value="verify" className="text-xs md:text-sm rounded-none">VERIFY</TabsTrigger>
               <TabsTrigger value="coins" className="text-xs md:text-sm rounded-none">COINS</TabsTrigger>
-              <TabsTrigger value="settings" className="text-xs md:text-sm rounded-none">SETTINGS</TabsTrigger>
+              <TabsTrigger value="dashboard" className="text-xs md:text-sm rounded-none">DASHBOARD</TabsTrigger>
+              <TabsTrigger value="profile" className="text-xs md:text-sm rounded-none">PROFILE</TabsTrigger>
               <TabsTrigger value="admin" className="text-xs md:text-sm rounded-none">ADMIN</TabsTrigger>
+              <TabsTrigger value="settings" className="text-xs md:text-sm rounded-none">SETTINGS</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
