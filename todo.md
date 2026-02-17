@@ -1464,3 +1464,10 @@
 - [x] Move useMutation hook to component top level
 - [x] Update handleRewardClick to use the mutation from top level
 - [x] Test reward editing without errors
+
+## Mobile Optimization for AchievementsModal
+- [x] Fix header title overflow on mobile (text wrapping or smaller font)
+- [x] Fix close button position to not overlap with title
+- [x] Adjust achievement cards grid spacing for mobile
+- [x] Reduce font sizes for mobile screens
+- [x] Test on mobile viewport (375px width)
