@@ -31,7 +31,30 @@ export default function CommandCenter() {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
+    // Scroll to top immediately
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, []);
+
+  // Prevent scroll after initial render
+  useEffect(() => {
+    const handleScroll = (e: Event) => {
+      // Only prevent scroll if it's happening immediately after load
+      if (window.scrollY > 100) {
+        window.scrollTo(0, 0);
+      }
+    };
+    
+    // Add scroll listener with slight delay
+    const timer = setTimeout(() => {
+      window.addEventListener('scroll', handleScroll, { passive: false });
+    }, 100);
+    
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   // Redirect non-admins to appropriate panel
