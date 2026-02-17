@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useState } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
+import { Redirect } from "wouter";
 import ParentProfile from "./ParentProfile";
 import ParentDashboard from "./ParentDashboard";
 import { RewardsManagement } from "./RewardsManagement";
@@ -139,13 +140,9 @@ export default function ProfileRouter() {
     );
   }
 
-  // Child profile (simple view)
+  // Child profile - redirect to /child panel
   if (user.status === "child") {
-    return (
-      <Layout>
-        <ChildProfile />
-      </Layout>
-    );
+    return <Redirect to="/child" />;
   }
 
   // User status is undefined
