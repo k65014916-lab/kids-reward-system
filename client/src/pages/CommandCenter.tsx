@@ -1,4 +1,3 @@
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -136,16 +135,30 @@ export default function CommandCenter() {
           </div>
         </div>
 
-        <Tabs defaultValue="admin" className="w-full" onValueChange={() => {
+        <Tabs defaultValue="settings" className="w-full" onValueChange={() => {
           // Prevent focus from scrolling and scroll to top
           window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
           document.documentElement.scrollTop = 0;
           document.body.scrollTop = 0;
         }}>
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="admin">Admin Panel</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
+            <TabsTrigger value="admin">Admin Panel</TabsTrigger>
           </TabsList>
+
+          {/* Settings Tab */}
+          <TabsContent value="settings" className="space-y-6">
+            <Card className="pixel-border">
+              <CardHeader>
+                <CardTitle className="text-lg">⚙️ SYSTEM SETTINGS</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="p-4 border border-border rounded">
+                  <p className="text-sm text-muted-foreground">Settings coming soon...</p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
           {/* Admin Panel Tab */}
           <TabsContent value="admin" className="space-y-6">
@@ -314,22 +327,6 @@ export default function CommandCenter() {
                 </CardContent>
               </Card>
             </div>
-          </TabsContent>
-
-
-
-          {/* Settings Tab */}
-          <TabsContent value="settings" className="space-y-6">
-            <Card className="pixel-border">
-              <CardHeader>
-                <CardTitle className="text-lg">⚙️ SYSTEM SETTINGS</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="p-4 border border-border rounded">
-                  <p className="text-sm text-muted-foreground">Settings coming soon...</p>
-                </div>
-              </CardContent>
-            </Card>
           </TabsContent>
         </Tabs>
       </div>

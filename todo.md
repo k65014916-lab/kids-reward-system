@@ -1370,3 +1370,9 @@
 - [x] Test temporary task creation through UI
 - [x] Verify timer updates in real-time
 - [x] Verify automatic task removal on expiration
+
+## CommandCenter Dashboard Auto-scroll Fix (COMPLETED)
+- [x] Move Dashboard tab from first position to last position in CommandCenter TabsList
+- [x] Change default tab from "admin" to "settings" to prevent auto-scroll
+- [x] Test that Settings tab loads without auto-scrolling
+- [x] Verify Admin Panel tab still accessible without scroll issues
