@@ -64,6 +64,7 @@ export default function ChildPanel() {
               <SelectItem value="mytasks">✓ MY TASKS</SelectItem>
               <SelectItem value="myrewards">🎁 MY REWARDS</SelectItem>
               <SelectItem value="verify">✔️ VERIFY</SelectItem>
+              <SelectItem value="penalties">⚠️ ШТРАФЫ</SelectItem>
               <SelectItem value="profile">👤 PROFILE</SelectItem>
             </SelectContent>
           </Select>
@@ -72,11 +73,12 @@ export default function ChildPanel() {
         {/* Desktop Tabs - Sticky */}
         <div className="hidden md:flex flex-shrink-0 sticky top-0 z-50 bg-background border-b border-border overflow-hidden">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-6">
               <TabsTrigger value="dashboard" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">DASHBOARD</TabsTrigger>
               <TabsTrigger value="mytasks" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">MY TASKS</TabsTrigger>
               <TabsTrigger value="myrewards" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">MY REWARDS</TabsTrigger>
               <TabsTrigger value="verify" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">VERIFY</TabsTrigger>
+              <TabsTrigger value="penalties" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">ШТРАФЫ</TabsTrigger>
               <TabsTrigger value="profile" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">PROFILE</TabsTrigger>
             </TabsList>
           </Tabs>
@@ -89,6 +91,7 @@ export default function ChildPanel() {
             {activeTab === "mytasks" && <MyTasksManagement />}
             {activeTab === "myrewards" && <MyRewardsManagement />}
             {activeTab === "verify" && <ChildVerification />}
+            {activeTab === "penalties" && <ChildPenalties />}
             {activeTab === "profile" && <ChildProfile />}
           </div>
         </div>
@@ -618,6 +621,130 @@ function ChildRewardForm({ onSuccess }: { onSuccess: () => void }) {
               {createRewardMutationForForm.isPending ? "Creating..." : "Create Reward"}
             </Button>
       </DialogFooter>
+    </div>
+  );
+}
+
+
+// ============= CHILD PENALTIES =============
+function ChildPenalties() {
+  const { data: penalties, isLoading } = trpc.penalty.list.useQuery();
+  const { data: childList } = trpc.child.list.useQuery();
+  const child = childList?.[0];
+  const { data: history, isLoading: historyLoading } = trpc.penalty.historyByChild.useQuery(
+    { childId: child?.id ?? 0 },
+    { enabled: !!child?.id }
+  );
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="text-muted-foreground font-mono">ЗАГРУЗКА ШТРАФОВ...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <span className="text-2xl">⚠️</span>
+        <h2 className="text-xl md:text-2xl font-bold font-mono text-yellow-400 uppercase tracking-wider">
+          Штрафы
+        </h2>
+      </div>
+
+      <p className="text-muted-foreground font-mono text-sm">
+        Нарушения правил ведут к списанию коинов. Будь внимателен!
+      </p>
+
+      {/* Penalty Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {penalties?.map((penalty) => (
+          <Card key={penalty.id} className="border-red-500/30 bg-red-950/10 hover:bg-red-950/20 transition-colors">
+            <CardContent className="p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3 flex-1">
+                  <span className="text-2xl mt-0.5">{penalty.emoji}</span>
+                  <div className="flex-1">
+                    <h3 className="font-mono font-bold text-red-400 uppercase text-sm">
+                      {penalty.name}
+                    </h3>
+                    {penalty.description && (
+                      <p className="text-muted-foreground text-xs font-mono mt-1">
+                        {penalty.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  {penalty.isVariable ? (
+                    <Badge variant="outline" className="border-red-500/50 text-red-400 font-mono text-xs">
+                      ПЕРЕМЕННАЯ
+                    </Badge>
+                  ) : (
+                    <div className="font-mono font-bold text-red-400 text-lg">
+                      -{penalty.coinCost} 🪙
+                    </div>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Penalty History */}
+      <div className="mt-8">
+        <h3 className="text-lg font-bold font-mono text-yellow-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+          <span>📋</span> История штрафов
+        </h3>
+
+        {historyLoading ? (
+          <div className="text-muted-foreground font-mono text-sm">Загрузка...</div>
+        ) : !history || history.length === 0 ? (
+          <Card className="border-green-500/30 bg-green-950/10">
+            <CardContent className="p-6 text-center">
+              <span className="text-4xl">✅</span>
+              <p className="font-mono text-green-400 mt-2">Штрафов пока нет. Так держать!</p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-3">
+            {history.map((entry) => {
+              const penalty = penalties?.find(p => p.id === entry.penaltyId);
+              return (
+                <Card key={entry.id} className="border-red-500/20 bg-card">
+                  <CardContent className="p-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span>{penalty?.emoji || '⚠️'}</span>
+                        <div>
+                          <span className="font-mono text-sm font-bold text-red-400">
+                            {penalty?.name || 'Штраф'}
+                          </span>
+                          {entry.comment && (
+                            <p className="text-muted-foreground text-xs font-mono mt-0.5">
+                              {entry.comment}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-mono font-bold text-red-400 text-sm">
+                          -{entry.coinAmount} 🪙
+                        </div>
+                        <div className="text-muted-foreground text-xs font-mono">
+                          {new Date(entry.createdAt).toLocaleDateString('ru-RU')}
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

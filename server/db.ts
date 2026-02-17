@@ -23,7 +23,9 @@ import {
   viewedTasks, InsertViewedTask, ViewedTask,
   viewedRewards, InsertViewedReward, ViewedReward,
   parentViewedTasks, InsertParentViewedTask, ParentViewedTask,
-  parentViewedRewards, InsertParentViewedReward, ParentViewedReward
+  parentViewedRewards, InsertParentViewedReward, ParentViewedReward,
+  penalties, InsertPenalty, Penalty,
+  penaltyHistory, InsertPenaltyHistory, PenaltyHistory
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -1697,4 +1699,39 @@ export async function getTaskTimeRemaining(taskId: number): Promise<number | nul
   const remaining = expiresAt - now;
   
   return remaining > 0 ? remaining : 0;
+}
+
+
+// ============= PENALTIES FUNCTIONS =============
+
+export async function getAllPenalties() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(penalties).where(eq(penalties.isActive, true));
+}
+
+export async function getPenaltyById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const [penalty] = await db.select().from(penalties).where(eq(penalties.id, id));
+  return penalty;
+}
+
+export async function applyPenalty(data: { penaltyId: number; childId: number; parentId: number; coinAmount: number; comment?: string }) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  const [result] = await db.insert(penaltyHistory).values({
+    penaltyId: data.penaltyId,
+    childId: data.childId,
+    parentId: data.parentId,
+    coinAmount: data.coinAmount,
+    comment: data.comment || null,
+  });
+  return result;
+}
+
+export async function getPenaltyHistoryByChild(childId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(penaltyHistory).where(eq(penaltyHistory.childId, childId)).orderBy(desc(penaltyHistory.createdAt));
 }

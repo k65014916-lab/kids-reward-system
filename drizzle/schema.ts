@@ -453,3 +453,35 @@ export const treasureChestOpens = mysqlTable("treasureChestOpens", {
 
 export type TreasureChestOpen = typeof treasureChestOpens.$inferSelect;
 export type InsertTreasureChestOpen = typeof treasureChestOpens.$inferInsert;
+
+
+/**
+ * Penalties - predefined penalty types with coin costs
+ */
+export const penalties = mysqlTable("penalties", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  coinCost: int("coinCost").notNull(),
+  isVariable: boolean("isVariable").default(false).notNull(), // true if cost is variable (e.g. furniture damage)
+  emoji: varchar("emoji", { length: 10 }).default("⚠️"),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type Penalty = typeof penalties.$inferSelect;
+export type InsertPenalty = typeof penalties.$inferInsert;
+
+/**
+ * Penalty History - track when penalties are applied to children
+ */
+export const penaltyHistory = mysqlTable("penaltyHistory", {
+  id: int("id").autoincrement().primaryKey(),
+  penaltyId: int("penaltyId").notNull(),
+  childId: int("childId").notNull(),
+  parentId: int("parentId").notNull(),
+  coinAmount: int("coinAmount").notNull(),
+  comment: text("comment"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type PenaltyHistory = typeof penaltyHistory.$inferSelect;
+export type InsertPenaltyHistory = typeof penaltyHistory.$inferInsert;

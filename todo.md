@@ -1403,3 +1403,12 @@
 
 ## Hide COMMAND for Children (NEW)
 - [x] Hide COMMAND tab from navigation for child users
+
+## Penalties (Штрафы) Tab for Child Profile (NEW)
+- [x] Create penalties table in database with predefined penalty types
+- [x] Create penaltyHistory table to track applied penalties
+- [x] Add backend procedures for listing penalties and applying them
+- [x] Create Penalties UI component with penalty cards
+- [x] Integrate Penalties tab into child profile view
+- [x] Show penalty history in child profile
+- [x] Test penalty application and coin deduction

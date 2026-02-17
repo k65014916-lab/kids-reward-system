@@ -1635,9 +1635,72 @@ export const appRouter = router({
           const rel = await db.getParentChildRelationship(parent.id, input.childId);
           if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
         }
-        return await db.getStreak(input.childId);
+         return await db.getStreak(input.childId);
       }),
     }),
 
+  // ============= PENALTIES =============
+  penalty: router({
+    list: publicProcedure.query(async () => {
+      return await db.getAllPenalties();
+    }),
+
+    historyByChild: protectedProcedure
+      .input(z.object({ childId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getPenaltyHistoryByChild(input.childId);
+      }),
+
+    applyPenalty: protectedProcedure
+      .input(z.object({
+        penaltyId: z.number(),
+        childId: z.number(),
+        coinAmount: z.number().min(1),
+        comment: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        // Get parent profile
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can apply penalties' });
+
+        // Verify parent-child relationship
+        const rel = await db.getParentChildRelationship(parent.id, input.childId);
+        if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+
+        // Get penalty info
+        const penalty = await db.getPenaltyById(input.penaltyId);
+        if (!penalty) throw new TRPCError({ code: 'NOT_FOUND', message: 'Penalty not found' });
+
+        // Get child
+        const child = await db.getChildById(input.childId);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+
+        // Deduct coins from child
+        const newBalance = Math.max(0, (child.coinBalance || 0) - input.coinAmount);
+        await db.updateChildBalance(input.childId, newBalance);
+
+        // Record penalty history
+        await db.applyPenalty({
+          penaltyId: input.penaltyId,
+          childId: input.childId,
+          parentId: parent.id,
+          coinAmount: input.coinAmount,
+          comment: input.comment,
+        });
+
+        // Log activity
+        await db.createActivityLog({
+          userId: ctx.user.id,
+          childId: input.childId,
+          parentId: parent.id,
+          action: 'penalty_applied',
+          actionType: 'coins_deducted',
+          details: `Штраф: ${penalty.name} (-${input.coinAmount} коинов)`,
+          comment: input.comment || null,
+        });
+
+        return { success: true, newBalance };
+      }),
+  }),
 });
 export type AppRouter = typeof appRouter;
