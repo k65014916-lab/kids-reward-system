@@ -137,7 +137,7 @@ export default function CommandCenter() {
           </p>
         </div>
 
-        <Tabs defaultValue="loot" className="w-full" onValueChange={() => {
+        <Tabs defaultValue="tasks" className="w-full" onValueChange={() => {
           // Prevent focus from scrolling and scroll to top
           window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
           document.documentElement.scrollTop = 0;
