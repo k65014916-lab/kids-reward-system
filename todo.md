@@ -1443,3 +1443,9 @@
 - [x] Add click handler to rank display in child profile
 - [x] Add click handler to rank display in parent dashboard
 - [x] Test modal opens with all rank achievements visible
+
+## Fix Free Reward Creation Bug
+- [x] Locate reward creation validation in routers.ts
+- [x] Allow coinPrice to be 0 when isFree checkbox is checked
+- [x] Update validation schema to accept 0 for free rewards
+- [x] Test creating free reward without errors

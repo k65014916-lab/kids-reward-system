@@ -239,7 +239,8 @@ export const appRouter = router({
       .input(z.object({
         title: z.string().min(1),
         description: z.string().optional(),
-        coinPrice: z.number().min(1),
+        coinPrice: z.number().min(0),
+        isFree: z.boolean().optional().default(false),
         imageUrl: z.string().optional(),
         customSoundUrl: z.string().optional(),
         isAvailable: z.boolean().optional().default(true),
@@ -250,8 +251,14 @@ export const appRouter = router({
         if (!parent) {
           throw new TRPCError({ code: 'FORBIDDEN', message: 'You must be assigned as a parent first' });
         }
-        // Create rewards as published (no draft mode)
-        return await db.createReward({ ...input, parentId: parent.id, published: true });
+        // If isFree is true, set coinPrice to 0
+        const rewardData = {
+          ...input,
+          coinPrice: input.isFree ? 0 : input.coinPrice,
+          parentId: parent.id,
+          published: true
+        };
+        return await db.createReward(rewardData);
       }),
 
 
