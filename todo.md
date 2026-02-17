@@ -1392,3 +1392,11 @@
 - [x] Change defaultValue from settings to loot
 - [x] Test tab order displays correctly
 - [x] Verify all tabs are accessible and functional
+
+## Remove Treasure Chest Feature (NEW)
+- [x] Remove Treasure Chest form UI from RewardsManagement/Loot
+- [x] Remove Treasure Chest component from Home page
+- [x] Remove Treasure Chest backend procedures from routers
+- [x] Remove Treasure Chest database helpers from db.ts
+- [x] Remove Treasure Chest related tests
+- [x] Clean up any remaining Treasure Chest references

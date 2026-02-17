@@ -23,9 +23,7 @@ import {
   viewedTasks, InsertViewedTask, ViewedTask,
   viewedRewards, InsertViewedReward, ViewedReward,
   parentViewedTasks, InsertParentViewedTask, ParentViewedTask,
-  parentViewedRewards, InsertParentViewedReward, ParentViewedReward,
-  treasureChests, InsertTreasureChest, TreasureChest,
-  treasureChestOpens, InsertTreasureChestOpen, TreasureChestOpen
+  parentViewedRewards, InsertParentViewedReward, ParentViewedReward
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -1609,76 +1607,6 @@ export async function isRewardViewedByParent(rewardId: number, parentId: number)
 }
 
 
-// ============= TREASURE CHEST FUNCTIONS =============
-
-export async function createTreasureChest(data: {
-  parentId: number;
-  imageUrl: string;
-  customSoundUrl?: string;
-}): Promise<TreasureChest | undefined> {
-  const db = await getDb();
-  if (!db) throw new Error('Database not available');
-  
-  const result = await db.insert(treasureChests).values({
-    ...data,
-    isActive: true,
-  });
-  const insertedId = Number(result[0].insertId);
-  return getTreasureChestById(insertedId);
-}
-
-export async function getTreasureChestById(id: number): Promise<TreasureChest | undefined> {
-  const db = await getDb();
-  if (!db) return undefined;
-  
-  const result = await db.select().from(treasureChests).where(eq(treasureChests.id, id)).limit(1);
-  return result[0];
-}
-
-export async function getActiveTreasureChestByParent(parentId: number): Promise<TreasureChest | undefined> {
-  const db = await getDb();
-  if (!db) return undefined;
-  
-  const result = await db.select().from(treasureChests).where(
-    and(
-      eq(treasureChests.parentId, parentId),
-      eq(treasureChests.isActive, true)
-    )
-  ).limit(1);
-  return result[0];
-}
-
-export async function deactivateTreasureChest(id: number): Promise<void> {
-  const db = await getDb();
-  if (!db) throw new Error('Database not available');
-  
-  await db.update(treasureChests)
-    .set({ isActive: false })
-    .where(eq(treasureChests.id, id));
-}
-
-export async function recordTreasureChestOpen(chestId: number, childId: number): Promise<void> {
-  const db = await getDb();
-  if (!db) throw new Error('Database not available');
-  
-  await db.insert(treasureChestOpens).values({
-    chestId,
-    childId,
-  });
-}
-
-export async function getTreasureChestOpenCount(chestId: number, childId: number): Promise<number> {
-  const db = await getDb();
-  if (!db) return 0;
-  
-  const result = await db.select().from(treasureChestOpens).where(
-    and(
-      eq(treasureChestOpens.chestId, chestId),
-      eq(treasureChestOpens.childId, childId)
-    )
-  );
-  return result.length;
-}
 
 // ============= TEMPORARY TASKS FUNCTIONS =============
 

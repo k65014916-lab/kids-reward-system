@@ -7,7 +7,6 @@ import { GalaxyShooter, GameBanner } from "@/components/GalaxyShooter";
 import { toast } from "sonner";
 import { getRankName, getProgressToNextRank, getPointsToNextRank } from "@shared/ranks";
 import { AchievementsModal } from "@/components/AchievementsModal";
-import { TreasureChest } from "@/components/TreasureChest";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocation } from "wouter";
 
@@ -35,7 +34,6 @@ export default function Home() {
   const utils = trpc.useUtils();
   
   const { data: gameStats } = trpc.game.getStats.useQuery();
-  const { data: activeTreasureChest } = trpc.treasureChest.getActive.useQuery();
   
   const earnCoinsMutation = trpc.game.earnCoins.useMutation({
     onSuccess: () => {
@@ -123,17 +121,6 @@ export default function Home() {
           </Card>
         )}
 
-        {/* Treasure Chest Section */}
-        {activeTreasureChest && (
-          <Card className="pixel-border bg-gradient-to-r from-yellow-900/20 to-orange-900/20 border-yellow-600">
-            <CardHeader>
-              <CardTitle className="text-center text-yellow-600">Treasure Chest</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <TreasureChest chest={activeTreasureChest} />
-            </CardContent>
-          </Card>
-        )}
 
         {/* Galaxy Shooter Game Section - MOVED UP - Responsive */}
         <div className="w-full">
