@@ -301,6 +301,7 @@ export const activityLogs = mysqlTable("activityLogs", {
     "user_logout",
   ]).notNull(),
   details: text("details"), // JSON string with additional data (e.g., task title, coin amount, etc.)
+  comment: text("comment"), // Optional comment from parent (e.g., reason for coin deduction)
   ipAddress: varchar("ipAddress", { length: 45 }), // IPv4 or IPv6
   userAgent: text("userAgent"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

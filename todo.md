@@ -1376,3 +1376,12 @@
 - [x] Change default tab from "admin" to "settings" to prevent auto-scroll
 - [x] Test that Settings tab loads without auto-scrolling
 - [x] Verify Admin Panel tab still accessible without scroll issues
+
+## Coin Deduction Feature (NEW)
+- [x] Add deductCoins procedure to parent router with mandatory comment field
+- [x] Update activityLogs table schema to support comment field for deductions
+- [x] Create database migration for comment field
+- [x] Add deduction form UI to COINS MANAGEMENT section
+- [x] Add mandatory comment input field to deduction form
+- [ ] Display deduction history in LOG with parent's comment
+- [ ] Test coin deduction workflow from parent panel to activity log

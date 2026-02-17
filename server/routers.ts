@@ -1387,6 +1387,61 @@ export const appRouter = router({
         
         return await db.updateParentTaskHeader(parent.id, input.taskHeaderText);
       }),
+    
+    deductCoins: protectedProcedure
+      .input(z.object({
+        childId: z.number(),
+        amount: z.number().min(1),
+        comment: z.string().min(1).max(500),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        if (ctx.user.status !== 'parent' && ctx.user.role !== 'admin') {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can access this' });
+        }
+        
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Parent profile not found' });
+        }
+        
+        // Verify parent has access to this child
+        const rel = await db.getParentChildRelationship(parent.id, input.childId);
+        if (!rel) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied to this child' });
+        }
+        
+        const child = await db.getChildById(input.childId);
+        if (!child) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Child not found' });
+        }
+        
+        // Check if child has enough coins
+        if (child.coinBalance < input.amount) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Child does not have enough coins' });
+        }
+        
+        // Deduct coins from child
+        const newBalance = child.coinBalance - input.amount;
+        await db.updateChild(input.childId, { coinBalance: newBalance });
+        
+        // Log the deduction with comment
+        await db.createActivityLog({
+          userId: ctx.user.id,
+          parentId: parent.id,
+          childId: input.childId,
+          action: `Deducted ${input.amount} coins`,
+          actionType: 'coins_deducted',
+          details: JSON.stringify({
+            amount: input.amount,
+            childName: child.name,
+            newBalance: newBalance,
+          }),
+          comment: input.comment,
+          createdAt: new Date(),
+        });
+        
+        return { success: true, newBalance };
+      }),
   }),
   
   // ============= MESSAGE ROUTES =============
