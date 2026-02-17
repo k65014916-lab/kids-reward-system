@@ -1386,3 +1386,8 @@
 - [x] Display deduction history in LOG with parent's comment
 - [x] Add activity log router endpoint to fetch coins_deducted entries
 - [x] Update TransactionHistory to display coins_deducted with expandable comments
+
+## CommandCenter Tab Reordering (NEW)
+- [x] Reorder CommandCenter tabs from right to left: Loot, Tasks, Verify, Coins, Dashboard, Profile, Admin, Settings
+- [x] Test tab order displays correctly
+- [x] Verify all tabs are accessible and functional
