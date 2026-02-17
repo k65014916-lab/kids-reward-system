@@ -1,4 +1,3 @@
-import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { Coins, Gift, ListTodo, History, Settings, User, Menu, X } from "lucide-react";
 import { Link, useLocation } from "wouter";
@@ -6,6 +5,7 @@ import { Button } from "./ui/button";
 import { getLoginUrl } from "@/const";
 import { AchievementProgressBar } from "./AchievementProgressBar";
 import { useState, useMemo } from "react";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated } = useAuth();

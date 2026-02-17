@@ -16,6 +16,7 @@ import {
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocation } from "wouter";
+import { useEffect } from "react";
 
 export default function CommandCenter() {
   const { user, loading } = useAuth();
@@ -23,6 +24,11 @@ export default function CommandCenter() {
   const utils = trpc.useUtils();
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [selectedRole, setSelectedRole] = useState<"parent" | "child">("parent");
+
+  // Scroll to top on mount
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   // Redirect non-admins to appropriate panel
   if (!loading && user) {
