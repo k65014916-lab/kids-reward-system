@@ -118,6 +118,11 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    if (!selectedChildId) {
+      toast.error("Please select a child");
+      return;
+    }
+
     setIsLoading(true);
 
     const formData = new FormData(e.currentTarget);
@@ -160,9 +165,10 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
     const soundUrl = customSoundUrl || undefined;
 
     const data = {
+      childId: parseInt(selectedChildId),
       title: formData.get("title") as string,
       description: formData.get("description") as string,
-      coinPrice: isFree ? 0 : parseInt(formData.get("coinPrice") as string),
+      coinPrice: isFree ? 0 : (parseInt(formData.get("coinPrice") as string) || 0),
       imageUrl: finalImageUrl,
       customSoundUrl: soundUrl,
       isFree: isFree,
@@ -192,6 +198,25 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Child Selection */}
+          <div>
+            <Label htmlFor="childId" className="text-purple-300 font-semibold">
+              Assign to Child *
+            </Label>
+            <Select value={selectedChildId} onValueChange={setSelectedChildId}>
+              <SelectTrigger className="mt-2 bg-slate-800/50 border-purple-500/30 text-white">
+                <SelectValue placeholder="Choose a child..." />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-900 border-purple-500/30">
+                {childrenList?.map((child) => (
+                  <SelectItem key={child.id} value={child.id.toString()} className="text-white">
+                    {child.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
           {/* Title */}
           <div>
             <Label htmlFor="title" className="text-purple-300 font-semibold">

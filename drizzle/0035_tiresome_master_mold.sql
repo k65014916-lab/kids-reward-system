@@ -1,0 +1,1 @@
+ALTER TABLE `rewards` ADD `childId` int NOT NULL;

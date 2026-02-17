@@ -61,6 +61,7 @@ export type InsertChild = typeof children.$inferInsert;
 export const rewards = mysqlTable("rewards", {
   id: int("id").autoincrement().primaryKey(),
   parentId: int("parentId").notNull(),  // Link to parent who created this reward
+  childId: int("childId").notNull(),  // Link to child this reward is for
   title: varchar("title", { length: 255 }).notNull(),
   description: text("description"),
   coinPrice: int("coinPrice").notNull(),

@@ -237,7 +237,8 @@ export const appRouter = router({
 
     create: protectedProcedure
       .input(z.object({
-        title: z.string().min(1),
+        childId: z.number(),
+        title: z.string(),
         description: z.string().optional(),
         coinPrice: z.number().min(0),
         isFree: z.boolean().optional().default(false),

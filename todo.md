@@ -1449,3 +1449,12 @@
 - [x] Allow coinPrice to be 0 when isFree checkbox is checked
 - [x] Update validation schema to accept 0 for free rewards
 - [x] Test creating free reward without errors
+
+## Add childId to Rewards (Make Rewards Personal)
+- [x] Add childId field to rewards table schema
+- [x] Generate database migration for childId field
+- [x] Apply migration to add childId column
+- [x] Restore child selection dropdown in RewardForm
+- [x] Restore childId validation in form submission
+- [x] Update server reward.create to accept and save childId
+- [x] Test creating reward with child selection
