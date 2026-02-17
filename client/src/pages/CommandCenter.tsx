@@ -37,22 +37,19 @@ export default function CommandCenter() {
     document.body.scrollTop = 0;
   }, []);
 
-  // Prevent scroll after initial render
+  // Prevent scroll after initial render and on tab changes
   useEffect(() => {
     const handleScroll = (e: Event) => {
-      // Only prevent scroll if it's happening immediately after load
-      if (window.scrollY > 100) {
-        window.scrollTo(0, 0);
+      // Prevent any scroll down
+      if (window.scrollY > 0) {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
       }
     };
     
-    // Add scroll listener with slight delay
-    const timer = setTimeout(() => {
-      window.addEventListener('scroll', handleScroll, { passive: false });
-    }, 100);
+    // Add scroll listener immediately
+    window.addEventListener('scroll', handleScroll, { passive: false });
     
     return () => {
-      clearTimeout(timer);
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);
@@ -139,7 +136,12 @@ export default function CommandCenter() {
           </div>
         </div>
 
-        <Tabs defaultValue="admin" className="w-full" onValueChange={() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' })}>
+        <Tabs defaultValue="admin" className="w-full" onValueChange={() => {
+          // Prevent focus from scrolling and scroll to top
+          window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+        }}>
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="admin">Admin Panel</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
