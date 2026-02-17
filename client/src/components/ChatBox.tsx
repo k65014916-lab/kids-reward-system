@@ -34,10 +34,11 @@ export function ChatBox({ childId, childName = 'Child' }: ChatBoxProps) {
   // Mark as read mutation
   const markAsReadMutation = trpc.message.markAsRead.useMutation();
 
-  // Auto-scroll to bottom when messages change
+  // Auto-scroll to bottom when messages change (only within chat container, not entire page)
   useEffect(() => {
     if (scrollRef.current) {
-      scrollRef.current.scrollIntoView({ behavior: 'smooth' });
+      // Use scrollIntoView with block: 'nearest' to prevent scrolling the entire page
+      scrollRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
     }
   }, [messages]);
 

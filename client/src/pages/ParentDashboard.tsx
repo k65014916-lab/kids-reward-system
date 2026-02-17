@@ -15,26 +15,12 @@ export default function ParentDashboard() {
   const [selectedChild, setSelectedChild] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Scroll to top on mount with multiple methods
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    document.body.scrollTop = 0;
-    document.documentElement.scrollTop = 0;
-    // Force scroll after a small delay
-    setTimeout(() => {
-      window.scrollTo(0, 0);
-      document.body.scrollTop = 0;
-      document.documentElement.scrollTop = 0;
-    }, 0);
-  }, []);
+  // Removed scroll-to-top logic to prevent conflicts with ChatBox scroll behavior
 
-  // Auto-select first child on load and scroll to top
+  // Auto-select first child on load
   useEffect(() => {
     if (children && children.length > 0 && !selectedChild) {
       setSelectedChild(children[0]);
-      window.scrollTo(0, 0);
-      document.body.scrollTop = 0;
-      document.documentElement.scrollTop = 0;
     }
   }, [children, selectedChild]);
 

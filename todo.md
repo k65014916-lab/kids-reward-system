@@ -1423,3 +1423,12 @@
 - [x] Remove VERIFY tab from ChildPanel (children don't verify)
 - [x] Remove CREATE TASK button from ChildPanel (removed with MY TASKS tab)
 - [x] Keep only DASHBOARD, ШТРАФЫ, and PROFILE tabs for children
+
+## Fix Auto-Scroll in Parent Dashboard (NEW)
+- [ ] Fix auto-scroll down when opening Dashboard tab in parent COMMAND
+- [ ] Ensure page stays at top when switching to Dashboard tab
+
+## Auto-Scroll Issue Fix
+- [x] Fix ParentDashboard auto-scroll down when opening Dashboard tab
+- [x] Change ChatBox scrollIntoView to only scroll within chat container (block: 'nearest')
+- [x] Remove window.scrollTo calls from ParentDashboard that conflicted with ChatBox
