@@ -1,4 +1,4 @@
-import { useState } from "react";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +16,7 @@ import {
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocation } from "wouter";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 export default function CommandCenter() {
   const { user, loading } = useAuth();
@@ -25,9 +25,13 @@ export default function CommandCenter() {
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [selectedRole, setSelectedRole] = useState<"parent" | "child">("parent");
 
-  // Scroll to top on mount
-  useEffect(() => {
-    window.scrollTo(0, 0);
+  // Prevent browser scroll restoration and scroll to top
+  useLayoutEffect(() => {
+    // Prevent browser from restoring scroll position
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, []);
 
   // Redirect non-admins to appropriate panel
@@ -112,7 +116,7 @@ export default function CommandCenter() {
           </div>
         </div>
 
-        <Tabs defaultValue="admin" className="w-full">
+        <Tabs defaultValue="admin" className="w-full" onValueChange={() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' })}>
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="admin">Admin Panel</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
