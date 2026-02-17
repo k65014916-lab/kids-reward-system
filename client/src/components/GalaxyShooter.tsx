@@ -687,17 +687,17 @@ export function GameBanner({ onPlay, highScore }: GameBannerProps) {
         ))}
       </div>
       
-      <div className="relative p-6 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="text-4xl">🚀</div>
-          <div>
-            <h3 className="text-xl md:text-2xl text-primary font-bold">
+      <div className="relative p-6 pb-12 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="flex items-center gap-4 w-full md:w-auto">
+          <div className="text-4xl flex-shrink-0">🚀</div>
+          <div className="flex-1 min-w-0">
+            <h3 className="text-lg md:text-2xl text-primary font-bold leading-tight">
               GALAXY SHOOTER
             </h3>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground mt-1">
               Earn coins while having fun!
             </p>
-            <div className="flex gap-2 mt-1 text-xs">
+            <div className="flex gap-2 mt-2 text-xs flex-wrap">
               <span style={{ color: POWERUP_COLORS.shield }}>🛡</span>
               <span style={{ color: POWERUP_COLORS.doubleShot }}>⚡</span>
               <span style={{ color: POWERUP_COLORS.slowdown }}>⏱</span>
@@ -706,25 +706,25 @@ export function GameBanner({ onPlay, highScore }: GameBannerProps) {
           </div>
         </div>
         
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 w-full md:w-auto justify-center md:justify-end">
           {highScore > 0 && (
-            <div className="text-center">
+            <div className="text-center flex-shrink-0">
               <p className="text-xs text-muted-foreground">HIGH SCORE</p>
-              <p className="text-lg text-yellow-500 flex items-center gap-1">
+              <p className="text-lg text-yellow-500 flex items-center gap-1 justify-center">
                 <Trophy className="w-4 h-4" />
                 {highScore}
               </p>
             </div>
           )}
-          <Button size="lg" className="gap-2 animate-pulse">
+          <Button size="lg" className="gap-2 animate-pulse flex-shrink-0">
             <Play className="w-5 h-5" />
             PLAY
           </Button>
         </div>
       </div>
       
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2">
-        <p className="text-xs text-accent flex items-center gap-1">
+      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap">
+        <p className="text-xs text-accent flex items-center gap-1 justify-center">
           <Coins className="w-3 h-3" /> 1 coin per 500 points
         </p>
       </div>

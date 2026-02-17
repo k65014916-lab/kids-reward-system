@@ -1432,3 +1432,8 @@
 - [x] Fix ParentDashboard auto-scroll down when opening Dashboard tab
 - [x] Change ChatBox scrollIntoView to only scroll within chat container (block: 'nearest')
 - [x] Remove window.scrollTo calls from ParentDashboard that conflicted with ChatBox
+
+## Mobile Banner Layout Fix
+- [x] Fix Galaxy Shooter banner text overlap on mobile
+- [x] Increase banner height to accommodate all text
+- [x] Optimize text spacing and layout for mobile screens
