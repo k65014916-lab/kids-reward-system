@@ -56,6 +56,8 @@ export function ParentTasksManagement() {
   const [editAudioFile, setEditAudioFile] = useState<File | null>(null);
   const [editAudioFileName, setEditAudioFileName] = useState("");
   const [editAudioUrl, setEditAudioUrl] = useState("");
+  const [editIsTemporary, setEditIsTemporary] = useState(false);
+  const [editDurationMinutes, setEditDurationMinutes] = useState("60");
   const [isReposting, setIsReposting] = useState(false);
 
   const createTaskMutation = trpc.task.create.useMutation({
@@ -201,6 +203,8 @@ export function ParentTasksManagement() {
       imageUrl: imageUrl || undefined,
       audioUrl: audioUrl || undefined,
       isReposting: isReposting,
+      isTemporary: editIsTemporary,
+      durationMinutes: editIsTemporary ? parseInt(editDurationMinutes) : undefined,
     });
   };
 
@@ -214,6 +218,8 @@ export function ParentTasksManagement() {
     setEditAudioUrl(task.audioUrl || "");
     setEditAudioFileName("");
     setIsReposting(false);
+    setEditIsTemporary(task.isTemporary || false);
+    setEditDurationMinutes(task.durationMinutes?.toString() || "60");
     setShowEditDialog(true);
   };
 
@@ -582,6 +588,33 @@ export function ParentTasksManagement() {
                 )}
               </div>
 
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="edit-isTemporary"
+                  checked={editIsTemporary}
+                  onChange={(e) => setEditIsTemporary(e.target.checked)}
+                />
+                <Label htmlFor="edit-isTemporary" className="cursor-pointer">Temporary Task (Limited Time)</Label>
+              </div>
+              {editIsTemporary && (
+                <div>
+                  <Label htmlFor="edit-duration">Task Duration *</Label>
+                  <Select value={editDurationMinutes} onValueChange={setEditDurationMinutes}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder="Select duration..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="60">1 hour</SelectItem>
+                      <SelectItem value="120">2 hours</SelectItem>
+                      <SelectItem value="240">4 hours</SelectItem>
+                      <SelectItem value="480">8 hours</SelectItem>
+                      <SelectItem value="1440">24 hours</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
               <div className="flex items-center gap-2 p-3 bg-accent/20 rounded">
                 <input
                   type="checkbox"
@@ -591,7 +624,7 @@ export function ParentTasksManagement() {
                   className="w-4 h-4 cursor-pointer"
                 />
                 <Label htmlFor="repost-checkbox" className="cursor-pointer">
-                  🔄 Repost Task (make available again in missions)
+                  Repost Task (make available again in missions)
                 </Label>
               </div>
             </div>
