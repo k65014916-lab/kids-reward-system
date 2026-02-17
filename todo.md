@@ -1400,3 +1400,6 @@
 - [x] Remove Treasure Chest database helpers from db.ts
 - [x] Remove Treasure Chest related tests
 - [x] Clean up any remaining Treasure Chest references
+
+## Hide COMMAND for Children (NEW)
+- [x] Hide COMMAND tab from navigation for child users
