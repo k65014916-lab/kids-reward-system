@@ -1389,5 +1389,6 @@
 
 ## CommandCenter Tab Reordering (NEW)
 - [x] Reorder CommandCenter tabs from right to left: Loot, Tasks, Verify, Coins, Dashboard, Profile, Admin, Settings
+- [x] Change defaultValue from settings to loot
 - [x] Test tab order displays correctly
 - [x] Verify all tabs are accessible and functional
