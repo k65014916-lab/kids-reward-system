@@ -47,7 +47,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   // Show Profile only for non-admin users
   if (user?.role !== "admin" && isAuthenticated) {
-    secondaryNavItems.push({ path: "/profile", label: "Profile", icon: User, hasNotification: false });
+    // Children go to /child panel, parents/others go to /profile
+    const profilePath = user?.status === 'child' ? '/child' : '/profile';
+    secondaryNavItems.push({ path: profilePath, label: "Profile", icon: User, hasNotification: false });
   }
 
   const allNavItems = [...primaryNavItems, ...secondaryNavItems];

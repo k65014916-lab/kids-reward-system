@@ -1412,3 +1412,7 @@
 - [x] Integrate Penalties tab into child profile view
 - [x] Show penalty history in child profile
 - [x] Test penalty application and coin deduction
+
+## Bug Fix: Child PROFILE (NEW)
+- [x] Fix double header when child clicks PROFILE (header and nav duplicated) - changed PROFILE link for children from /profile to /child
+- [x] Ensure ШТРАФЫ tab is visible in child PROFILE navigation - already present in ChildPanel
