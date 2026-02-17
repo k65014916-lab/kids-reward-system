@@ -98,41 +98,43 @@ export default function CommandCenter() {
   // Get system statistics
   const { data: stats } = trpc.admin.getSystemStats.useQuery();
 
-  // Get all children profiles - using admin endpoint instead
-  // const { data: allChildren } = trpc.child.getAllChildren.useQuery();
-
+  // Mutations
   const assignRoleMutation = trpc.admin.assignUserRole.useMutation({
     onSuccess: () => {
-      toast.success("Role assigned successfully!");
+      toast.success("Role assigned successfully");
       utils.admin.getAllUsers.invalidate();
       utils.admin.getSystemStats.invalidate();
       setSelectedUserId(null);
-      setSelectedRole("parent");
     },
-    onError: (error: any) => toast.error(error.message),
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to assign role");
+    },
   });
 
   const unlinkChildMutation = trpc.admin.unlinkChild.useMutation({
     onSuccess: () => {
-      toast.success("Child unlinked successfully!");
+      toast.success("Child unlinked successfully");
       utils.admin.getAllUsers.invalidate();
       utils.admin.getSystemStats.invalidate();
     },
-    onError: (error: any) => toast.error(error.message),
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to unlink child");
+    },
   });
 
-  const undefinedUsers = users?.filter(u => u.status === "undefined") || [];
-  const parentUsers = users?.filter(u => u.status === "parent") || [];
-  const childUsers = users?.filter(u => u.status === "child") || [];
+  // Filter users by status
+  const undefinedUsers = users?.filter((u) => !u.status) || [];
+  const parentUsers = users?.filter((u) => u.status === "parent") || [];
+  const childUsers = users?.filter((u) => u.status === "child") || [];
 
   return (
     <Layout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-primary">⚙️ COMMAND CENTER</h1>
-            <p className="text-muted-foreground">System administration and control</p>
-          </div>
+        <div className="text-center space-y-2">
+          <h1 className="text-3xl text-secondary">⚡ COMMAND CENTER</h1>
+          <p className="text-muted-foreground">
+            System administration and control
+          </p>
         </div>
 
         <Tabs defaultValue="loot" className="w-full" onValueChange={() => {
@@ -152,15 +154,85 @@ export default function CommandCenter() {
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
 
-          {/* Settings Tab */}
-          <TabsContent value="settings" className="space-y-6">
+          {/* Loot Tab */}
+          <TabsContent value="loot" className="space-y-6">
             <Card className="pixel-border">
               <CardHeader>
-                <CardTitle className="text-lg">⚙️ SYSTEM SETTINGS</CardTitle>
+                <CardTitle className="text-lg">🎁 LOOT MANAGEMENT</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="p-4 border border-border rounded">
-                  <p className="text-sm text-muted-foreground">Settings coming soon...</p>
+                  <p className="text-sm text-muted-foreground">Loot management coming soon...</p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Tasks Tab */}
+          <TabsContent value="tasks" className="space-y-6">
+            <Card className="pixel-border">
+              <CardHeader>
+                <CardTitle className="text-lg">✓ TASKS MANAGEMENT</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="p-4 border border-border rounded">
+                  <p className="text-sm text-muted-foreground">Tasks management coming soon...</p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Verify Tab */}
+          <TabsContent value="verify" className="space-y-6">
+            <Card className="pixel-border">
+              <CardHeader>
+                <CardTitle className="text-lg">✔️ VERIFICATION</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="p-4 border border-border rounded">
+                  <p className="text-sm text-muted-foreground">Verification management coming soon...</p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Coins Tab */}
+          <TabsContent value="coins" className="space-y-6">
+            <Card className="pixel-border">
+              <CardHeader>
+                <CardTitle className="text-lg">💰 COINS MANAGEMENT</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="p-4 border border-border rounded">
+                  <p className="text-sm text-muted-foreground">Coins management coming soon...</p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Dashboard Tab */}
+          <TabsContent value="dashboard" className="space-y-6">
+            <Card className="pixel-border">
+              <CardHeader>
+                <CardTitle className="text-lg">📊 DASHBOARD</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="p-4 border border-border rounded">
+                  <p className="text-sm text-muted-foreground">Dashboard coming soon...</p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Profile Tab */}
+          <TabsContent value="profile" className="space-y-6">
+            <Card className="pixel-border">
+              <CardHeader>
+                <CardTitle className="text-lg">👤 PROFILE</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="p-4 border border-border rounded">
+                  <p className="text-sm text-muted-foreground">Profile management coming soon...</p>
                 </div>
               </CardContent>
             </Card>
@@ -335,85 +407,15 @@ export default function CommandCenter() {
             </div>
           </TabsContent>
 
-          {/* Loot Tab */}
-          <TabsContent value="loot" className="space-y-6">
+          {/* Settings Tab */}
+          <TabsContent value="settings" className="space-y-6">
             <Card className="pixel-border">
               <CardHeader>
-                <CardTitle className="text-lg">🎁 LOOT MANAGEMENT</CardTitle>
+                <CardTitle className="text-lg">⚙️ SYSTEM SETTINGS</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="p-4 border border-border rounded">
-                  <p className="text-sm text-muted-foreground">Loot management coming soon...</p>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Tasks Tab */}
-          <TabsContent value="tasks" className="space-y-6">
-            <Card className="pixel-border">
-              <CardHeader>
-                <CardTitle className="text-lg">✓ TASKS MANAGEMENT</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="p-4 border border-border rounded">
-                  <p className="text-sm text-muted-foreground">Tasks management coming soon...</p>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Verify Tab */}
-          <TabsContent value="verify" className="space-y-6">
-            <Card className="pixel-border">
-              <CardHeader>
-                <CardTitle className="text-lg">✔️ VERIFICATION</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="p-4 border border-border rounded">
-                  <p className="text-sm text-muted-foreground">Verification management coming soon...</p>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Coins Tab */}
-          <TabsContent value="coins" className="space-y-6">
-            <Card className="pixel-border">
-              <CardHeader>
-                <CardTitle className="text-lg">💰 COINS MANAGEMENT</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="p-4 border border-border rounded">
-                  <p className="text-sm text-muted-foreground">Coins management coming soon...</p>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Dashboard Tab */}
-          <TabsContent value="dashboard" className="space-y-6">
-            <Card className="pixel-border">
-              <CardHeader>
-                <CardTitle className="text-lg">📊 DASHBOARD</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="p-4 border border-border rounded">
-                  <p className="text-sm text-muted-foreground">Dashboard coming soon...</p>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Profile Tab */}
-          <TabsContent value="profile" className="space-y-6">
-            <Card className="pixel-border">
-              <CardHeader>
-                <CardTitle className="text-lg">👤 PROFILE</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="p-4 border border-border rounded">
-                  <p className="text-sm text-muted-foreground">Profile management coming soon...</p>
+                  <p className="text-sm text-muted-foreground">Settings coming soon...</p>
                 </div>
               </CardContent>
             </Card>
