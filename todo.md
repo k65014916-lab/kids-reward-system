@@ -1458,3 +1458,9 @@
 - [x] Restore childId validation in form submission
 - [x] Update server reward.create to accept and save childId
 - [x] Test creating reward with child selection
+
+## Fix Invalid Hook Call Error in RewardsManagement
+- [x] Locate useMutation call inside handleRewardClick function
+- [x] Move useMutation hook to component top level
+- [x] Update handleRewardClick to use the mutation from top level
+- [x] Test reward editing without errors

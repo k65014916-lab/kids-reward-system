@@ -25,6 +25,9 @@ export function RewardsManagement() {
   const [editRewardOpen, setEditRewardOpen] = useState(false);
   const [addRewardOpen, setAddRewardOpen] = useState(false);
   const [rewardStats, setRewardStats] = useState<Record<number, { totalViews: number; totalLikes: number }>>({});
+  
+  // Move mutation to component top level
+  const markAsViewedMutation = trpc.reward.markAsViewed.useMutation();
 
   // Memoize reward IDs to prevent unnecessary re-renders
   const rewardIds = useMemo(() => rewards?.map(r => r.id) || [], [rewards]);
@@ -94,7 +97,7 @@ export function RewardsManagement() {
         {rewards?.map((reward) => {
           const handleRewardClick = () => {
             // Mark reward as viewed by parent
-            trpc.reward.markAsViewed.useMutation().mutate({ rewardId: reward.id });
+            markAsViewedMutation.mutate({ rewardId: reward.id });
           };
           return (
           <Card key={reward.id} className="pixel-border cursor-pointer" onClick={handleRewardClick}>
