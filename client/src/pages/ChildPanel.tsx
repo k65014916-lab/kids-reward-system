@@ -61,9 +61,6 @@ export default function ChildPanel() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="dashboard">📊 DASHBOARD</SelectItem>
-              <SelectItem value="mytasks">✓ MY TASKS</SelectItem>
-              <SelectItem value="myrewards">🎁 MY REWARDS</SelectItem>
-              <SelectItem value="verify">✔️ VERIFY</SelectItem>
               <SelectItem value="penalties">⚠️ ШТРАФЫ</SelectItem>
               <SelectItem value="profile">👤 PROFILE</SelectItem>
             </SelectContent>
@@ -73,11 +70,8 @@ export default function ChildPanel() {
         {/* Desktop Tabs - Sticky */}
         <div className="hidden md:flex flex-shrink-0 sticky top-0 z-50 bg-background border-b border-border overflow-hidden">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-6">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="dashboard" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">DASHBOARD</TabsTrigger>
-              <TabsTrigger value="mytasks" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">MY TASKS</TabsTrigger>
-              <TabsTrigger value="myrewards" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">MY REWARDS</TabsTrigger>
-              <TabsTrigger value="verify" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">VERIFY</TabsTrigger>
               <TabsTrigger value="penalties" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">ШТРАФЫ</TabsTrigger>
               <TabsTrigger value="profile" className="text-xs md:text-sm px-2 md:px-3 py-1 md:py-2">PROFILE</TabsTrigger>
             </TabsList>
@@ -88,9 +82,6 @@ export default function ChildPanel() {
         <div className="flex-1 overflow-y-auto">
           <div className="space-y-6 p-4 md:p-8">
             {activeTab === "dashboard" && <ChildDashboard />}
-            {activeTab === "mytasks" && <MyTasksManagement />}
-            {activeTab === "myrewards" && <MyRewardsManagement />}
-            {activeTab === "verify" && <ChildVerification />}
             {activeTab === "penalties" && <ChildPenalties />}
             {activeTab === "profile" && <ChildProfile />}
           </div>

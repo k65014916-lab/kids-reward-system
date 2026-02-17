@@ -1416,3 +1416,10 @@
 ## Bug Fix: Child PROFILE (NEW)
 - [x] Fix double header when child clicks PROFILE (header and nav duplicated) - changed PROFILE link for children from /profile to /child
 - [x] Ensure ШТРАФЫ tab is visible in child PROFILE navigation - already present in ChildPanel
+
+## Remove Unnecessary Tabs from ChildPanel (NEW)
+- [x] Remove MY TASKS tab from ChildPanel (children don't create tasks)
+- [x] Remove MY REWARDS tab from ChildPanel (children don't create rewards)
+- [x] Remove VERIFY tab from ChildPanel (children don't verify)
+- [x] Remove CREATE TASK button from ChildPanel (removed with MY TASKS tab)
+- [x] Keep only DASHBOARD, ШТРАФЫ, and PROFILE tabs for children
