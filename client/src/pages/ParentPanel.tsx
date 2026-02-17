@@ -43,7 +43,7 @@ export default function ParentPanel() {
   const { user, logout } = useAuth();
   const utils = trpc.useUtils();
   const [rankUpNotification, setRankUpNotification] = useState<{ show: boolean; rankIndex: number }>({ show: false, rankIndex: 0 });
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const [activeTab, setActiveTab] = useState("tasks");
 
   // Prevent browser scroll restoration
   React.useEffect(() => {
