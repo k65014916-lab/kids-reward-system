@@ -1118,6 +1118,19 @@ export const appRouter = router({
       }),
   }),
 
+  // ============= ACTIVITY LOG ROUTES =============
+  activityLog: router({
+    listByChild: protectedProcedure
+      .input(z.object({ childId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        const rel = await db.getParentChildRelationship(parent.id, input.childId);
+        if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Access denied' });
+        return await db.getActivityLogsByChild(input.childId, 100);
+      }),
+  }),
+
   // ============= GAME ROUTES =============
   game: router({
     getStats: publicProcedure.query(async () => {

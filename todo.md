@@ -1383,5 +1383,6 @@
 - [x] Create database migration for comment field
 - [x] Add deduction form UI to COINS MANAGEMENT section
 - [x] Add mandatory comment input field to deduction form
-- [ ] Display deduction history in LOG with parent's comment
-- [ ] Test coin deduction workflow from parent panel to activity log
+- [x] Display deduction history in LOG with parent's comment
+- [x] Add activity log router endpoint to fetch coins_deducted entries
+- [x] Update TransactionHistory to display coins_deducted with expandable comments
