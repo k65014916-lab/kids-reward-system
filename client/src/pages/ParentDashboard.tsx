@@ -8,12 +8,14 @@ import { Coins, Users, TrendingUp, BarChart3 } from "lucide-react";
 import { getRankName } from "@shared/ranks";
 import ChildStatsModal from "@/components/ChildStatsModal";
 import { ChatBox } from "@/components/ChatBox";
+import { AchievementsModal } from "@/components/AchievementsModal";
 
 export default function ParentDashboard() {
   const { data: children } = trpc.child.list.useQuery();
   const utils = trpc.useUtils();
   const [selectedChild, setSelectedChild] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showAchievementsModal, setShowAchievementsModal] = useState(false);
 
   // Removed scroll-to-top logic to prevent conflicts with ChatBox scroll behavior
 
@@ -56,9 +58,12 @@ export default function ParentDashboard() {
                   <span className="text-xs">Rating:</span>
                   <span className="font-semibold text-green-400">{selectedChild.rating || 0}</span>
                 </div>
-                <div className="flex items-center justify-between">
+                <div 
+                  className="flex items-center justify-between cursor-pointer hover:bg-blue-500/10 p-2 rounded transition-colors"
+                  onClick={() => setShowAchievementsModal(true)}
+                >
                   <span className="text-xs">Rank:</span>
-                  <span className="font-semibold text-blue-400">{getRankName(selectedChild.rating || 0)}</span>
+                  <span className="font-semibold text-blue-400">{getRankName(selectedChild.rating || 0)} 🏆</span>
                 </div>
                 <div className="w-full bg-gray-700 rounded h-2">
                   <div 
@@ -97,6 +102,15 @@ export default function ParentDashboard() {
           isOpen={isModalOpen} 
           onClose={() => setIsModalOpen(false)} 
         />
+
+        {/* Achievements Modal */}
+        {selectedChild && (
+          <AchievementsModal
+            isOpen={showAchievementsModal}
+            onClose={() => setShowAchievementsModal(false)}
+            currentRating={selectedChild.rating || 0}
+          />
+        )}
       </div>
   );
 }

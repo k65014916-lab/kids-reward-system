@@ -1437,3 +1437,9 @@
 - [x] Fix Galaxy Shooter banner text overlap on mobile
 - [x] Increase banner height to accommodate all text
 - [x] Optimize text spacing and layout for mobile screens
+
+## Restore Achievements Modal
+- [x] Find existing achievements modal component with rank icons
+- [x] Add click handler to rank display in child profile
+- [x] Add click handler to rank display in parent dashboard
+- [x] Test modal opens with all rank achievements visible

@@ -27,6 +27,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import Layout from "@/components/Layout";
+import { AchievementsModal } from "@/components/AchievementsModal";
 
 export default function ChildPanel() {
   const { user } = useAuth();
@@ -94,6 +95,7 @@ export default function ChildPanel() {
 // Child Dashboard Component
 function ChildDashboard() {
   const { data: child } = trpc.child.getProfile.useQuery();
+  const [showAchievementsModal, setShowAchievementsModal] = useState(false);
 
   if (!child) {
     return (
@@ -124,10 +126,11 @@ function ChildDashboard() {
           </CardContent>
         </Card>
         
-        <Card className="pixel-border">
+        <Card className="pixel-border cursor-pointer hover:border-blue-500/50 transition-colors" onClick={() => setShowAchievementsModal(true)}>
           <CardContent className="pt-6 text-center">
             <p className="text-xs text-muted-foreground mb-2">RANK</p>
             <p className="text-lg font-bold text-blue-500">Level {child.rank || 1}</p>
+            <p className="text-xs text-blue-400 mt-1">🏆 View Achievements</p>
           </CardContent>
         </Card>
         
@@ -154,6 +157,13 @@ function ChildDashboard() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Achievements Modal */}
+      <AchievementsModal
+        isOpen={showAchievementsModal}
+        onClose={() => setShowAchievementsModal(false)}
+        currentRating={child.rating || 0}
+      />
     </div>
   );
 }
