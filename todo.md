@@ -1503,3 +1503,8 @@
 - [x] Change "Temporary Task (Limited Time)" to just "Limited Time"
 - [x] Add day options after 24 hours: 2 days, 3 days, 4 days, 5 days, 6 days, 7 days
 - [x] Update task duration dropdown with extended options
+
+## Fix Task Form Mobile Scrolling
+- [x] Add overflow-y-auto to task creation DialogContent
+- [x] Ensure all form fields and buttons are accessible on mobile
+- [x] Test scrolling to bottom of form on mobile viewport

@@ -248,7 +248,8 @@ export function ParentTasksManagement() {
             + CREATE TASK
           </Button>
         </DialogTrigger>
-          <DialogContent className="pixel-border max-h-[85vh] overflow-y-auto">
+          <DialogContent className="pixel-border max-h-[90vh] flex flex-col">
+            <div className="overflow-y-auto flex-1 px-1">
             <DialogHeader>
               <DialogTitle>Create New Task</DialogTitle>
             </DialogHeader>
@@ -397,6 +398,7 @@ export function ParentTasksManagement() {
               </div>
             </div>
 
+            </div>
             <DialogFooter>
               <Button
                 variant="outline"
@@ -481,7 +483,8 @@ export function ParentTasksManagement() {
 
       {/* Edit Task Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent className="pixel-border max-h-[85vh] overflow-y-auto">
+        <DialogContent className="pixel-border max-h-[90vh] flex flex-col">
+          <div className="overflow-y-auto flex-1 px-1">
           <DialogHeader>
             <DialogTitle>Edit Task</DialogTitle>
           </DialogHeader>
@@ -654,6 +657,7 @@ export function ParentTasksManagement() {
               {updateTaskMutation.isPending ? (isReposting ? "Reposting..." : "Updating...") : (isReposting ? "REPOST TASK" : "UPDATE TASK")}
             </Button>
           </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
