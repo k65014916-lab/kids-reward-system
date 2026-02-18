@@ -251,9 +251,6 @@ export function ParentTasksManagement() {
           <DialogContent className="pixel-border max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Create New Task</DialogTitle>
-              <DialogDescription>
-                Add a new task for your children to complete
-              </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div>

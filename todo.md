@@ -1494,3 +1494,7 @@
 ## Fix Duplicate Title in Reward Form
 - [x] Remove duplicate "CREATE NEW REWARD" title from RewardForm
 - [x] Keep only DialogTitle, remove redundant h2 header
+
+## Fix Task Form Description Overlap
+- [x] Remove "Add a new task for your children to complete" description from TaskForm
+- [x] Remove DialogDescription to prevent text overlap on mobile

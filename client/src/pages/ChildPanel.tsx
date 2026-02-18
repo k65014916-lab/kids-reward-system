@@ -207,7 +207,6 @@ function MyTasksManagement() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Create New Task</DialogTitle>
-              <DialogDescription>Create a task for yourself to complete</DialogDescription>
             </DialogHeader>
             <ChildTaskForm 
               onSuccess={() => {
@@ -314,7 +313,6 @@ function MyRewardsManagement() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Create New Reward</DialogTitle>
-              <DialogDescription>Create a reward for yourself to claim</DialogDescription>
             </DialogHeader>
             <ChildRewardForm 
               onSuccess={() => {
