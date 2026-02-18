@@ -326,7 +326,7 @@ export function ParentTasksManagement() {
                   checked={isTemporary}
                   onChange={(e) => setIsTemporary(e.target.checked)}
                 />
-                <Label htmlFor="isTemporary" className="cursor-pointer">⏱️ Temporary Task (Limited Time)</Label>
+                <Label htmlFor="isTemporary" className="cursor-pointer">⏰ Limited Time</Label>
               </div>
               {isTemporary && (
                 <div>
@@ -341,6 +341,12 @@ export function ParentTasksManagement() {
                       <SelectItem value="240">4 hours</SelectItem>
                       <SelectItem value="480">8 hours</SelectItem>
                       <SelectItem value="1440">24 hours</SelectItem>
+                      <SelectItem value="2880">2 days</SelectItem>
+                      <SelectItem value="4320">3 days</SelectItem>
+                      <SelectItem value="5760">4 days</SelectItem>
+                      <SelectItem value="7200">5 days</SelectItem>
+                      <SelectItem value="8640">6 days</SelectItem>
+                      <SelectItem value="10080">7 days</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -592,7 +598,7 @@ export function ParentTasksManagement() {
                   checked={editIsTemporary}
                   onChange={(e) => setEditIsTemporary(e.target.checked)}
                 />
-                <Label htmlFor="edit-isTemporary" className="cursor-pointer">Temporary Task (Limited Time)</Label>
+                <Label htmlFor="edit-isTemporary" className="cursor-pointer">⏰ Limited Time</Label>
               </div>
               {editIsTemporary && (
                 <div>
@@ -607,6 +613,12 @@ export function ParentTasksManagement() {
                       <SelectItem value="240">4 hours</SelectItem>
                       <SelectItem value="480">8 hours</SelectItem>
                       <SelectItem value="1440">24 hours</SelectItem>
+                      <SelectItem value="2880">2 days</SelectItem>
+                      <SelectItem value="4320">3 days</SelectItem>
+                      <SelectItem value="5760">4 days</SelectItem>
+                      <SelectItem value="7200">5 days</SelectItem>
+                      <SelectItem value="8640">6 days</SelectItem>
+                      <SelectItem value="10080">7 days</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

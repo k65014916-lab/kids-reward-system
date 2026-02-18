@@ -1498,3 +1498,8 @@
 ## Fix Task Form Description Overlap
 - [x] Remove "Add a new task for your children to complete" description from TaskForm
 - [x] Remove DialogDescription to prevent text overlap on mobile
+
+## Improve Task Duration Options
+- [x] Change "Temporary Task (Limited Time)" to just "Limited Time"
+- [x] Add day options after 24 hours: 2 days, 3 days, 4 days, 5 days, 6 days, 7 days
+- [x] Update task duration dropdown with extended options
