@@ -1530,3 +1530,9 @@
 - [x] Implement penalty deletion with confirmation
 - [ ] Add "Apply Penalty" action to deduct coins from child
 - [ ] Test penalties workflow end-to-end
+
+## Fix Penalties Page UI on Mobile
+- [x] Change "UPDATE PENALTY" button text to just "UPDATE" to fit mobile screens
+- [x] Change "CREATE PENALTY" button text to just "CREATE" to fit mobile screens
+- [x] Reorganize PenaltiesManagement layout: move ADD PENALTY button below the title instead of inline
+- [x] Test button text fits on mobile viewport

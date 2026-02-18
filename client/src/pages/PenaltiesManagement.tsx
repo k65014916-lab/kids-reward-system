@@ -44,27 +44,25 @@ export function PenaltiesManagement() {
 
   return (
     <div className="p-4 md:p-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl md:text-3xl font-bold pixel-text text-red-400">⚠️ PENALTIES</h1>
-        
-        <Dialog open={addPenaltyOpen} onOpenChange={setAddPenaltyOpen}>
-          <DialogTrigger asChild>
-            <Button className="pixel-button w-full md:w-auto text-xs md:text-base py-2 md:py-2.5">
-              <Plus className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
-              ADD PENALTY
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="pixel-border">
-            <DialogHeader>
-              <DialogTitle>Create New Penalty</DialogTitle>
-            </DialogHeader>
-            <PenaltyForm isOpen={addPenaltyOpen} onOpenChange={setAddPenaltyOpen} editingPenalty={null} onSuccess={() => {
-              utils.penalty.list.invalidate();
-              setAddPenaltyOpen(false);
-            }} />
-          </DialogContent>
-        </Dialog>
-      </div>
+      <h1 className="text-2xl md:text-3xl font-bold pixel-text text-red-400 mb-4">⚠️ PENALTIES</h1>
+      
+      <Dialog open={addPenaltyOpen} onOpenChange={setAddPenaltyOpen}>
+        <DialogTrigger asChild>
+          <Button className="pixel-button w-full md:w-auto text-xs md:text-base py-2 md:py-2.5 mb-6">
+            <Plus className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+            ADD PENALTY
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="pixel-border">
+          <DialogHeader>
+            <DialogTitle>Create New Penalty</DialogTitle>
+          </DialogHeader>
+          <PenaltyForm isOpen={addPenaltyOpen} onOpenChange={setAddPenaltyOpen} editingPenalty={null} onSuccess={() => {
+            utils.penalty.list.invalidate();
+            setAddPenaltyOpen(false);
+          }} />
+        </DialogContent>
+      </Dialog>
 
       {/* Penalties Grid - Mobile optimized */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -275,7 +273,7 @@ function PenaltyForm({ editingPenalty, isOpen, onOpenChange, onSuccess }: { edit
             disabled={isSubmitting}
             className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm md:text-base px-2 sm:px-4"
           >
-            {isSubmitting ? (editingPenalty ? "Updating..." : "Creating...") : (editingPenalty ? "Update Penalty" : "Create Penalty")}
+            {isSubmitting ? (editingPenalty ? "Updating..." : "Creating...") : (editingPenalty ? "UPDATE" : "CREATE")}
           </Button>
           <Button
             type="button"
