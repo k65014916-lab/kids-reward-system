@@ -80,7 +80,7 @@ export default function ParentPanel() {
 
   return (
     <Layout>
-      <div className="flex flex-col h-screen overflow-hidden" style={{ height: '100vh' }}>
+      <div className="flex flex-col md:h-screen md:overflow-hidden" style={{ height: 'auto' }}>
         {/* Mobile Dropdown Menu */}
         <div className="md:hidden flex-shrink-0 bg-background border-b border-border p-3">
           <Select value={activeTab} onValueChange={setActiveTab}>

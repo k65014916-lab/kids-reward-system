@@ -1479,3 +1479,9 @@
 - [x] Remove overflow-y-auto from ProfileRouter main container
 - [x] Test natural page scrolling on mobile viewport
 - [x] Ensure desktop version remains unchanged
+
+## Fix Mobile Scrolling - Content Below Viewport Not Accessible
+- [x] Identify containers with height constraints (h-screen, flex-1, max-h-*)
+- [x] Remove or adjust height constraints on mobile to allow natural content flow
+- [x] Test scrolling on COINS page to ensure all content is accessible
+- [x] Verify desktop layout remains unchanged
