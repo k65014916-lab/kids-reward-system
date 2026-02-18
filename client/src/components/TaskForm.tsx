@@ -439,7 +439,7 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
             type="submit"
             form="task-form"
             disabled={isSubmitting}
-            className="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-bold"
+            className="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs sm:text-sm md:text-base px-2 sm:px-4"
           >
             {isSubmitting ? (editingTask ? "Updating..." : "Creating...") : (editingTask ? "Update Task" : "Create Task")}
           </Button>
@@ -447,7 +447,7 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="flex-1 border-cyan-500/30 text-cyan-300 hover:bg-cyan-900/20"
+            className="flex-1 border-cyan-500/30 text-cyan-300 hover:bg-cyan-900/20 text-xs sm:text-sm md:text-base px-2 sm:px-4"
           >
             Cancel
           </Button>

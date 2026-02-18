@@ -1485,3 +1485,8 @@
 - [x] Remove or adjust height constraints on mobile to allow natural content flow
 - [x] Test scrolling on COINS page to ensure all content is accessible
 - [x] Verify desktop layout remains unchanged
+
+## Fix Mobile Button Text Overflow
+- [x] Fix "CREATE REWARD" button text overflow on mobile
+- [x] Add responsive text sizing for dialog buttons
+- [x] Test all dialog buttons on mobile viewport

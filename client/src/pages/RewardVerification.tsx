@@ -219,10 +219,11 @@ export function RewardVerification() {
                       </p>
                     )}
 
-                    <div className="flex gap-2 pt-2">
+                    <div className="flex gap-2 mt-4">
                       <Button
                         size="sm"
-                        className="flex-1 bg-green-600 hover:bg-green-700"
+                        variant="default"
+                        className="flex-1 text-xs sm:text-sm px-2 sm:px-4"
                         onClick={() => approveMutation.mutate({ claimId: claim.id })}
                         disabled={approveMutation.isPending || rejectMutation.isPending}
                       >
@@ -232,7 +233,7 @@ export function RewardVerification() {
                       <Button
                         size="sm"
                         variant="destructive"
-                        className="flex-1"
+                        className="flex-1 text-xs sm:text-sm px-2 sm:px-4"
                         onClick={() => rejectMutation.mutate({ claimId: claim.id })}
                         disabled={approveMutation.isPending || rejectMutation.isPending}
                       >
@@ -297,7 +298,7 @@ export function RewardVerification() {
                     <div className="flex gap-2 pt-2">
                       <Button
                         size="sm"
-                        className="flex-1 bg-green-600 hover:bg-green-700"
+                        className="flex-1 bg-green-600 hover:bg-green-700 text-xs sm:text-sm px-2 sm:px-4"
                         onClick={() => verifyTaskMutation.mutate({ taskId: proof.taskId, approved: true })}
                         disabled={verifyTaskMutation.isPending}
                       >
@@ -307,7 +308,7 @@ export function RewardVerification() {
                       <Button
                         size="sm"
                         variant="destructive"
-                        className="flex-1"
+                        className="flex-1 text-xs sm:text-sm px-2 sm:px-4"
                         onClick={() => verifyTaskMutation.mutate({ taskId: proof.taskId, approved: false })}
                         disabled={verifyTaskMutation.isPending}
                       >

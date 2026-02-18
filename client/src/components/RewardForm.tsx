@@ -396,7 +396,7 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold"
+              className="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm md:text-base px-2 sm:px-4"
             >
               {isSubmitting ? (editingReward ? "Updating..." : "Creating...") : (editingReward ? "Update Reward" : "Create Reward")}
             </Button>
@@ -404,7 +404,7 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="flex-1 border-purple-500/30 text-purple-300 hover:bg-purple-900/20"
+              className="flex-1 border-purple-500/30 text-purple-300 hover:bg-purple-900/20 text-xs sm:text-sm md:text-base px-2 sm:px-4"
             >
               Cancel
             </Button>
