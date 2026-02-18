@@ -248,7 +248,7 @@ export function ParentTasksManagement() {
             + CREATE TASK
           </Button>
         </DialogTrigger>
-          <DialogContent className="pixel-border max-h-[90vh] overflow-y-auto">
+          <DialogContent className="pixel-border">
             <DialogHeader>
               <DialogTitle>Create New Task</DialogTitle>
             </DialogHeader>
@@ -481,7 +481,7 @@ export function ParentTasksManagement() {
 
       {/* Edit Task Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent className="pixel-border max-h-[90vh] overflow-y-auto">
+        <DialogContent className="pixel-border">
           <DialogHeader>
             <DialogTitle>Edit Task</DialogTitle>
           </DialogHeader>

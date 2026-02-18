@@ -1513,3 +1513,9 @@
 - [x] Revert flex-layout changes that broke form field visibility
 - [x] Use simpler overflow-y-auto approach without complex flex structure
 - [x] Ensure all form fields are visible and scrollable on mobile
+
+## Copy RewardForm Dialog Structure to Task Forms
+- [x] Read RewardForm dialog structure that works correctly
+- [x] Apply same DialogContent structure to ParentTasksManagement create dialog
+- [x] Apply same DialogContent structure to ParentTasksManagement edit dialog
+- [x] Test scrolling works like RewardForm
