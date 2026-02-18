@@ -1536,3 +1536,13 @@
 - [x] Change "CREATE PENALTY" button text to just "CREATE" to fit mobile screens
 - [x] Reorganize PenaltiesManagement layout: move ADD PENALTY button below the title instead of inline
 - [x] Test button text fits on mobile viewport
+
+## Implement Penalty Application Workflow
+- [x] Add "⚡ Apply" button to each penalty card in PenaltiesManagement
+- [x] Create Apply Penalty dialog with child selection dropdown
+- [x] Add adjustable coin cost field in Apply Penalty dialog (pre-filled with penalty's default cost)
+- [x] Implement applyPenalty tRPC mutation to deduct coins and create penalty history
+- [x] Add penalty event to activityLog when penalty is applied
+- [x] Create Penalty History section in ChildPanel
+- [x] Display penalty history with date, penalty name, and coin deduction amount
+- [ ] Test complete penalty workflow: create penalty → apply to child → verify coins deducted → check history in child profile → verify log entry

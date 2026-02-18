@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +20,8 @@ export function PenaltiesManagement() {
   const [addPenaltyOpen, setAddPenaltyOpen] = useState(false);
   const [editPenaltyOpen, setEditPenaltyOpen] = useState(false);
   const [editingPenalty, setEditingPenalty] = useState<any>(null);
+  const [applyPenaltyOpen, setApplyPenaltyOpen] = useState(false);
+  const [selectedPenalty, setSelectedPenalty] = useState<any>(null);
 
   const deleteMutation = trpc.penalty.delete.useMutation({
     onSuccess: () => {
@@ -40,6 +42,11 @@ export function PenaltiesManagement() {
   const handleEdit = (penalty: any) => {
     setEditingPenalty(penalty);
     setEditPenaltyOpen(true);
+  };
+
+  const handleApplyPenalty = (penalty: any) => {
+    setSelectedPenalty(penalty);
+    setApplyPenaltyOpen(true);
   };
 
   return (
@@ -100,7 +107,7 @@ export function PenaltiesManagement() {
               <p className="text-gray-400 text-xs md:text-sm mb-3">{penalty.description}</p>
             )}
 
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-1 text-red-400 font-bold">
                 <span className="text-lg md:text-xl">🪙</span>
                 <span className="text-sm md:text-base">-{penalty.coinCost}</span>
@@ -109,6 +116,12 @@ export function PenaltiesManagement() {
                 <span className="text-xs text-yellow-400 pixel-text">VARIABLE</span>
               )}
             </div>
+            <Button
+              className="w-full pixel-button bg-red-600 hover:bg-red-700 text-xs md:text-sm"
+              onClick={() => handleApplyPenalty(penalty)}
+            >
+              ⚡ APPLY PENALTY
+            </Button>
           </div>
         ))}
 
@@ -136,6 +149,27 @@ export function PenaltiesManagement() {
                 utils.penalty.list.invalidate();
                 setEditPenaltyOpen(false);
                 setEditingPenalty(null);
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Apply Penalty Dialog */}
+      <Dialog open={applyPenaltyOpen} onOpenChange={setApplyPenaltyOpen}>
+        <DialogContent className="pixel-border">
+          <DialogHeader>
+            <DialogTitle>⚡ Apply Penalty</DialogTitle>
+          </DialogHeader>
+          {selectedPenalty && (
+            <ApplyPenaltyForm
+              penalty={selectedPenalty}
+              isOpen={applyPenaltyOpen}
+              onOpenChange={setApplyPenaltyOpen}
+              onSuccess={() => {
+                utils.penalty.list.invalidate();
+                setApplyPenaltyOpen(false);
+                setSelectedPenalty(null);
               }}
             />
           )}
@@ -274,6 +308,140 @@ function PenaltyForm({ editingPenalty, isOpen, onOpenChange, onSuccess }: { edit
             className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm md:text-base px-2 sm:px-4"
           >
             {isSubmitting ? (editingPenalty ? "Updating..." : "Creating...") : (editingPenalty ? "UPDATE" : "CREATE")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            className="flex-1 border-purple-500/30 text-purple-300 hover:bg-purple-900/20 text-xs sm:text-sm md:text-base px-2 sm:px-4"
+          >
+            Cancel
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+// Apply Penalty Form Component
+function ApplyPenaltyForm({ penalty, isOpen, onOpenChange, onSuccess }: { penalty: any; isOpen: boolean; onOpenChange: (open: boolean) => void; onSuccess?: () => void }) {
+  const { data: children = [] } = trpc.child.list.useQuery();
+  const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
+  const [coinAmount, setCoinAmount] = useState(penalty.coinCost);
+  const [comment, setComment] = useState("");
+
+  const issueMutation = trpc.penalty.issuePenalty.useMutation({
+    onSuccess: () => {
+      toast.success("Penalty applied successfully");
+      onSuccess?.();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to apply penalty");
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedChildId) {
+      toast.error("Please select a child");
+      return;
+    }
+    issueMutation.mutate({
+      penaltyId: penalty.id,
+      childId: selectedChildId,
+      coinAmount,
+      comment: comment || undefined,
+    });
+  };
+
+  // Reset form when dialog opens
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedChildId(null);
+      setCoinAmount(penalty.coinCost);
+      setComment("");
+    }
+  }, [isOpen, penalty.coinCost]);
+
+  return (
+    <div className="space-y-4">
+      <div className="p-4 bg-red-900/20 border border-red-500/30 rounded pixel-border">
+        <div className="flex items-center gap-2 mb-2">
+          <span className="text-2xl">{penalty.emoji}</span>
+          <h3 className="font-bold text-white">{penalty.name}</h3>
+        </div>
+        {penalty.description && (
+          <p className="text-sm text-gray-400">{penalty.description}</p>
+        )}
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Child Selection */}
+        <div>
+          <Label htmlFor="child" className="text-purple-300 font-semibold">
+            Select Child *
+          </Label>
+          <select
+            id="child"
+            value={selectedChildId || ""}
+            onChange={(e) => setSelectedChildId(Number(e.target.value))}
+            required
+            className="mt-2 w-full bg-slate-800/50 border border-purple-500/30 text-white rounded p-2"
+          >
+            <option value="">Choose a child...</option>
+            {children.map((child: any) => (
+              <option key={child.id} value={child.id}>
+                {child.name} (🪙 {child.coinBalance || 0} coins)
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Coin Amount */}
+        <div>
+          <Label htmlFor="coinAmount" className="text-purple-300 font-semibold">
+            Coin Deduction *
+          </Label>
+          <Input
+            id="coinAmount"
+            type="number"
+            min="1"
+            value={coinAmount}
+            onChange={(e) => setCoinAmount(Number(e.target.value))}
+            required
+            className="mt-2 bg-slate-800/50 border-purple-500/30 text-white"
+            disabled={!penalty.isVariable}
+          />
+          {!penalty.isVariable && (
+            <p className="text-xs text-gray-400 mt-1">Fixed cost - cannot be adjusted</p>
+          )}
+          {penalty.isVariable && (
+            <p className="text-xs text-yellow-400 mt-1">Variable cost - you can adjust the amount</p>
+          )}
+        </div>
+
+        {/* Comment */}
+        <div>
+          <Label htmlFor="comment" className="text-purple-300 font-semibold">
+            Comment (optional)
+          </Label>
+          <Textarea
+            id="comment"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            className="mt-2 bg-slate-800/50 border-purple-500/30 text-white placeholder:text-gray-500 h-20"
+            placeholder="Add a note about this penalty..."
+          />
+        </div>
+
+        {/* Submit Buttons */}
+        <div className="flex gap-2 pt-4">
+          <Button
+            type="submit"
+            disabled={issueMutation.isPending}
+            className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm md:text-base px-2 sm:px-4"
+          >
+            {issueMutation.isPending ? "Applying..." : "⚡ APPLY"}
           </Button>
           <Button
             type="button"

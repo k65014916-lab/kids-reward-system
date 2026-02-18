@@ -1717,7 +1717,7 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    applyPenalty: protectedProcedure
+    issuePenalty: protectedProcedure
       .input(z.object({
         penaltyId: z.number(),
         childId: z.number(),
