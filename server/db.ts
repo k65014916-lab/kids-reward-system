@@ -1735,3 +1735,41 @@ export async function getPenaltyHistoryByChild(childId: number) {
   if (!db) return [];
   return db.select().from(penaltyHistory).where(eq(penaltyHistory.childId, childId)).orderBy(desc(penaltyHistory.createdAt));
 }
+
+export async function getPenalties() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(penalties).where(eq(penalties.isActive, true));
+}
+
+export async function createPenalty(data: InsertPenalty) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  const [result] = await db.insert(penalties).values(data);
+  return { id: result.insertId, ...data };
+}
+
+export async function updatePenalty(id: number, data: Partial<InsertPenalty>) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  await db.update(penalties).set(data).where(eq(penalties.id, id));
+}
+
+export async function deletePenalty(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  await db.update(penalties).set({ isActive: false }).where(eq(penalties.id, id));
+}
+
+export async function createPenaltyHistory(data: InsertPenaltyHistory) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  const [result] = await db.insert(penaltyHistory).values(data);
+  return { id: result.insertId, ...data };
+}
+
+export async function getPenaltyHistoryByParent(parentId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(penaltyHistory).where(eq(penaltyHistory.parentId, parentId)).orderBy(desc(penaltyHistory.createdAt));
+}

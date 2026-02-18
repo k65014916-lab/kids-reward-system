@@ -1519,3 +1519,14 @@
 - [x] Apply same DialogContent structure to ParentTasksManagement create dialog
 - [x] Apply same DialogContent structure to ParentTasksManagement edit dialog
 - [x] Test scrolling works like RewardForm
+
+## Add Penalties/Fines Feature for Parents
+- [x] Create penalties table in database schema (id, childId, title, description, coinCost, createdAt, etc.)
+- [x] Add tRPC procedures for penalties (create, list, update, delete, apply)
+- [x] Create PenaltiesManagement page component for parents
+- [x] Add Penalties tab to ParentPanel navigation
+- [x] Implement penalty creation form (similar to rewards)
+- [x] Implement penalty editing functionality
+- [x] Implement penalty deletion with confirmation
+- [ ] Add "Apply Penalty" action to deduct coins from child
+- [ ] Test penalties workflow end-to-end

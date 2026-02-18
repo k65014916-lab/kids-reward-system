@@ -1659,6 +1659,64 @@ export const appRouter = router({
         return await db.getPenaltyHistoryByChild(input.childId);
       }),
 
+    create: protectedProcedure
+      .input(z.object({
+        name: z.string(),
+        description: z.string().optional(),
+        coinCost: z.number(),
+        isVariable: z.boolean().optional(),
+        emoji: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
+        
+        const penalty = await db.createPenalty({
+          name: input.name,
+          description: input.description,
+          coinCost: input.coinCost,
+          isVariable: input.isVariable || false,
+          emoji: input.emoji || '⚠️',
+          isActive: true,
+        });
+        
+        return penalty;
+      }),
+
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string(),
+        description: z.string().optional(),
+        coinCost: z.number(),
+        isVariable: z.boolean().optional(),
+        emoji: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
+        
+        await db.updatePenalty(input.id, {
+          name: input.name,
+          description: input.description,
+          coinCost: input.coinCost,
+          isVariable: input.isVariable,
+          emoji: input.emoji,
+        });
+        
+        return { success: true };
+      }),
+
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
+        
+        await db.deletePenalty(input.id);
+        return { success: true };
+      }),
+
     applyPenalty: protectedProcedure
       .input(z.object({
         penaltyId: z.number(),
