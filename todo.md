@@ -1508,3 +1508,8 @@
 - [x] Add overflow-y-auto to task creation DialogContent
 - [x] Ensure all form fields and buttons are accessible on mobile
 - [x] Test scrolling to bottom of form on mobile viewport
+
+## Fix Task Form Visibility Bug
+- [x] Revert flex-layout changes that broke form field visibility
+- [x] Use simpler overflow-y-auto approach without complex flex structure
+- [x] Ensure all form fields are visible and scrollable on mobile
