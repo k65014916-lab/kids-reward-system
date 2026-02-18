@@ -186,17 +186,6 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-row items-center justify-between mb-4">
-        <h2 className="text-2xl font-bold text-purple-300">
-          {editingReward ? "Edit Reward" : "Create New Reward"}
-        </h2>
-        <DialogClose asChild>
-          <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
-            <X size={20} />
-          </Button>
-        </DialogClose>
-      </div>
-
       <form onSubmit={handleSubmit} className="space-y-4">
           {/* Child Selection */}
           <div>

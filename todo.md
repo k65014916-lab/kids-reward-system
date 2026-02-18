@@ -1490,3 +1490,7 @@
 - [x] Fix "CREATE REWARD" button text overflow on mobile
 - [x] Add responsive text sizing for dialog buttons
 - [x] Test all dialog buttons on mobile viewport
+
+## Fix Duplicate Title in Reward Form
+- [x] Remove duplicate "CREATE NEW REWARD" title from RewardForm
+- [x] Keep only DialogTitle, remove redundant h2 header
