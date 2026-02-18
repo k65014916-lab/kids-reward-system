@@ -80,7 +80,7 @@ export default function ChildPanel() {
         </div>
 
         {/* Content - Scrollable */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 md:overflow-y-auto">
           <div className="space-y-6 p-4 md:p-8">
             {activeTab === "dashboard" && <ChildDashboard />}
             {activeTab === "penalties" && <ChildPenalties />}

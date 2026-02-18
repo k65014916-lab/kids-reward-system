@@ -1471,3 +1471,11 @@
 - [x] Adjust achievement cards grid spacing for mobile
 - [x] Reduce font sizes for mobile screens
 - [x] Test on mobile viewport (375px width)
+
+## Fix Double Scroll Issue on Mobile
+- [x] Identify components with overflow-y-auto causing double scroll
+- [x] Remove overflow-y-auto from ParentPanel main container
+- [x] Remove overflow-y-auto from ChildPanel main container
+- [x] Remove overflow-y-auto from ProfileRouter main container
+- [x] Test natural page scrolling on mobile viewport
+- [x] Ensure desktop version remains unchanged

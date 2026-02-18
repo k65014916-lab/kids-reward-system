@@ -97,7 +97,7 @@ export default function ProfileRouter() {
           </div>
 
           {/* Content - Scrollable with TabsContent */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 md:overflow-y-auto">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsContent value="dashboard" className="space-y-6 p-4 md:p-8 m-0">
                 <ParentDashboard />
