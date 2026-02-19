@@ -1545,4 +1545,11 @@
 - [x] Add penalty event to activityLog when penalty is applied
 - [x] Create Penalty History section in ChildPanel
 - [x] Display penalty history with date, penalty name, and coin deduction amount
-- [ ] Test complete penalty workflow: create penalty → apply to child → verify coins deducted → check history in child profile → verify log entry
+- [x] Test complete penalty workflow: create penalty → apply to child → verify coins deducted → check history in child profile → verify log entry
+
+## Optimize Reward Claim Dialog for Mobile
+- [x] Change "CONFIRM CLAIM" button text to just "CLAIM" to prevent overlap with price
+- [x] Add max-height and overflow-y-auto to reward description to prevent excessive scrolling
+- [x] Improve button layout - ensure CLAIM and CANCEL buttons don't overlap
+- [x] Add responsive text sizing for dialog title and description on mobile
+- [x] Test reward claim dialog on mobile viewport

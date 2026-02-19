@@ -239,13 +239,13 @@ export default function RewardStore() {
       <Dialog open={!!selectedReward} onOpenChange={() => setSelectedReward(null)}>
         <DialogContent className="pixel-border bg-card max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-primary">Confirm Claim</DialogTitle>
+            <DialogTitle className="text-primary text-base md:text-lg">Confirm Claim</DialogTitle>
           </DialogHeader>
           {selectedReward && (
             <div className="space-y-4 py-4">
               <div className="text-center">
                 <h3 className="text-lg font-bold text-foreground">{selectedReward.title}</h3>
-                <p className="text-sm text-muted-foreground mt-2">{selectedReward.description}</p>
+                <p className="text-xs md:text-sm text-muted-foreground mt-2 max-h-32 md:max-h-48 overflow-y-auto">{selectedReward.description}</p>
               </div>
               {selectedReward.imageUrl && (
                 <div className="aspect-video bg-muted rounded overflow-hidden">
@@ -267,16 +267,17 @@ export default function RewardStore() {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setSelectedReward(null)}>
+            <Button variant="outline" onClick={() => setSelectedReward(null)} className="text-xs md:text-sm px-2 md:px-4">
               Cancel
             </Button>
             <Button
               variant="default"
               onClick={handleClaim}
               disabled={claimMutation.isPending || !firstChild || !selectedReward || firstChild.coinBalance < selectedReward.coinPrice}
+              className="text-xs md:text-sm px-2 md:px-4"
             >
               <Check className="w-4 h-4 mr-2" />
-              {claimMutation.isPending ? "Claiming..." : "Confirm Claim"}
+              <span className="text-xs md:text-sm">{claimMutation.isPending ? "Claiming..." : "Claim"}</span>
             </Button>
           </DialogFooter>
         </DialogContent>
