@@ -845,30 +845,16 @@ export const appRouter = router({
             }
           }
           
-          await db.updateTask(input.taskId, { status: 'verified' });
-          
           // Update proof status to approved
           await db.updateTaskProofStatus(input.taskId, 'approved');
           
-          // Auto-republish if recurring task
+          // Handle recurring tasks: reset to available instead of creating duplicate
           if (task.isRecurring) {
-            await db.createTask({
-              parentId: task.parentId,
-              childId: task.childId,
-              title: task.title,
-              description: task.description,
-              coinReward: task.coinReward,
-              type: task.type,
-              imageUrl: task.imageUrl,
-              audioUrl: task.audioUrl,
-              taskLink: task.taskLink,
-              customSoundUrl: task.customSoundUrl,
-              isHot: task.isHot,
-              isTemporary: task.isTemporary,
-              isRecurring: true, // Keep recurring flag
-              published: true,
-              status: 'available',
-            });
+            // Reset task to available status for next iteration
+            await db.updateTask(input.taskId, { status: 'available' });
+          } else {
+            // Non-recurring tasks are marked as verified
+            await db.updateTask(input.taskId, { status: 'verified' });
           }
         } else {
           // Deduct rating points

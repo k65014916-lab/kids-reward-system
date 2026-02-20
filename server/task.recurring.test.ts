@@ -119,4 +119,88 @@ describe('Recurring Tasks Feature', () => {
     const fetchedTask = await db.getTaskById(task.id);
     expect(fetchedTask?.isRecurring).toBe(true);
   });
+
+  it('should reset recurring task to available after approval (no duplicates)', async () => {
+    const ctx: Context = {
+      user: { id: testUserId.toString(), openId: testUserId.toString(), name: 'Test Parent', email: 'test@example.com' },
+    };
+    const caller = appRouter.createCaller(ctx);
+
+    // Create recurring task
+    const task = await caller.task.create({
+      title: 'Reset Test Recurring',
+      description: 'Should reset to available',
+      coinReward: 100,
+      childId: testChildId,
+      isRecurring: true,
+    });
+
+    // Publish the task
+    await caller.task.publish({ id: task.id, childId: testChildId });
+
+    // Submit proof
+    await caller.task.submitProof({
+      taskId: task.id,
+      childId: testChildId,
+      comment: 'Test proof',
+    });
+
+    // Get task count before verification
+    const tasksBefore = await db.getTasksByChild(testChildId);
+    const countBefore = tasksBefore.length;
+
+    // Parent verifies (approves) the task
+    await caller.task.verify({
+      taskId: task.id,
+      approved: true,
+    });
+
+    // Get task count after verification
+    const tasksAfter = await db.getTasksByChild(testChildId);
+    const countAfter = tasksAfter.length;
+
+    // Should NOT create new task (count stays same)
+    expect(countAfter).toBe(countBefore);
+
+    // Original task should be reset to available
+    const resetTask = await db.getTaskById(task.id);
+    expect(resetTask?.status).toBe('available');
+    expect(resetTask?.isRecurring).toBe(true);
+  });
+
+  it('should mark non-recurring task as verified after approval', async () => {
+    const ctx: Context = {
+      user: { id: testUserId.toString(), openId: testUserId.toString(), name: 'Test Parent', email: 'test@example.com' },
+    };
+    const caller = appRouter.createCaller(ctx);
+
+    // Create non-recurring task
+    const task = await caller.task.create({
+      title: 'One-Time Task',
+      description: 'Should be marked verified',
+      coinReward: 75,
+      childId: testChildId,
+      isRecurring: false,
+    });
+
+    // Publish the task
+    await caller.task.publish({ id: task.id, childId: testChildId });
+
+    // Submit proof
+    await caller.task.submitProof({
+      taskId: task.id,
+      childId: testChildId,
+      comment: 'Test proof',
+    });
+
+    // Parent verifies (approves) the task
+    await caller.task.verify({
+      taskId: task.id,
+      approved: true,
+    });
+
+    // Task should be marked as verified (not available)
+    const completedTask = await db.getTaskById(task.id);
+    expect(completedTask?.status).toBe('verified');
+  });
 });

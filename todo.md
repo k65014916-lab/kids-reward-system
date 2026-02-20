@@ -1686,3 +1686,8 @@
 - [x] Update task.create procedure to accept isRecurring parameter
 - [x] Implement auto-republish logic in task.verify procedure
 - [x] Write vitest tests for recurring tasks feature
+
+## Bug: Recurring Tasks Create Duplicates
+- [x] Change recurring task logic to reset original task instead of creating new one
+- [x] When parent approves recurring task, reset status to 'available' and clear proof data
+- [x] Update vitest tests to verify no duplicates are created
