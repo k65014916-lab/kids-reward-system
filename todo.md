@@ -1612,3 +1612,6 @@
 - [x] Add error handling for ROM loading failures
 - [x] Add 30-second timeout for loading state
 - [x] Fix mobile detection (iPhone/iPad/iPod/Android)
+- [x] Fixed field name mismatch (fileUrl → romUrl)
+- [x] Tested with Ultimate Mortal Kombat 3 - works perfectly
+- [x] Nostalgist successfully loads ROM from S3 CDN URL

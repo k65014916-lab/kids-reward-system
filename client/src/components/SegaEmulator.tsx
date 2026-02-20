@@ -17,6 +17,7 @@ interface SegaEmulatorProps {
 }
 
 export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulatorProps) {
+  console.log('[SegaEmulator] Component rendered with:', { romUrl, romId, sessionId });
   const [isLandscape, setIsLandscape] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -349,7 +350,7 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
       toast.success(`Game session purchased! ${durationMinutes} minutes of playtime.`);
       // Launch game with session
       if (selectedRom) {
-        onPlay(selectedRom.fileUrl, selectedRom.id);
+        onPlay(selectedRom.romUrl, selectedRom.id);
       }
     },
     onError: (error) => {
@@ -362,12 +363,15 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
   };
 
   const handleRomSelect = (rom: any) => {
+    console.log('[SegaBanner] ROM selected:', rom);
+    console.log('[SegaBanner] ROM romUrl:', rom.romUrl);
     setSelectedRom(rom);
     // Parents can play directly without purchase
     if (isParent) {
       setShowGameLibrary(false);
       toast.success(`Launching ${rom.title}...`);
-      onPlay(rom.fileUrl, rom.id);
+      console.log('[SegaBanner] Calling onPlay with:', rom.romUrl, rom.id);
+      onPlay(rom.romUrl, rom.id);
     } else {
       setShowPurchaseDialog(true);
     }
