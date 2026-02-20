@@ -63,18 +63,25 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
           await startSessionMutation.mutateAsync({ sessionId });
         }
         
+        // Encode only the filename part of the URL to handle spaces and special characters
+        const urlParts = romUrl.split('/');
+        const filename = urlParts[urlParts.length - 1];
+        const encodedFilename = encodeURIComponent(decodeURIComponent(filename));
+        const encodedRomUrl = [...urlParts.slice(0, -1), encodedFilename].join('/');
         console.log('[SegaEmulator] Loading ROM:', romUrl);
+        console.log('[SegaEmulator] Encoded ROM URL:', encodedRomUrl);
         const { Nostalgist } = await import('nostalgist');
         
         console.log('[SegaEmulator] Launching Nostalgist...');
         const nostalgist = await Nostalgist.launch({
           core: 'genesis_plus_gx',
-          rom: romUrl,
+          rom: encodedRomUrl,
           element: canvasRef.current!,
         });
         
         console.log('[SegaEmulator] Emulator launched successfully');
         emulatorRef.current = nostalgist;
+        // Remove loading state immediately - game is playable
         setIsLoading(false);
       } catch (err: any) {
         console.error('[SegaEmulator] Error:', err);
@@ -85,25 +92,12 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
       }
     };
 
-    // Add timeout to prevent infinite loading
-    const timeoutId = setTimeout(() => {
-      if (isLoading) {
-        console.error('[SegaEmulator] Loading timeout');
-        setError('Loading timeout - please try again');
-        setIsLoading(false);
-        toast.error('Game loading timed out');
-      }
-    }, 30000); // 30 second timeout
-
     loadEmulator();
 
     return () => {
-      clearTimeout(timeoutId);
       if (emulatorRef.current) {
-        emulatorRef.current.exit?.();
-      }
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
+        emulatorRef.current.exit();
+        emulatorRef.current = null;
       }
     };
   }, [romUrl, sessionId]);

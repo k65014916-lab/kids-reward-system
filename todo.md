@@ -1615,3 +1615,11 @@
 - [x] Fixed field name mismatch (fileUrl → romUrl)
 - [x] Tested with Ultimate Mortal Kombat 3 - works perfectly
 - [x] Nostalgist successfully loads ROM from S3 CDN URL
+
+
+## SEGA ROM Loading Error - "Failed to load response"
+- [x] Check ROM URL format in database - found spaces in filenames
+- [x] Fixed URL encoding - encode only filename part, not full URL
+- [x] Removed 30-second loading timeout (Nostalgist doesn't signal completion)
+- [x] Tested with Aladdin (Russian version) - loads successfully
+- [x] Game reaches main menu and is playable
