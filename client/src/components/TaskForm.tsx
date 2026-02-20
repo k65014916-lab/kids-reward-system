@@ -40,6 +40,7 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
   const [isHot, setIsHot] = useState(false);
   const [isTemporary, setIsTemporary] = useState(false);
   const [durationMinutes, setDurationMinutes] = useState<string>("60");
+  const [isRecurring, setIsRecurring] = useState(false);
 
   // Fetch all children
   const { data: childrenList = [] } = trpc.child.list.useQuery();
@@ -56,6 +57,7 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
       setIsHot(editingTask.isHot || false);
       setIsTemporary(editingTask.isTemporary || false);
       setDurationMinutes(editingTask.durationMinutes?.toString() || "60");
+      setIsRecurring(editingTask.isRecurring || false);
     } else {
       // Reset form for create mode
       setImageUrl("");
@@ -67,6 +69,7 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
       setIsHot(false);
       setIsTemporary(false);
       setDurationMinutes("60");
+      setIsRecurring(false);
     }
   }, [editingTask, isOpen]);
 
@@ -177,6 +180,7 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
       isHot: isHot,
       isTemporary: isTemporary,
       durationMinutes: isTemporary ? parseInt(durationMinutes) : undefined,
+      isRecurring: isRecurring,
     };
 
     if (editingTask) {
@@ -294,6 +298,20 @@ export function TaskForm({ editingTask, isOpen, onOpenChange, onSuccess }: TaskF
             />
             <Label htmlFor="isTemporary" className="cursor-pointer text-cyan-300 font-semibold">
               ⏱️ Temporary Task (Limited Time)
+            </Label>
+          </div>
+
+          {/* Recurring Task Checkbox */}
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="isRecurring"
+              checked={isRecurring}
+              onChange={(e) => setIsRecurring(e.target.checked)}
+              className="w-4 h-4 cursor-pointer accent-cyan-500"
+            />
+            <Label htmlFor="isRecurring" className="cursor-pointer text-cyan-300 font-semibold">
+              🔄 Повторяющееся задание (Auto-republish after approval)
             </Label>
           </div>
 

@@ -45,6 +45,7 @@ export function ParentTasksManagement() {
   const [audioFileName, setAudioFileName] = useState("");
   const [isTemporary, setIsTemporary] = useState(false);
   const [durationMinutes, setDurationMinutes] = useState("60");
+  const [isRecurring, setIsRecurring] = useState(false);
 
   // Form state for edit
   const [editTitle, setEditTitle] = useState("");
@@ -75,6 +76,7 @@ export function ParentTasksManagement() {
       setAudioFileName("");
       setIsTemporary(false);
       setDurationMinutes("60");
+      setIsRecurring(false);
       utils.task.list.invalidate();
     },
     onError: (error: any) => toast.error(error.message),
@@ -149,6 +151,7 @@ export function ParentTasksManagement() {
       customSoundUrl: audioUrl || undefined,
       isTemporary,
       durationMinutes: isTemporary ? parseInt(durationMinutes) : undefined,
+      isRecurring,
     });
   };
 
@@ -351,6 +354,16 @@ export function ParentTasksManagement() {
                   </Select>
                 </div>
               )}
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="isRecurring"
+                  checked={isRecurring}
+                  onChange={(e) => setIsRecurring(e.target.checked)}
+                />
+                <Label htmlFor="isRecurring" className="cursor-pointer">🔄 Повторяющееся задание (Auto-republish after approval)</Label>
+              </div>
 
               <div>
                 <Label htmlFor="image">📸 Task Image (optional)</Label>

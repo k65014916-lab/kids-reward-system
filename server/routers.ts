@@ -576,6 +576,7 @@ export const appRouter = router({
         customSoundUrl: z.string().optional(),
         isTemporary: z.boolean().optional(),
         durationMinutes: z.number().min(1).optional(),
+        isRecurring: z.boolean().optional(),
       }))
       .mutation(async ({ input, ctx }) => {
         const parent = await db.getParentByUserId(ctx.user.id);
@@ -605,6 +606,7 @@ export const appRouter = router({
           customSoundUrl: input.customSoundUrl,
           published: false,
           isTemporary: input.isTemporary || false,
+          isRecurring: input.isRecurring || false,
           expiresAt,
         });
       }),
@@ -653,6 +655,7 @@ export const appRouter = router({
         isReposting: z.boolean().optional(),
         isTemporary: z.boolean().optional(),
         durationMinutes: z.number().min(1).optional(),
+        isRecurring: z.boolean().optional(),
       }))
       .mutation(async ({ input, ctx }) => {
         if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
@@ -846,6 +849,27 @@ export const appRouter = router({
           
           // Update proof status to approved
           await db.updateTaskProofStatus(input.taskId, 'approved');
+          
+          // Auto-republish if recurring task
+          if (task.isRecurring) {
+            await db.createTask({
+              parentId: task.parentId,
+              childId: task.childId,
+              title: task.title,
+              description: task.description,
+              coinReward: task.coinReward,
+              type: task.type,
+              imageUrl: task.imageUrl,
+              audioUrl: task.audioUrl,
+              taskLink: task.taskLink,
+              customSoundUrl: task.customSoundUrl,
+              isHot: task.isHot,
+              isTemporary: task.isTemporary,
+              isRecurring: true, // Keep recurring flag
+              published: true,
+              status: 'available',
+            });
+          }
         } else {
           // Deduct rating points
           const child = await db.getChildById(task.childId!);

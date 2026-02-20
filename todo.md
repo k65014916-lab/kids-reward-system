@@ -1670,3 +1670,19 @@
 - [x] Swap key mappings: A ↔ C and Y ↔ X
 - [x] Final mapping: A=A key, B=Z key, C=X key, X=Q key, Y=S key, Z=W key
 - [ ] Awaiting user testing with Mortal Kombat 3
+
+## Recurring Tasks Feature
+- [ ] Add isRecurring field to tasks table in database schema
+- [ ] Generate and apply migration SQL for isRecurring field
+- [ ] Add "Повторяющееся задание" checkbox to task creation form in ParentPanel
+- [ ] Update task creation procedure to save isRecurring flag
+- [ ] Implement auto-republish logic in verifyTask procedure (duplicate task on approval if isRecurring=true)
+- [ ] Test recurring task workflow (create, complete, approve, verify republication)
+- [ ] Save checkpoint after testing
+
+## Recurring Tasks Feature
+- [x] Add isRecurring field to tasks table schema
+- [x] Update task creation form to include isRecurring checkbox
+- [x] Update task.create procedure to accept isRecurring parameter
+- [x] Implement auto-republish logic in task.verify procedure
+- [x] Write vitest tests for recurring tasks feature

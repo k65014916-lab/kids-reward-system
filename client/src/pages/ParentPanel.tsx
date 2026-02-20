@@ -296,6 +296,7 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
   const [soundFile, setSoundFile] = useState<File | null>(null);
   const [isTemporary, setIsTemporary] = useState(false);
   const [durationMinutes, setDurationMinutes] = useState("60");
+  const [isRecurring, setIsRecurring] = useState(false);
 
   const { data: children } = trpc.child.list.useQuery();
   const utils = trpc.useUtils();
@@ -314,6 +315,7 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
       setSoundFile(null);
       setIsTemporary(false);
       setDurationMinutes("60");
+      setIsRecurring(false);
       utils.task.list.invalidate();
       onSuccess();
     },
@@ -358,6 +360,7 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
       customSoundUrl: finalSoundUrl,
       isTemporary,
       durationMinutes: isTemporary ? parseInt(durationMinutes) : undefined,
+      isRecurring,
     });
   };
 
@@ -433,6 +436,15 @@ function TaskForm({ onSuccess, initialChildId = 0, initialQuickTask }: { onSucce
           </Select>
         </div>
       )}
+      <div className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          id="isRecurring"
+          checked={isRecurring}
+          onChange={(e) => setIsRecurring(e.target.checked)}
+        />
+        <Label htmlFor="isRecurring" className="cursor-pointer">🔄 Повторяющееся задание (Auto-republish)</Label>
+      </div>
       <div className="flex items-center gap-2">
         <input
           type="checkbox"
