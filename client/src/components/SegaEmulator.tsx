@@ -30,7 +30,13 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
 
   useEffect(() => {
     const checkOrientation = () => {
-      setIsLandscape(window.innerWidth > window.innerHeight);
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      if (isMobile) {
+        setIsLandscape(window.innerWidth > window.innerHeight);
+      } else {
+        // Desktop always considered landscape
+        setIsLandscape(true);
+      }
     };
     
     checkOrientation();
@@ -44,7 +50,7 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
   }, []);
 
   useEffect(() => {
-    if (!romUrl || !isLandscape) return;
+    if (!romUrl) return;
 
     const loadEmulator = async () => {
       try {
@@ -56,27 +62,42 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
           await startSessionMutation.mutateAsync({ sessionId });
         }
         
+        console.log('[SegaEmulator] Loading ROM:', romUrl);
         const { Nostalgist } = await import('nostalgist');
         
+        console.log('[SegaEmulator] Launching Nostalgist...');
         const nostalgist = await Nostalgist.launch({
           core: 'genesis_plus_gx',
           rom: romUrl,
           element: canvasRef.current!,
         });
         
+        console.log('[SegaEmulator] Emulator launched successfully');
         emulatorRef.current = nostalgist;
         setIsLoading(false);
-      } catch (err) {
-        console.error('Emulator error:', err);
-        setError('Failed to load emulator');
+      } catch (err: any) {
+        console.error('[SegaEmulator] Error:', err);
+        const errorMsg = err?.message || 'Failed to load emulator';
+        setError(errorMsg);
         setIsLoading(false);
-        toast.error('Failed to load game');
+        toast.error(`Failed to load game: ${errorMsg}`);
       }
     };
+
+    // Add timeout to prevent infinite loading
+    const timeoutId = setTimeout(() => {
+      if (isLoading) {
+        console.error('[SegaEmulator] Loading timeout');
+        setError('Loading timeout - please try again');
+        setIsLoading(false);
+        toast.error('Game loading timed out');
+      }
+    }, 30000); // 30 second timeout
 
     loadEmulator();
 
     return () => {
+      clearTimeout(timeoutId);
       if (emulatorRef.current) {
         emulatorRef.current.exit?.();
       }
@@ -84,7 +105,7 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
         clearInterval(timerRef.current);
       }
     };
-  }, [romUrl, isLandscape, sessionId]);
+  }, [romUrl, sessionId]);
 
   // Timer for game session
   useEffect(() => {
