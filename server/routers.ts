@@ -1783,6 +1783,55 @@ export const appRouter = router({
       return await db.getSegaRomsByParent(parent.id);
     }),
 
+    // Upload ROM file to S3
+    uploadRomFile: protectedProcedure
+      .input(z.object({
+        fileName: z.string(),
+        fileData: z.string(), // base64 encoded
+        fileType: z.string(),
+      }))
+      .mutation(async ({ input, ctx }) => {        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
+        
+        // Decode base64 to buffer
+        const buffer = Buffer.from(input.fileData, 'base64');
+        
+        // Generate unique filename
+        const timestamp = Date.now();
+        const randomSuffix = Math.random().toString(36).substring(7);
+        const fileKey = `sega-roms/${parent.id}/${timestamp}-${randomSuffix}-${input.fileName}`;
+        
+        // Upload to S3
+        const { url } = await storagePut(fileKey, buffer, input.fileType);
+        
+        return { url, key: fileKey };
+      }),
+
+    // Upload cover image to S3
+    uploadCoverImage: protectedProcedure
+      .input(z.object({
+        fileName: z.string(),
+        fileData: z.string(), // base64 encoded
+        fileType: z.string(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
+        
+        // Decode base64 to buffer
+        const buffer = Buffer.from(input.fileData, 'base64');
+        
+        // Generate unique filename
+        const timestamp = Date.now();
+        const randomSuffix = Math.random().toString(36).substring(7);
+        const fileKey = `sega-covers/${parent.id}/${timestamp}-${randomSuffix}-${input.fileName}`;
+        
+        // Upload to S3
+        const { url } = await storagePut(fileKey, buffer, input.fileType);
+        
+        return { url, key: fileKey };
+      }),
+
     // Create ROM (parents only)
     createRom: protectedProcedure
       .input(z.object({

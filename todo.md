@@ -1591,3 +1591,14 @@
 - [x] Allow parents to play any game without coin cost
 - [x] Remove time limits for parent game sessions
 - [x] Show "Free play for parents" text in banner
+
+
+## SEGA ROM File Upload from PC
+- [x] Add file upload backend procedure for ROM files
+- [x] Add file upload backend procedure for cover images
+- [x] Update SegaManagement UI with file input fields
+- [x] Replace URL text inputs with file chooser buttons
+- [x] Upload files to S3 and get URLs automatically
+- [x] Add file size validation (10MB for ROMs, 2MB for images)
+- [x] Add file type validation
+- [x] Show upload progress and success indicators

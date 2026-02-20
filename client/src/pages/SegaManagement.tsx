@@ -18,6 +18,8 @@ export default function SegaManagement() {
     romUrl: "",
     coverImageUrl: "",
   });
+  const [isUploadingRom, setIsUploadingRom] = useState(false);
+  const [isUploadingCover, setIsUploadingCover] = useState(false);
 
   const utils = trpc.useUtils();
   const { data: roms, isLoading } = trpc.sega.listRoms.useQuery();
@@ -55,6 +57,82 @@ export default function SegaManagement() {
       toast.error(error.message);
     },
   });
+
+  const uploadRomMutation = trpc.sega.uploadRomFile.useMutation({
+    onSuccess: (data) => {
+      setFormData(prev => ({ ...prev, romUrl: data.url }));
+      setIsUploadingRom(false);
+      toast.success("ROM file uploaded!");
+    },
+    onError: (error) => {
+      toast.error(error.message);
+      setIsUploadingRom(false);
+    },
+  });
+
+  const uploadCoverMutation = trpc.sega.uploadCoverImage.useMutation({
+    onSuccess: (data) => {
+      setFormData(prev => ({ ...prev, coverImageUrl: data.url }));
+      setIsUploadingCover(false);
+      toast.success("Cover image uploaded!");
+    },
+    onError: (error) => {
+      toast.error(error.message);
+      setIsUploadingCover(false);
+    },
+  });
+
+  const handleRomFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Check file size (max 10MB for ROM files)
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("ROM file too large (max 10MB)");
+      return;
+    }
+
+    setIsUploadingRom(true);
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = (reader.result as string).split(',')[1];
+      uploadRomMutation.mutate({
+        fileName: file.name,
+        fileData: base64,
+        fileType: file.type || 'application/octet-stream',
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleCoverFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Check file size (max 2MB for images)
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Image too large (max 2MB)");
+      return;
+    }
+
+    // Check file type
+    if (!file.type.startsWith('image/')) {
+      toast.error("Please select an image file");
+      return;
+    }
+
+    setIsUploadingCover(true);
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = (reader.result as string).split(',')[1];
+      uploadCoverMutation.mutate({
+        fileName: file.name,
+        fileData: base64,
+        fileType: file.type,
+      });
+    };
+    reader.readAsDataURL(file);
+  };
 
   const resetForm = () => {
     setFormData({
@@ -223,28 +301,68 @@ export default function SegaManagement() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="romUrl">ROM File URL *</Label>
-              <Input
-                id="romUrl"
-                value={formData.romUrl}
-                onChange={(e) => setFormData({ ...formData, romUrl: e.target.value })}
-                placeholder="https://..."
-                className="pixel-border"
-              />
+              <Label htmlFor="romFile">ROM File *</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="romFile"
+                  type="file"
+                  accept=".bin,.md,.smd,.gen"
+                  onChange={handleRomFileChange}
+                  className="pixel-border flex-1"
+                  disabled={isUploadingRom}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isUploadingRom}
+                  className="pixel-border"
+                >
+                  {isUploadingRom ? "Uploading..." : "Choose File"}
+                </Button>
+              </div>
+              {formData.romUrl && (
+                <p className="text-xs text-green-500">✓ File uploaded</p>
+              )}
               <p className="text-xs text-muted-foreground">
-                Upload ROM file to S3 first, then paste URL here
+                Max 10MB. Supported: .bin, .md, .smd, .gen
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="coverImage">Cover Image URL</Label>
-              <Input
-                id="coverImage"
-                value={formData.coverImageUrl}
-                onChange={(e) => setFormData({ ...formData, coverImageUrl: e.target.value })}
-                placeholder="https://..."
-                className="pixel-border"
-              />
+              <Label htmlFor="coverImage">Cover Image (Optional)</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="coverImage"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleCoverFileChange}
+                  className="pixel-border flex-1"
+                  disabled={isUploadingCover}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isUploadingCover}
+                  className="pixel-border"
+                >
+                  {isUploadingCover ? "Uploading..." : "Choose Image"}
+                </Button>
+              </div>
+              {formData.coverImageUrl && (
+                <div className="space-y-2">
+                  <p className="text-xs text-green-500">✓ Image uploaded</p>
+                  <img
+                    src={formData.coverImageUrl}
+                    alt="Cover preview"
+                    className="w-full h-32 object-cover rounded pixel-border"
+                  />
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Max 2MB. PNG, JPG, GIF supported
+              </p>
             </div>
           </div>
 
