@@ -1647,3 +1647,10 @@
 - [x] Raise D-Pad and action buttons higher from bottom edge (bottom-8 → bottom-16)
 - [x] Raise START/MODE buttons higher from bottom edge (bottom-4 → bottom-10)
 - [x] Ensure buttons don't overlap with game content
+
+
+## SEGA Controller B/C/Z Buttons Not Working
+- [x] Check key mapping for B, C, Z buttons
+- [x] Changed to standard RetroArch Genesis mapping (A=Z, B=X, C=C, X=A, Y=S, Z=D)
+- [x] Fixed potential conflict with previous mapping (B was 'c', C was 'v')
+- [ ] Awaiting user testing to confirm all 6 action buttons work

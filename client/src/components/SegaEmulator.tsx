@@ -136,12 +136,12 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
     down: 'ArrowDown',
     left: 'ArrowLeft',
     right: 'ArrowRight',
-    a: 'x', // Genesis A button
-    b: 'c', // Genesis B button
-    c: 'v', // Genesis C button
-    x: 'a', // Genesis X button
-    y: 's', // Genesis Y button
-    z: 'd', // Genesis Z button
+    a: 'z', // Genesis A button -> Z key
+    b: 'x', // Genesis B button -> X key
+    c: 'c', // Genesis C button -> C key
+    x: 'a', // Genesis X button -> A key
+    y: 's', // Genesis Y button -> S key
+    z: 'd', // Genesis Z button -> D key
     start: 'Enter',
     mode: 'Shift',
   };
