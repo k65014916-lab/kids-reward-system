@@ -139,11 +139,11 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
     down: 'ArrowDown',
     left: 'ArrowLeft',
     right: 'ArrowRight',
-    a: 'x', // Genesis A (Low Punch) -> RetroPad A -> X key
+    a: 'a', // Genesis A (Low Punch) -> RetroPad Y -> A key (swapped with C)
     b: 'z', // Genesis B (Block) -> RetroPad B -> Z key
-    c: 'a', // Genesis C (Low Kick) -> RetroPad Y -> A key
-    x: 's', // Genesis X (High Punch) -> RetroPad X -> S key
-    y: 'q', // Genesis Y (Run) -> RetroPad L -> Q key
+    c: 'x', // Genesis C (Low Kick) -> RetroPad A -> X key (swapped with A)
+    x: 'q', // Genesis X (High Punch) -> RetroPad L -> Q key (swapped with Y)
+    y: 's', // Genesis Y (Run) -> RetroPad X -> S key (swapped with X)
     z: 'w', // Genesis Z (High Kick) -> RetroPad R -> W key
     start: 'Enter',
     mode: 'Shift',

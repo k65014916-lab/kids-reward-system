@@ -1660,3 +1660,13 @@
   - Genesis Y (Run) → RetroPad L → Q key
   - Genesis Z (High Kick) → RetroPad R → W key
 - [ ] Awaiting user testing with Mortal Kombat 3
+
+
+## SEGA Button A/C and Y/X Swapped
+- [x] Button A visually correct but triggers C action
+- [x] Button C visually correct but triggers A action
+- [x] Button Y visually correct but triggers X action
+- [x] Button X visually correct but triggers Y action
+- [x] Swap key mappings: A ↔ C and Y ↔ X
+- [x] Final mapping: A=A key, B=Z key, C=X key, X=Q key, Y=S key, Z=W key
+- [ ] Awaiting user testing with Mortal Kombat 3
