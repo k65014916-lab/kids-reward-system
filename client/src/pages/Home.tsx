@@ -21,6 +21,7 @@ export default function Home() {
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [isPlayingSega, setIsPlayingSega] = useState(false);
+  const [selectedSegaRom, setSelectedSegaRom] = useState<{ url: string; id: number } | null>(null);
   
   // Track window size for responsive game
   useEffect(() => {
@@ -143,13 +144,20 @@ export default function Home() {
 
         {/* SEGA Genesis Emulator Section */}
         <div className="w-full">
-          {isPlayingSega ? (
+          {isPlayingSega && selectedSegaRom ? (
             <SegaEmulator
-              onClose={() => setIsPlayingSega(false)}
-              romUrl="https://example.com/sonic.bin"
+              onClose={() => {
+                setIsPlayingSega(false);
+                setSelectedSegaRom(null);
+              }}
+              romUrl={selectedSegaRom.url}
+              romId={selectedSegaRom.id}
             />
           ) : (
-            <SegaBanner onPlay={() => setIsPlayingSega(true)} />
+            <SegaBanner onPlay={(romUrl, romId) => {
+              setSelectedSegaRom({ url: romUrl, id: romId });
+              setIsPlayingSega(true);
+            }} />
           )}
         </div>
 

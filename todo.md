@@ -1584,3 +1584,10 @@
 - [ ] Add timer system for game sessions with auto-end
 - [ ] Test emulator with real ROM files
 - [ ] Add save state functionality
+
+
+## Parent SEGA Play Access
+- [x] Update SegaBanner to detect parent role and skip purchase dialog
+- [x] Allow parents to play any game without coin cost
+- [x] Remove time limits for parent game sessions
+- [x] Show "Free play for parents" text in banner

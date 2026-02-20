@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 interface SegaEmulatorProps {
   onClose: () => void;
@@ -302,10 +303,11 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
 }
 
 interface SegaBannerProps {
-  onPlay: () => void;
+  onPlay: (romUrl: string, romId: number) => void;
 }
 
 export function SegaBanner({ onPlay }: SegaBannerProps) {
+  const { user } = useAuth();
   const [showGameLibrary, setShowGameLibrary] = useState(false);
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const [selectedRom, setSelectedRom] = useState<any>(null);
@@ -315,6 +317,8 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
   const { data: roms, isLoading } = trpc.sega.listRoms.useQuery();
   const { data: childrenList } = trpc.child.list.useQuery();
   const utils = trpc.useUtils();
+  
+  const isParent = user?.status === 'parent' || user?.role === 'admin';
 
   const purchaseSessionMutation = trpc.sega.purchaseSession.useMutation({
     onSuccess: (session) => {
@@ -323,7 +327,9 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
       setShowGameLibrary(false);
       toast.success(`Game session purchased! ${durationMinutes} minutes of playtime.`);
       // Launch game with session
-      onPlay();
+      if (selectedRom) {
+        onPlay(selectedRom.fileUrl, selectedRom.id);
+      }
     },
     onError: (error) => {
       toast.error(error.message);
@@ -336,7 +342,14 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
 
   const handleRomSelect = (rom: any) => {
     setSelectedRom(rom);
-    setShowPurchaseDialog(true);
+    // Parents can play directly without purchase
+    if (isParent) {
+      setShowGameLibrary(false);
+      toast.success(`Launching ${rom.title}...`);
+      onPlay(rom.fileUrl, rom.id);
+    } else {
+      setShowPurchaseDialog(true);
+    }
   };
 
   const handlePurchase = () => {
@@ -383,7 +396,7 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
               ▶ PLAY SEGA
             </Button>
             <p className="text-xs text-muted-foreground">
-              {coinsPerMinute} coins per minute • Rotate to landscape
+              {isParent ? 'Free play for parents' : `${coinsPerMinute} coins per minute`} • Rotate to landscape
             </p>
           </div>
         </div>
