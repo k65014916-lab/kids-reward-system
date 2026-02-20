@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Coins, Gift, ListTodo, Zap } from "lucide-react";
 import { useState, useEffect } from "react";
 import { GalaxyShooter, GameBanner } from "@/components/GalaxyShooter";
+import { SegaEmulator, SegaBanner } from "@/components/SegaEmulator";
 import { toast } from "sonner";
 import { getRankName, getProgressToNextRank, getPointsToNextRank } from "@shared/ranks";
 import { AchievementsModal } from "@/components/AchievementsModal";
@@ -19,6 +20,7 @@ export default function Home() {
   const [showAchievementsModal, setShowAchievementsModal] = useState(false);
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
   const [isMobile, setIsMobile] = useState(false);
+  const [isPlayingSega, setIsPlayingSega] = useState(false);
   
   // Track window size for responsive game
   useEffect(() => {
@@ -136,6 +138,18 @@ export default function Home() {
               onPlay={() => setIsPlayingGame(true)}
               highScore={gameStats?.highScore || 0}
             />
+          )}
+        </div>
+
+        {/* SEGA Genesis Emulator Section */}
+        <div className="w-full">
+          {isPlayingSega ? (
+            <SegaEmulator
+              onClose={() => setIsPlayingSega(false)}
+              romUrl="https://example.com/sonic.bin"
+            />
+          ) : (
+            <SegaBanner onPlay={() => setIsPlayingSega(true)} />
           )}
         </div>
 

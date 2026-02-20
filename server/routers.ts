@@ -1768,5 +1768,170 @@ export const appRouter = router({
         return { success: true, newBalance };
       }),
   }),
+
+  // ============= SEGA GENESIS =============
+  sega: router({
+    // List all ROMs (for children) or parent's ROMs (for parents)
+    listRoms: protectedProcedure.query(async ({ ctx }) => {
+      if (ctx.user.status === 'child') {
+        // Children see all active ROMs
+        return await db.getAllActiveSegaRoms();
+      }
+      // Parents see only their ROMs
+      const parent = await db.getParentByUserId(ctx.user.id);
+      if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
+      return await db.getSegaRomsByParent(parent.id);
+    }),
+
+    // Create ROM (parents only)
+    createRom: protectedProcedure
+      .input(z.object({
+        title: z.string(),
+        description: z.string().optional(),
+        romUrl: z.string(),
+        coverImageUrl: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
+        
+        return await db.createSegaRom({
+          parentId: parent.id,
+          title: input.title,
+          description: input.description,
+          romUrl: input.romUrl,
+          coverImageUrl: input.coverImageUrl,
+          isActive: true,
+        });
+      }),
+
+    // Update ROM (parents only)
+    updateRom: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        title: z.string().optional(),
+        description: z.string().optional(),
+        coverImageUrl: z.string().optional(),
+        isActive: z.boolean().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
+        
+        const { id, ...updates } = input;
+        await db.updateSegaRom(id, updates);
+        return { success: true };
+      }),
+
+    // Delete ROM (parents only)
+    deleteRom: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) throw new TRPCError({ code: 'FORBIDDEN', message: 'Parent profile not found' });
+        
+        await db.deleteSegaRom(input.id);
+        return { success: true };
+      }),
+
+    // Purchase game session (children only)
+    purchaseSession: protectedProcedure
+      .input(z.object({
+        romId: z.number(),
+        durationMinutes: z.number(),
+        coinsCost: z.number(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        if (ctx.user.status !== 'child') {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Only children can purchase game sessions' });
+        }
+        
+        const child = await db.getChildByUserId(ctx.user.id);
+        if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child profile not found' });
+        
+        // Check if child has enough coins
+        if (child.coinBalance < input.coinsCost) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Not enough coins' });
+        }
+        
+        // Deduct coins
+        await db.updateChildBalance(child.id, child.coinBalance - input.coinsCost);
+        
+        // Create game session
+        const session = await db.createSegaGameSession({
+          childId: child.id,
+          romId: input.romId,
+          durationMinutes: input.durationMinutes,
+          coinsCost: input.coinsCost,
+          status: 'pending',
+        });
+        
+        // Create transaction record
+        await db.createTransaction({
+          childId: child.id,
+          amount: -input.coinsCost,
+          type: 'game_reward',
+          description: `SEGA game session (${input.durationMinutes} min)`,
+        });
+        
+        return session;
+      }),
+
+    // Start game session
+    startSession: protectedProcedure
+      .input(z.object({ sessionId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        if (ctx.user.status !== 'child') {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Only children can start game sessions' });
+        }
+        
+        await db.updateSegaGameSession(input.sessionId, {
+          status: 'active',
+          startedAt: new Date(),
+        });
+        
+        return { success: true };
+      }),
+
+    // End game session
+    endSession: protectedProcedure
+      .input(z.object({ sessionId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        if (ctx.user.status !== 'child') {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Only children can end game sessions' });
+        }
+        
+        await db.updateSegaGameSession(input.sessionId, {
+          status: 'completed',
+          endedAt: new Date(),
+        });
+        
+        return { success: true };
+      }),
+
+    // Get child's game sessions
+    getSessions: protectedProcedure.query(async ({ ctx }) => {
+      if (ctx.user.status !== 'child') {
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'Only children can view game sessions' });
+      }
+      
+      const child = await db.getChildByUserId(ctx.user.id);
+      if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child profile not found' });
+      
+      return await db.getSegaGameSessionsByChild(child.id);
+    }),
+
+    // Get active session
+    getActiveSession: protectedProcedure.query(async ({ ctx }) => {
+      if (ctx.user.status !== 'child') {
+        return null;
+      }
+      
+      const child = await db.getChildByUserId(ctx.user.id);
+      if (!child) return null;
+      
+      return await db.getActiveSegaGameSession(child.id);
+    }),
+  }),
 });
 export type AppRouter = typeof appRouter;

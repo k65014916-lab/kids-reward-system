@@ -25,7 +25,9 @@ import {
   parentViewedTasks, InsertParentViewedTask, ParentViewedTask,
   parentViewedRewards, InsertParentViewedReward, ParentViewedReward,
   penalties, InsertPenalty, Penalty,
-  penaltyHistory, InsertPenaltyHistory, PenaltyHistory
+  penaltyHistory, InsertPenaltyHistory, PenaltyHistory,
+  segaRoms, InsertSegaRom, SegaRom,
+  segaGameSessions, InsertSegaGameSession, SegaGameSession
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -1772,4 +1774,84 @@ export async function getPenaltyHistoryByParent(parentId: number) {
   const db = await getDb();
   if (!db) return [];
   return db.select().from(penaltyHistory).where(eq(penaltyHistory.parentId, parentId)).orderBy(desc(penaltyHistory.createdAt));
+}
+
+
+// ============= SEGA ROM FUNCTIONS =============
+export async function createSegaRom(rom: InsertSegaRom): Promise<SegaRom> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const [result] = await db.insert(segaRoms).values(rom);
+  const [newRom] = await db.select().from(segaRoms).where(eq(segaRoms.id, Number(result.insertId)));
+  return newRom;
+}
+
+export async function getSegaRomsByParent(parentId: number): Promise<SegaRom[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(segaRoms).where(eq(segaRoms.parentId, parentId));
+}
+
+export async function getAllActiveSegaRoms(): Promise<SegaRom[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(segaRoms).where(eq(segaRoms.isActive, true));
+}
+
+export async function getSegaRomById(id: number): Promise<SegaRom | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const [rom] = await db.select().from(segaRoms).where(eq(segaRoms.id, id));
+  return rom;
+}
+
+export async function updateSegaRom(id: number, updates: Partial<InsertSegaRom>): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(segaRoms).set(updates).where(eq(segaRoms.id, id));
+}
+
+export async function deleteSegaRom(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(segaRoms).where(eq(segaRoms.id, id));
+}
+
+// ============= SEGA GAME SESSION FUNCTIONS =============
+export async function createSegaGameSession(session: InsertSegaGameSession): Promise<SegaGameSession> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const [result] = await db.insert(segaGameSessions).values(session);
+  const [newSession] = await db.select().from(segaGameSessions).where(eq(segaGameSessions.id, Number(result.insertId)));
+  return newSession;
+}
+
+export async function getSegaGameSessionsByChild(childId: number): Promise<SegaGameSession[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(segaGameSessions).where(eq(segaGameSessions.childId, childId));
+}
+
+export async function getActiveSegaGameSession(childId: number): Promise<SegaGameSession | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const [session] = await db.select().from(segaGameSessions)
+    .where(and(eq(segaGameSessions.childId, childId), eq(segaGameSessions.status, 'active')));
+  return session;
+}
+
+export async function updateSegaGameSession(id: number, updates: Partial<InsertSegaGameSession>): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(segaGameSessions).set(updates).where(eq(segaGameSessions.id, id));
 }

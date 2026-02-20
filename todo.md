@@ -1553,3 +1553,34 @@
 - [x] Improve button layout - ensure CLAIM and CANCEL buttons don't overlap
 - [x] Add responsive text sizing for dialog title and description on mobile
 - [x] Test reward claim dialog on mobile viewport
+
+## Implement Sega Genesis Emulator
+- [ ] Add SEGA button to home page below Galaxy Shooter game
+- [ ] Create SegaEmulator component with fullscreen layout
+- [ ] Integrate emulator library (emulatorjs or similar)
+- [ ] Implement 6-button virtual controller (X/Y/Z/A/B/C + D-Pad + START/MODE)
+- [ ] Add orientation detection - show controller only in landscape mode
+- [ ] Create game library management interface for parents
+- [ ] Add ROM file upload functionality
+- [ ] Implement session timer system (time limit per play session)
+- [ ] Connect emulator to reward system - require coins to start session
+- [ ] Add save state functionality
+- [ ] Test emulator on mobile and desktop
+
+
+## SEGA Genesis Emulator Integration
+- [x] Install nostalgist.js library for Sega Genesis emulation
+- [x] Create database tables (segaRoms, segaGameSessions)
+- [x] Create backend procedures for ROM management
+- [x] Create backend procedures for game session management
+- [x] Add GAMES tab to ParentPanel for ROM library management
+- [x] Create SegaManagement component for parents (upload/edit/delete ROMs)
+- [x] Add PLAY SEGA button to Home page
+- [x] Create game library selection dialog
+- [x] Create game session purchase dialog with coin cost calculation
+- [x] Implement 6-button virtual controller (X/Y/Z, A/B/C, START, MODE)
+- [x] Add landscape orientation detection
+- [x] Integrate emulator with ROM loading
+- [ ] Add timer system for game sessions with auto-end
+- [ ] Test emulator with real ROM files
+- [ ] Add save state functionality

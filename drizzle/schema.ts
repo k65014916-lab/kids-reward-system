@@ -486,3 +486,37 @@ export const penaltyHistory = mysqlTable("penaltyHistory", {
 });
 export type PenaltyHistory = typeof penaltyHistory.$inferSelect;
 export type InsertPenaltyHistory = typeof penaltyHistory.$inferInsert;
+
+/**
+ * SEGA Genesis ROM files - parents can upload and manage game library
+ */
+export const segaRoms = mysqlTable("segaRoms", {
+  id: int("id").autoincrement().primaryKey(),
+  parentId: int("parentId").notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  romUrl: text("romUrl").notNull(), // S3 URL to ROM file
+  coverImageUrl: text("coverImageUrl"), // Game cover art
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type SegaRom = typeof segaRoms.$inferSelect;
+export type InsertSegaRom = typeof segaRoms.$inferInsert;
+
+/**
+ * SEGA Game Sessions - track when children play games with time limits
+ */
+export const segaGameSessions = mysqlTable("segaGameSessions", {
+  id: int("id").autoincrement().primaryKey(),
+  childId: int("childId").notNull(),
+  romId: int("romId").notNull(),
+  durationMinutes: int("durationMinutes").notNull(), // How many minutes purchased
+  coinsCost: int("coinsCost").notNull(), // How many coins spent
+  startedAt: timestamp("startedAt"),
+  endedAt: timestamp("endedAt"),
+  status: mysqlEnum("status", ["pending", "active", "completed", "expired"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type SegaGameSession = typeof segaGameSessions.$inferSelect;
+export type InsertSegaGameSession = typeof segaGameSessions.$inferInsert;

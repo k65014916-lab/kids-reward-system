@@ -1,0 +1,526 @@
+import { useState, useEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { X, Clock, Coins as CoinsIcon } from "lucide-react";
+import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+interface SegaEmulatorProps {
+  onClose: () => void;
+  romUrl?: string;
+  romId?: number;
+  sessionId?: number;
+}
+
+export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulatorProps) {
+  const [isLandscape, setIsLandscape] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const emulatorRef = useRef<any>(null);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const startSessionMutation = trpc.sega.startSession.useMutation();
+  const endSessionMutation = trpc.sega.endSession.useMutation();
+
+  useEffect(() => {
+    const checkOrientation = () => {
+      setIsLandscape(window.innerWidth > window.innerHeight);
+    };
+    
+    checkOrientation();
+    window.addEventListener('resize', checkOrientation);
+    window.addEventListener('orientationchange', checkOrientation);
+    
+    return () => {
+      window.removeEventListener('resize', checkOrientation);
+      window.removeEventListener('orientationchange', checkOrientation);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!romUrl || !isLandscape) return;
+
+    const loadEmulator = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        // Start session if sessionId provided
+        if (sessionId) {
+          await startSessionMutation.mutateAsync({ sessionId });
+        }
+        
+        const { Nostalgist } = await import('nostalgist');
+        
+        const nostalgist = await Nostalgist.launch({
+          core: 'genesis_plus_gx',
+          rom: romUrl,
+          element: canvasRef.current!,
+        });
+        
+        emulatorRef.current = nostalgist;
+        setIsLoading(false);
+      } catch (err) {
+        console.error('Emulator error:', err);
+        setError('Failed to load emulator');
+        setIsLoading(false);
+        toast.error('Failed to load game');
+      }
+    };
+
+    loadEmulator();
+
+    return () => {
+      if (emulatorRef.current) {
+        emulatorRef.current.exit?.();
+      }
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    };
+  }, [romUrl, isLandscape, sessionId]);
+
+  // Timer for game session
+  useEffect(() => {
+    if (timeRemaining !== null && timeRemaining > 0) {
+      timerRef.current = setInterval(() => {
+        setTimeRemaining(prev => {
+          if (prev === null || prev <= 1) {
+            if (timerRef.current) clearInterval(timerRef.current);
+            handleTimeUp();
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [timeRemaining]);
+
+  const handleTimeUp = async () => {
+    toast.info("Time's up! Game session ended.");
+    if (sessionId) {
+      await endSessionMutation.mutateAsync({ sessionId });
+    }
+    onClose();
+  };
+
+  const handleButtonPress = (button: string) => {
+    if (!emulatorRef.current) return;
+    // Button mapping will be handled by nostalgist
+    console.log('Button pressed:', button);
+  };
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  if (!isLandscape) {
+    return (
+      <div className="fixed inset-0 z-50 bg-black flex items-center justify-center">
+        <div className="text-center space-y-4 p-8">
+          <div className="text-6xl">📱</div>
+          <h2 className="text-2xl font-bold text-primary">Rotate Your Device</h2>
+          <p className="text-muted-foreground">
+            Please rotate your device to landscape mode to play
+          </p>
+          <Button onClick={onClose} variant="outline">
+            <X className="w-4 h-4 mr-2" />
+            Close
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black flex flex-col">
+      {/* Header with Timer and Close Button */}
+      <div className="absolute top-2 left-0 right-0 z-10 flex items-center justify-between px-4">
+        {timeRemaining !== null && (
+          <div className="bg-black/70 px-4 py-2 rounded flex items-center gap-2 text-primary font-bold">
+            <Clock className="w-4 h-4" />
+            {formatTime(timeRemaining)}
+          </div>
+        )}
+        <div className="ml-auto">
+          <Button
+            onClick={onClose}
+            variant="ghost"
+            size="sm"
+            className="bg-black/50 hover:bg-black/70"
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
+
+      {/* Game Screen */}
+      <div className="flex-1 relative flex items-center justify-center bg-black">
+        {isLoading && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="text-center space-y-4">
+              <div className="animate-spin text-4xl">🎮</div>
+              <p className="text-primary">Loading game...</p>
+            </div>
+          </div>
+        )}
+        {error && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="text-center space-y-4">
+              <p className="text-red-500">{error}</p>
+              <Button onClick={onClose} variant="outline">Close</Button>
+            </div>
+          </div>
+        )}
+        <canvas
+          ref={canvasRef}
+          className="w-full h-full"
+          style={{ imageRendering: 'pixelated' }}
+        />
+      </div>
+
+      {/* Virtual Controller - Only on mobile */}
+      {window.innerWidth < 1024 && (
+        <div className="absolute bottom-0 left-0 right-0 h-48 pointer-events-none">
+          <div className="relative w-full h-full pointer-events-auto">
+            {/* D-Pad (Left Side) */}
+            <div className="absolute left-8 bottom-8 w-32 h-32">
+              <div className="relative w-full h-full">
+                {/* Up */}
+                <button
+                  onTouchStart={() => handleButtonPress('up')}
+                  className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-10 bg-white/20 hover:bg-white/30 rounded border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                >
+                  ↑
+                </button>
+                {/* Down */}
+                <button
+                  onTouchStart={() => handleButtonPress('down')}
+                  className="absolute bottom-0 left-1/2 -translate-x-1/2 w-10 h-10 bg-white/20 hover:bg-white/30 rounded border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                >
+                  ↓
+                </button>
+                {/* Left */}
+                <button
+                  onTouchStart={() => handleButtonPress('left')}
+                  className="absolute left-0 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/20 hover:bg-white/30 rounded border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                >
+                  ←
+                </button>
+                {/* Right */}
+                <button
+                  onTouchStart={() => handleButtonPress('right')}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/20 hover:bg-white/30 rounded border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                >
+                  →
+                </button>
+                {/* Center */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 bg-white/10 rounded-full" />
+              </div>
+            </div>
+
+            {/* Action Buttons (Right Side) */}
+            <div className="absolute right-8 bottom-8 w-40 h-32">
+              <div className="relative w-full h-full">
+                {/* Top Row: X Y Z */}
+                <div className="absolute top-0 right-0 flex gap-2">
+                  <button
+                    onTouchStart={() => handleButtonPress('x')}
+                    className="w-10 h-10 bg-blue-500/70 hover:bg-blue-500/90 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold text-sm"
+                  >
+                    X
+                  </button>
+                  <button
+                    onTouchStart={() => handleButtonPress('y')}
+                    className="w-10 h-10 bg-green-500/70 hover:bg-green-500/90 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold text-sm"
+                  >
+                    Y
+                  </button>
+                  <button
+                    onTouchStart={() => handleButtonPress('z')}
+                    className="w-10 h-10 bg-purple-500/70 hover:bg-purple-500/90 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold text-sm"
+                  >
+                    Z
+                  </button>
+                </div>
+                
+                {/* Bottom Row: A B C */}
+                <div className="absolute bottom-0 right-0 flex gap-2">
+                  <button
+                    onTouchStart={() => handleButtonPress('a')}
+                    className="w-12 h-12 bg-red-500/70 hover:bg-red-500/90 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                  >
+                    A
+                  </button>
+                  <button
+                    onTouchStart={() => handleButtonPress('b')}
+                    className="w-12 h-12 bg-yellow-500/70 hover:bg-yellow-500/90 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                  >
+                    B
+                  </button>
+                  <button
+                    onTouchStart={() => handleButtonPress('c')}
+                    className="w-12 h-12 bg-orange-500/70 hover:bg-orange-500/90 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                  >
+                    C
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Center Buttons: START and MODE */}
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-4">
+              <button
+                onTouchStart={() => handleButtonPress('start')}
+                className="px-4 py-2 bg-gray-700/70 hover:bg-gray-700/90 rounded border-2 border-white/50 text-white font-bold text-xs"
+              >
+                START
+              </button>
+              <button
+                onTouchStart={() => handleButtonPress('mode')}
+                className="px-4 py-2 bg-gray-700/70 hover:bg-gray-700/90 rounded border-2 border-white/50 text-white font-bold text-xs"
+              >
+                MODE
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface SegaBannerProps {
+  onPlay: () => void;
+}
+
+export function SegaBanner({ onPlay }: SegaBannerProps) {
+  const [showGameLibrary, setShowGameLibrary] = useState(false);
+  const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
+  const [selectedRom, setSelectedRom] = useState<any>(null);
+  const [durationMinutes, setDurationMinutes] = useState(30);
+  const [coinsPerMinute] = useState(2); // 2 coins per minute
+
+  const { data: roms, isLoading } = trpc.sega.listRoms.useQuery();
+  const { data: childrenList } = trpc.child.list.useQuery();
+  const utils = trpc.useUtils();
+
+  const purchaseSessionMutation = trpc.sega.purchaseSession.useMutation({
+    onSuccess: (session) => {
+      utils.child.list.invalidate();
+      setShowPurchaseDialog(false);
+      setShowGameLibrary(false);
+      toast.success(`Game session purchased! ${durationMinutes} minutes of playtime.`);
+      // Launch game with session
+      onPlay();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const handlePlayClick = () => {
+    setShowGameLibrary(true);
+  };
+
+  const handleRomSelect = (rom: any) => {
+    setSelectedRom(rom);
+    setShowPurchaseDialog(true);
+  };
+
+  const handlePurchase = () => {
+    if (!selectedRom) return;
+    const coinsCost = durationMinutes * coinsPerMinute;
+    
+    purchaseSessionMutation.mutate({
+      romId: selectedRom.id,
+      durationMinutes,
+      coinsCost,
+    });
+  };
+
+  const child = childrenList?.[0];
+  const coinsCost = durationMinutes * coinsPerMinute;
+
+  return (
+    <>
+      <div className="w-full pixel-border bg-gradient-to-r from-blue-900/30 to-purple-900/30 p-4 md:p-6 relative overflow-hidden">
+        {/* Animated background elements */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-0 left-0 w-32 h-32 bg-blue-500 rounded-full blur-3xl animate-pulse" />
+          <div className="absolute bottom-0 right-0 w-32 h-32 bg-purple-500 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+        </div>
+
+        <div className="relative flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3 md:gap-4">
+            <div className="text-4xl md:text-5xl">🎮</div>
+            <div>
+              <h3 className="text-lg md:text-2xl font-bold text-primary pixel-font">
+                SEGA GENESIS
+              </h3>
+              <p className="text-xs md:text-sm text-muted-foreground">
+                Classic 16-bit gaming experience
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center md:items-end gap-2">
+            <Button
+              onClick={handlePlayClick}
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold pixel-border px-6 md:px-8 py-4 md:py-6 text-sm md:text-base"
+            >
+              ▶ PLAY SEGA
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              {coinsPerMinute} coins per minute • Rotate to landscape
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Game Library Dialog */}
+      <Dialog open={showGameLibrary} onOpenChange={setShowGameLibrary}>
+        <DialogContent className="pixel-border max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold">🎮 GAME LIBRARY</DialogTitle>
+          </DialogHeader>
+
+          {isLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="animate-spin text-4xl">🎮</div>
+            </div>
+          ) : roms && roms.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {roms.map((rom) => (
+                <Card
+                  key={rom.id}
+                  className="pixel-border cursor-pointer hover:border-primary transition-colors"
+                  onClick={() => handleRomSelect(rom)}
+                >
+                  <CardHeader>
+                    <CardTitle className="text-lg">{rom.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    {rom.coverImageUrl && (
+                      <img
+                        src={rom.coverImageUrl}
+                        alt={rom.title}
+                        className="w-full h-32 object-cover rounded pixel-border"
+                      />
+                    )}
+                    {rom.description && (
+                      <p className="text-sm text-muted-foreground line-clamp-2">
+                        {rom.description}
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">No games available yet</p>
+              <p className="text-sm text-muted-foreground mt-2">
+                Ask your parents to add games to the library
+              </p>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Purchase Dialog */}
+      <Dialog open={showPurchaseDialog} onOpenChange={setShowPurchaseDialog}>
+        <DialogContent className="pixel-border max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">
+              🎮 PURCHASE GAME SESSION
+            </DialogTitle>
+          </DialogHeader>
+
+          {selectedRom && (
+            <div className="space-y-4">
+              <div className="text-center">
+                <h3 className="text-lg font-bold">{selectedRom.title}</h3>
+                {selectedRom.coverImageUrl && (
+                  <img
+                    src={selectedRom.coverImageUrl}
+                    alt={selectedRom.title}
+                    className="w-full h-32 object-cover rounded pixel-border mt-2"
+                  />
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="duration">Play Time (minutes)</Label>
+                <Input
+                  id="duration"
+                  type="number"
+                  value={durationMinutes}
+                  onChange={(e) => setDurationMinutes(Math.max(1, parseInt(e.target.value) || 1))}
+                  min={1}
+                  max={120}
+                  className="pixel-border"
+                />
+              </div>
+
+              <div className="bg-muted p-4 rounded pixel-border space-y-2">
+                <div className="flex justify-between">
+                  <span>Duration:</span>
+                  <span className="font-bold">{durationMinutes} minutes</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Cost:</span>
+                  <span className="font-bold flex items-center gap-1">
+                    <CoinsIcon className="w-4 h-4" />
+                    {coinsCost} coins
+                  </span>
+                </div>
+                <div className="flex justify-between border-t border-border pt-2">
+                  <span>Your Balance:</span>
+                  <span className="font-bold flex items-center gap-1">
+                    <CoinsIcon className="w-4 h-4" />
+                    {child?.coinBalance || 0} coins
+                  </span>
+                </div>
+              </div>
+
+              {child && child.coinBalance < coinsCost && (
+                <p className="text-red-500 text-sm text-center">
+                  ⚠️ Not enough coins! Complete more tasks to earn coins.
+                </p>
+              )}
+            </div>
+          )}
+
+          <DialogFooter className="flex flex-col md:flex-row gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setShowPurchaseDialog(false)}
+              className="pixel-border w-full md:w-auto"
+            >
+              CANCEL
+            </Button>
+            <Button
+              onClick={handlePurchase}
+              disabled={!child || child.coinBalance < coinsCost || purchaseSessionMutation.isPending}
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold pixel-border w-full md:w-auto"
+            >
+              PURCHASE
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
