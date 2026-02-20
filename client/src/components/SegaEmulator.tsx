@@ -244,14 +244,17 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
       {window.innerWidth < 1024 && (
         <div className="absolute bottom-0 left-0 right-0 h-48 pointer-events-none">
           <div className="relative w-full h-full pointer-events-auto">
-            {/* D-Pad (Left Side) */}
-            <div className="absolute left-8 bottom-16 w-32 h-32">
+            {/* D-Pad / Analog Joystick (Left Side) - Enlarged and More Transparent */}
+            <div className="absolute left-4 bottom-12 w-48 h-48">
               <div className="relative w-full h-full">
+                {/* Outer circle background */}
+                <div className="absolute inset-0 rounded-full border-3 border-white/20 bg-white/5" />
+                
                 {/* Up */}
                 <button
                   onTouchStart={() => handleButtonPress('up', true)}
                   onTouchEnd={() => handleButtonPress('up', false)}
-                  className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-10 bg-white/20 hover:bg-white/30 rounded border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                  className="absolute top-2 left-1/2 -translate-x-1/2 w-14 h-14 bg-white/15 hover:bg-white/25 rounded-full border-2 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
                 >
                   ↑
                 </button>
@@ -259,7 +262,7 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
                 <button
                   onTouchStart={() => handleButtonPress('down', true)}
                   onTouchEnd={() => handleButtonPress('down', false)}
-                  className="absolute bottom-0 left-1/2 -translate-x-1/2 w-10 h-10 bg-white/20 hover:bg-white/30 rounded border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                  className="absolute bottom-2 left-1/2 -translate-x-1/2 w-14 h-14 bg-white/15 hover:bg-white/25 rounded-full border-2 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
                 >
                   ↓
                 </button>
@@ -267,7 +270,7 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
                 <button
                   onTouchStart={() => handleButtonPress('left', true)}
                   onTouchEnd={() => handleButtonPress('left', false)}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/20 hover:bg-white/30 rounded border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                  className="absolute left-2 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/15 hover:bg-white/25 rounded-full border-2 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
                 >
                   ←
                 </button>
@@ -275,63 +278,63 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
                 <button
                   onTouchStart={() => handleButtonPress('right', true)}
                   onTouchEnd={() => handleButtonPress('right', false)}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/20 hover:bg-white/30 rounded border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/15 hover:bg-white/25 rounded-full border-2 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
                 >
                   →
                 </button>
-                {/* Center */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 bg-white/10 rounded-full" />
+                {/* Center dot */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white/10 rounded-full border border-white/30" />
               </div>
             </div>
 
-            {/* Action Buttons (Right Side) */}
-            <div className="absolute right-8 bottom-16 w-40 h-32">
+            {/* Action Buttons (Right Side) - Enlarged and More Transparent */}
+            <div className="absolute right-4 bottom-12 w-56 h-40">
               <div className="relative w-full h-full">
                 {/* Top Row: X Y Z */}
-                <div className="absolute top-0 right-0 flex gap-2">
+                <div className="absolute top-0 right-0 flex gap-3">
                   <button
                     onTouchStart={() => handleButtonPress('x', true)}
                     onTouchEnd={() => handleButtonPress('x', false)}
-                    className="w-12 h-12 bg-blue-500/50 hover:bg-blue-500/70 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                    className="w-16 h-16 bg-blue-500/30 hover:bg-blue-500/50 rounded-full border-3 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
                   >
                     X
                   </button>
                   <button
                     onTouchStart={() => handleButtonPress('y', true)}
                     onTouchEnd={() => handleButtonPress('y', false)}
-                    className="w-12 h-12 bg-green-500/50 hover:bg-green-500/70 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                    className="w-16 h-16 bg-green-500/30 hover:bg-green-500/50 rounded-full border-3 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
                   >
                     Y
                   </button>
                   <button
                     onTouchStart={() => handleButtonPress('z', true)}
                     onTouchEnd={() => handleButtonPress('z', false)}
-                    className="w-12 h-12 bg-purple-500/50 hover:bg-purple-500/70 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                    className="w-16 h-16 bg-purple-500/30 hover:bg-purple-500/50 rounded-full border-3 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
                   >
                     Z
                   </button>
                 </div>
                 
                 {/* Bottom Row: A B C */}
-                <div className="absolute bottom-0 right-0 flex gap-2">
+                <div className="absolute bottom-0 right-0 flex gap-3">
                   <button
                     onTouchStart={() => handleButtonPress('a', true)}
                     onTouchEnd={() => handleButtonPress('a', false)}
-                    className="w-12 h-12 bg-red-500/50 hover:bg-red-500/70 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                    className="w-16 h-16 bg-red-500/30 hover:bg-red-500/50 rounded-full border-3 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
                   >
                     A
                   </button>
                   <button
                     onTouchStart={() => handleButtonPress('b', true)}
                     onTouchEnd={() => handleButtonPress('b', false)}
-                    className="w-12 h-12 bg-yellow-500/50 hover:bg-yellow-500/70 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                    className="w-16 h-16 bg-yellow-500/30 hover:bg-yellow-500/50 rounded-full border-3 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
                   >
                     B
                   </button>
                   <button
                     onTouchStart={() => handleButtonPress('c', true)}
                     onTouchEnd={() => handleButtonPress('c', false)}
-                    className="w-12 h-12 bg-orange-500/50 hover:bg-orange-500/70 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                    className="w-16 h-16 bg-orange-500/30 hover:bg-orange-500/50 rounded-full border-3 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
                   >
                     C
                   </button>
@@ -339,19 +342,19 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
               </div>
             </div>
 
-            {/* Center Buttons: START and MODE */}
-            <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-4">
+            {/* Center Buttons: START and MODE - Enlarged and More Transparent */}
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-6">
               <button
                 onTouchStart={() => handleButtonPress('start', true)}
                 onTouchEnd={() => handleButtonPress('start', false)}
-                className="px-4 py-2 bg-gray-700/70 hover:bg-gray-700/90 rounded border-2 border-white/50 text-white font-bold text-xs"
+                className="px-8 py-3 bg-gray-600/25 hover:bg-gray-600/40 rounded-lg border-3 border-white/30 text-white font-bold text-sm transition-all"
               >
                 START
               </button>
               <button
                 onTouchStart={() => handleButtonPress('mode', true)}
                 onTouchEnd={() => handleButtonPress('mode', false)}
-                className="px-4 py-2 bg-gray-700/70 hover:bg-gray-700/90 rounded border-2 border-white/50 text-white font-bold text-xs"
+                className="px-8 py-3 bg-gray-600/25 hover:bg-gray-600/40 rounded-lg border-3 border-white/30 text-white font-bold text-sm transition-all"
               >
                 MODE
               </button>

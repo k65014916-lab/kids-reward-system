@@ -1701,3 +1701,10 @@
 ## UI Cleanup: Achievement Card
 - [x] Remove trophy icon from achievement card header
 - [x] Remove "ДОСТИЖЕНИЯ" title from achievement card header
+
+## Feature: SEGA Emulator Controls Optimization
+- [x] Enlarge joystick and increase transparency
+- [x] Move D-pad (cross) to left, enlarge it, and increase transparency
+- [x] Redesign left controls as analog joystick
+- [x] Enlarge action buttons (Start, Mode, etc.) and increase transparency
+- [x] Test controls responsiveness and usability
