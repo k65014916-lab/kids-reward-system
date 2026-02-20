@@ -242,19 +242,19 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
 
       {/* Virtual Controller - Only on mobile */}
       {window.innerWidth < 1024 && (
-        <div className="absolute bottom-0 left-0 right-0 h-48 pointer-events-none">
-          <div className="relative w-full h-full pointer-events-auto">
+        <div className="absolute bottom-0 left-0 right-0 h-48 pointer-events-none select-none">
+          <div className="relative w-full h-full pointer-events-auto select-none" onContextMenu={(e) => e.preventDefault()}>
             {/* D-Pad / Analog Joystick (Left Side) - Enlarged and More Transparent */}
             <div className="absolute left-4 bottom-12 w-48 h-48">
               <div className="relative w-full h-full">
                 {/* Outer circle background */}
-                <div className="absolute inset-0 rounded-full border-3 border-white/20 bg-white/5" />
+                <div className="absolute inset-0 rounded-full border-3 border-white/7 bg-white/2" />
                 
                 {/* Up */}
                 <button
                   onTouchStart={() => handleButtonPress('up', true)}
                   onTouchEnd={() => handleButtonPress('up', false)}
-                  className="absolute top-2 left-1/2 -translate-x-1/2 w-14 h-14 bg-white/15 hover:bg-white/25 rounded-full border-2 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
+                  className="absolute top-2 left-1/2 -translate-x-1/2 w-14 h-14 bg-white/5 hover:bg-white/8 rounded-full border-2 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
                 >
                   ↑
                 </button>
@@ -262,7 +262,7 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
                 <button
                   onTouchStart={() => handleButtonPress('down', true)}
                   onTouchEnd={() => handleButtonPress('down', false)}
-                  className="absolute bottom-2 left-1/2 -translate-x-1/2 w-14 h-14 bg-white/15 hover:bg-white/25 rounded-full border-2 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
+                  className="absolute bottom-2 left-1/2 -translate-x-1/2 w-14 h-14 bg-white/5 hover:bg-white/8 rounded-full border-2 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
                 >
                   ↓
                 </button>
@@ -270,7 +270,7 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
                 <button
                   onTouchStart={() => handleButtonPress('left', true)}
                   onTouchEnd={() => handleButtonPress('left', false)}
-                  className="absolute left-2 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/15 hover:bg-white/25 rounded-full border-2 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
+                  className="absolute left-2 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/5 hover:bg-white/8 rounded-full border-2 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
                 >
                   ←
                 </button>
@@ -278,12 +278,12 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
                 <button
                   onTouchStart={() => handleButtonPress('right', true)}
                   onTouchEnd={() => handleButtonPress('right', false)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/15 hover:bg-white/25 rounded-full border-2 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/5 hover:bg-white/8 rounded-full border-2 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
                 >
                   →
                 </button>
                 {/* Center dot */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white/10 rounded-full border border-white/30" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white/3 rounded-full border border-white/10" />
               </div>
             </div>
 
@@ -295,21 +295,21 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
                   <button
                     onTouchStart={() => handleButtonPress('x', true)}
                     onTouchEnd={() => handleButtonPress('x', false)}
-                    className="w-16 h-16 bg-blue-500/30 hover:bg-blue-500/50 rounded-full border-3 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
+                    className="w-16 h-16 bg-blue-500/10 hover:bg-blue-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
                   >
                     X
                   </button>
                   <button
                     onTouchStart={() => handleButtonPress('y', true)}
                     onTouchEnd={() => handleButtonPress('y', false)}
-                    className="w-16 h-16 bg-green-500/30 hover:bg-green-500/50 rounded-full border-3 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
+                    className="w-16 h-16 bg-green-500/10 hover:bg-green-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
                   >
                     Y
                   </button>
                   <button
                     onTouchStart={() => handleButtonPress('z', true)}
                     onTouchEnd={() => handleButtonPress('z', false)}
-                    className="w-16 h-16 bg-purple-500/30 hover:bg-purple-500/50 rounded-full border-3 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
+                    className="w-16 h-16 bg-purple-500/10 hover:bg-purple-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
                   >
                     Z
                   </button>
@@ -320,21 +320,21 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
                   <button
                     onTouchStart={() => handleButtonPress('a', true)}
                     onTouchEnd={() => handleButtonPress('a', false)}
-                    className="w-16 h-16 bg-red-500/30 hover:bg-red-500/50 rounded-full border-3 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
+                    className="w-16 h-16 bg-red-500/10 hover:bg-red-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
                   >
                     A
                   </button>
                   <button
                     onTouchStart={() => handleButtonPress('b', true)}
                     onTouchEnd={() => handleButtonPress('b', false)}
-                    className="w-16 h-16 bg-yellow-500/30 hover:bg-yellow-500/50 rounded-full border-3 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
+                    className="w-16 h-16 bg-yellow-500/10 hover:bg-yellow-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
                   >
                     B
                   </button>
                   <button
                     onTouchStart={() => handleButtonPress('c', true)}
                     onTouchEnd={() => handleButtonPress('c', false)}
-                    className="w-16 h-16 bg-orange-500/30 hover:bg-orange-500/50 rounded-full border-3 border-white/40 flex items-center justify-center text-white font-bold text-lg transition-all"
+                    className="w-16 h-16 bg-orange-500/10 hover:bg-orange-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
                   >
                     C
                   </button>
@@ -347,14 +347,14 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
               <button
                 onTouchStart={() => handleButtonPress('start', true)}
                 onTouchEnd={() => handleButtonPress('start', false)}
-                className="px-8 py-3 bg-gray-600/25 hover:bg-gray-600/40 rounded-lg border-3 border-white/30 text-white font-bold text-sm transition-all"
+                className="px-8 py-3 bg-gray-600/8 hover:bg-gray-600/13 rounded-lg border-3 border-white/10 text-white font-bold text-sm transition-all select-none"
               >
                 START
               </button>
               <button
                 onTouchStart={() => handleButtonPress('mode', true)}
                 onTouchEnd={() => handleButtonPress('mode', false)}
-                className="px-8 py-3 bg-gray-600/25 hover:bg-gray-600/40 rounded-lg border-3 border-white/30 text-white font-bold text-sm transition-all"
+                className="px-8 py-3 bg-gray-600/8 hover:bg-gray-600/13 rounded-lg border-3 border-white/10 text-white font-bold text-sm transition-all select-none"
               >
                 MODE
               </button>

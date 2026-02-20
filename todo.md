@@ -1708,3 +1708,7 @@
 - [x] Redesign left controls as analog joystick
 - [x] Enlarge action buttons (Start, Mode, etc.) and increase transparency
 - [x] Test controls responsiveness and usability
+
+## Bug: SEGA Emulator Controls Issues
+- [x] Disable text selection and context menu on control buttons during gameplay
+- [x] Reduce button transparency by 3x (make buttons much more transparent)
