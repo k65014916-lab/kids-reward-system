@@ -131,17 +131,20 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
   };
 
   // Map buttons to keyboard keys for Nostalgist/RetroArch
+  // Based on RetroArch default mapping:
+  // RetroPad A=X, B=Z, Y=A, X=S, L=Q, R=W
+  // Genesis 6-button: A/B/C (bottom row), X/Y/Z (top row)
   const buttonKeyMap: Record<string, string> = {
     up: 'ArrowUp',
     down: 'ArrowDown',
     left: 'ArrowLeft',
     right: 'ArrowRight',
-    a: 'z', // Genesis A button -> Z key
-    b: 'x', // Genesis B button -> X key
-    c: 'c', // Genesis C button -> C key
-    x: 'a', // Genesis X button -> A key
-    y: 's', // Genesis Y button -> S key
-    z: 'd', // Genesis Z button -> D key
+    a: 'x', // Genesis A (Low Punch) -> RetroPad A -> X key
+    b: 'z', // Genesis B (Block) -> RetroPad B -> Z key
+    c: 'a', // Genesis C (Low Kick) -> RetroPad Y -> A key
+    x: 's', // Genesis X (High Punch) -> RetroPad X -> S key
+    y: 'q', // Genesis Y (Run) -> RetroPad L -> Q key
+    z: 'w', // Genesis Z (High Kick) -> RetroPad R -> W key
     start: 'Enter',
     mode: 'Shift',
   };

@@ -1649,8 +1649,14 @@
 - [x] Ensure buttons don't overlap with game content
 
 
-## SEGA Controller B/C/Z Buttons Not Working
+## SEGA Controller Button Mapping Incorrect
 - [x] Check key mapping for B, C, Z buttons
-- [x] Changed to standard RetroArch Genesis mapping (A=Z, B=X, C=C, X=A, Y=S, Z=D)
-- [x] Fixed potential conflict with previous mapping (B was 'c', C was 'v')
-- [ ] Awaiting user testing to confirm all 6 action buttons work
+- [x] Research RetroArch Genesis Plus GX default keyboard mapping
+- [x] Fixed mapping to match RetroArch defaults:
+  - Genesis A (Low Punch) → RetroPad A → X key
+  - Genesis B (Block) → RetroPad B → Z key
+  - Genesis C (Low Kick) → RetroPad Y → A key
+  - Genesis X (High Punch) → RetroPad X → S key
+  - Genesis Y (Run) → RetroPad L → Q key
+  - Genesis Z (High Kick) → RetroPad R → W key
+- [ ] Awaiting user testing with Mortal Kombat 3
