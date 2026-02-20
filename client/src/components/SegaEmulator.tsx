@@ -242,7 +242,7 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
         <div className="absolute bottom-0 left-0 right-0 h-48 pointer-events-none">
           <div className="relative w-full h-full pointer-events-auto">
             {/* D-Pad (Left Side) */}
-            <div className="absolute left-8 bottom-8 w-32 h-32">
+            <div className="absolute left-8 bottom-16 w-32 h-32">
               <div className="relative w-full h-full">
                 {/* Up */}
                 <button
@@ -282,7 +282,7 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
             </div>
 
             {/* Action Buttons (Right Side) */}
-            <div className="absolute right-8 bottom-8 w-40 h-32">
+            <div className="absolute right-8 bottom-16 w-40 h-32">
               <div className="relative w-full h-full">
                 {/* Top Row: X Y Z */}
                 <div className="absolute top-0 right-0 flex gap-2">
@@ -337,7 +337,7 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
             </div>
 
             {/* Center Buttons: START and MODE */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-4">
+            <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-4">
               <button
                 onTouchStart={() => handleButtonPress('start', true)}
                 onTouchEnd={() => handleButtonPress('start', false)}

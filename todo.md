@@ -1641,3 +1641,9 @@
 - [x] Make X/Y/Z buttons same size as A/B/C (w-12 h-12)
 - [x] Add semi-transparency to all action buttons (50% opacity, 70% on hover)
 - [x] Ensure consistent button appearance across all controller buttons
+
+
+## SEGA Controller Button Positioning
+- [x] Raise D-Pad and action buttons higher from bottom edge (bottom-8 → bottom-16)
+- [x] Raise START/MODE buttons higher from bottom edge (bottom-4 → bottom-10)
+- [x] Ensure buttons don't overlap with game content
