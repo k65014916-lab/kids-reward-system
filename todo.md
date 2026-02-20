@@ -1691,3 +1691,9 @@
 - [x] Change recurring task logic to reset original task instead of creating new one
 - [x] When parent approves recurring task, reset status to 'available' and clear proof data
 - [x] Update vitest tests to verify no duplicates are created
+
+## Feature: Recurring Tasks Completion Counter
+- [x] Add completionCount field to tasks table schema
+- [x] Update task.verify to increment counter when recurring task is approved
+- [x] Display completion counter on task cards (e.g., "✓ Completed 3 times")
+- [x] Write vitest tests for completion counter functionality

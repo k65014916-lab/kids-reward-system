@@ -451,9 +451,22 @@ export function ParentTasksManagement() {
                       {task.description}
                     </p>
                   )}
-                  <Badge variant="outline" className="text-xs">
-                    {task.status || "available"}
-                  </Badge>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge variant="outline" className="text-xs">
+                      {task.status || "available"}
+                    </Badge>
+                    {task.isRecurring && (
+                      <Badge variant="secondary" className="text-xs gap-1">
+                        <span>🔄</span>
+                        Recurring
+                      </Badge>
+                    )}
+                    {task.isRecurring && task.completionCount > 0 && (
+                      <span className="text-xs text-muted-foreground">
+                        ✓ {task.completionCount}x
+                      </span>
+                    )}
+                  </div>
                 </CardContent>
                 <div className="px-6 py-3 border-t border-border flex gap-2">
                   <Button

@@ -244,6 +244,12 @@ export default function Tasks() {
             <span className="text-2xl">🔥</span>
           </div>
         )}
+        {task.isRecurring && task.completionCount > 0 && (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground pt-2 border-t border-border">
+            <span className="text-green-500">🔄</span>
+            <span>Completed {task.completionCount} {task.completionCount === 1 ? 'time' : 'times'}</span>
+          </div>
+        )}
       </CardContent>
       {showActions && (
         <CardFooter>

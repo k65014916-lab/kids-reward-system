@@ -850,8 +850,12 @@ export const appRouter = router({
           
           // Handle recurring tasks: reset to available instead of creating duplicate
           if (task.isRecurring) {
-            // Reset task to available status for next iteration
-            await db.updateTask(input.taskId, { status: 'available' });
+            // Increment completion counter and reset task to available status
+            const newCount = (task.completionCount || 0) + 1;
+            await db.updateTask(input.taskId, { 
+              status: 'available',
+              completionCount: newCount 
+            });
           } else {
             // Non-recurring tasks are marked as verified
             await db.updateTask(input.taskId, { status: 'verified' });

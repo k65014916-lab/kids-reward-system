@@ -99,6 +99,7 @@ export const tasks = mysqlTable("tasks", {
   isTemporary: boolean("isTemporary").default(false).notNull(),  // Whether this task has an expiration time
   expiresAt: timestamp("expiresAt"),  // When the task expires (becomes unavailable)
   isRecurring: boolean("isRecurring").default(false).notNull(),  // Whether this task should be republished after approval
+  completionCount: int("completionCount").default(0).notNull(),  // Number of times this recurring task has been completed
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   completedAt: timestamp("completedAt"),
