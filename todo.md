@@ -1635,3 +1635,9 @@
 - [x] Action buttons dispatch x/c/v (A/B/C) and a/s/d (X/Y/Z) events
 - [x] START and MODE dispatch Enter and Shift events
 - [ ] Awaiting user testing on mobile device
+
+
+## SEGA Controller Button Styling
+- [x] Make X/Y/Z buttons same size as A/B/C (w-12 h-12)
+- [x] Add semi-transparency to all action buttons (50% opacity, 70% on hover)
+- [x] Ensure consistent button appearance across all controller buttons

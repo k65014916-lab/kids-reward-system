@@ -289,21 +289,21 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
                   <button
                     onTouchStart={() => handleButtonPress('x', true)}
                     onTouchEnd={() => handleButtonPress('x', false)}
-                    className="w-10 h-10 bg-blue-500/70 hover:bg-blue-500/90 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold text-sm"
+                    className="w-12 h-12 bg-blue-500/50 hover:bg-blue-500/70 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
                   >
                     X
                   </button>
                   <button
                     onTouchStart={() => handleButtonPress('y', true)}
                     onTouchEnd={() => handleButtonPress('y', false)}
-                    className="w-10 h-10 bg-green-500/70 hover:bg-green-500/90 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold text-sm"
+                    className="w-12 h-12 bg-green-500/50 hover:bg-green-500/70 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
                   >
                     Y
                   </button>
                   <button
                     onTouchStart={() => handleButtonPress('z', true)}
                     onTouchEnd={() => handleButtonPress('z', false)}
-                    className="w-10 h-10 bg-purple-500/70 hover:bg-purple-500/90 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold text-sm"
+                    className="w-12 h-12 bg-purple-500/50 hover:bg-purple-500/70 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
                   >
                     Z
                   </button>
@@ -314,21 +314,21 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
                   <button
                     onTouchStart={() => handleButtonPress('a', true)}
                     onTouchEnd={() => handleButtonPress('a', false)}
-                    className="w-12 h-12 bg-red-500/70 hover:bg-red-500/90 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                    className="w-12 h-12 bg-red-500/50 hover:bg-red-500/70 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
                   >
                     A
                   </button>
                   <button
                     onTouchStart={() => handleButtonPress('b', true)}
                     onTouchEnd={() => handleButtonPress('b', false)}
-                    className="w-12 h-12 bg-yellow-500/70 hover:bg-yellow-500/90 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                    className="w-12 h-12 bg-yellow-500/50 hover:bg-yellow-500/70 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
                   >
                     B
                   </button>
                   <button
                     onTouchStart={() => handleButtonPress('c', true)}
                     onTouchEnd={() => handleButtonPress('c', false)}
-                    className="w-12 h-12 bg-orange-500/70 hover:bg-orange-500/90 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
+                    className="w-12 h-12 bg-orange-500/50 hover:bg-orange-500/70 rounded-full border-2 border-white/50 flex items-center justify-center text-white font-bold"
                   >
                     C
                   </button>
