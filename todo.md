@@ -1697,3 +1697,7 @@
 - [x] Update task.verify to increment counter when recurring task is approved
 - [x] Display completion counter on task cards (e.g., "✓ Completed 3 times")
 - [x] Write vitest tests for completion counter functionality
+
+## UI Cleanup: Achievement Card
+- [x] Remove trophy icon from achievement card header
+- [x] Remove "ДОСТИЖЕНИЯ" title from achievement card header

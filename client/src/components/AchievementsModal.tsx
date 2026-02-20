@@ -16,7 +16,7 @@ export function AchievementsModal({ isOpen, onClose, currentRating }: Achievemen
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[80vh] bg-slate-950 border-yellow-400/30 w-[95vw] sm:w-full">
         <DialogHeader>
-          <DialogTitle className="text-lg sm:text-2xl text-yellow-300 leading-tight">🏆 Достижения</DialogTitle>
+          <DialogTitle className="text-lg sm:text-2xl text-yellow-300 leading-tight"></DialogTitle>
         </DialogHeader>
 
         <ScrollArea className="h-full pr-4">
