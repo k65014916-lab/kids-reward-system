@@ -35,7 +35,7 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const emulatorRef = useRef<any>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const joystickContainerRef = useRef<HTMLDivElement>(null);
+  const joystickRef = useRef<HTMLDivElement>(null);
   const floatingJoystickRef = useRef<HTMLDivElement>(null);
   const activeKeysRef = useRef<Set<string>>(new Set());
 
@@ -48,52 +48,56 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
       if (isMobile) {
         setIsLandscape(window.innerWidth > window.innerHeight);
       } else {
+        // Desktop always considered landscape
         setIsLandscape(true);
       }
     };
-
+    
     checkOrientation();
-    window.addEventListener('orientationchange', checkOrientation);
     window.addEventListener('resize', checkOrientation);
-
+    window.addEventListener('orientationchange', checkOrientation);
+    
     return () => {
-      window.removeEventListener('orientationchange', checkOrientation);
       window.removeEventListener('resize', checkOrientation);
+      window.removeEventListener('orientationchange', checkOrientation);
     };
   }, []);
 
   useEffect(() => {
-    if (!romUrl || !romId) return;
+    if (!romUrl) return;
 
     const loadEmulator = async () => {
       try {
         setIsLoading(true);
-        const response = await fetch(romUrl);
-        const arrayBuffer = await response.arrayBuffer();
-
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/nostalgist@latest/dist/nostalgist.umd.js';
-        script.onload = async () => {
-          const Nostalgist = (window as any).Nostalgist;
-          if (!Nostalgist) throw new Error('Nostalgist library failed to load');
-
-          const emulator = new Nostalgist({
-            canvas: canvasRef.current,
-            rom: new File([arrayBuffer], 'game.rom'),
-            core: 'genesis_plus_gx',
-            autoplay: true,
-          });
-
-          emulatorRef.current = emulator;
-          setIsLoading(false);
-
-          if (sessionId) {
-            await startSessionMutation.mutateAsync({ sessionId });
-            setTimeRemaining(600);
-          }
-        };
-        document.head.appendChild(script);
+        setError(null);
+        
+        // Start session if sessionId provided
+        if (sessionId) {
+          await startSessionMutation.mutateAsync({ sessionId });
+        }
+        
+        // Encode only the filename part of the URL to handle spaces and special characters
+        const urlParts = romUrl.split('/');
+        const filename = urlParts[urlParts.length - 1];
+        const encodedFilename = encodeURIComponent(decodeURIComponent(filename));
+        const encodedRomUrl = [...urlParts.slice(0, -1), encodedFilename].join('/');
+        console.log('[SegaEmulator] Loading ROM:', romUrl);
+        console.log('[SegaEmulator] Encoded ROM URL:', encodedRomUrl);
+        const { Nostalgist } = await import('nostalgist');
+        
+        console.log('[SegaEmulator] Launching Nostalgist...');
+        const nostalgist = await Nostalgist.launch({
+          core: 'genesis_plus_gx',
+          rom: encodedRomUrl,
+          element: canvasRef.current!,
+        });
+        
+        console.log('[SegaEmulator] Emulator launched successfully');
+        emulatorRef.current = nostalgist;
+        // Remove loading state immediately - game is playable
+        setIsLoading(false);
       } catch (err: any) {
+        console.error('[SegaEmulator] Error:', err);
         const errorMsg = err?.message || 'Failed to load emulator';
         setError(errorMsg);
         setIsLoading(false);
@@ -111,6 +115,7 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
     };
   }, [romUrl, sessionId]);
 
+  // Timer for game session
   useEffect(() => {
     if (timeRemaining !== null && timeRemaining > 0) {
       timerRef.current = setInterval(() => {
@@ -138,17 +143,21 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
     onClose();
   };
 
+  // Map buttons to keyboard keys for Nostalgist/RetroArch
+  // Based on RetroArch default mapping:
+  // RetroPad A=X, B=Z, Y=A, X=S, L=Q, R=W
+  // Genesis 6-button: A/B/C (bottom row), X/Y/Z (top row)
   const buttonKeyMap: Record<string, string> = {
     up: 'ArrowUp',
     down: 'ArrowDown',
     left: 'ArrowLeft',
     right: 'ArrowRight',
-    a: 'a',
-    b: 'z',
-    c: 'x',
-    x: 'q',
-    y: 's',
-    z: 'w',
+    a: 'a', // Genesis A (Low Punch) -> RetroPad Y -> A key (swapped with C)
+    b: 'z', // Genesis B (Block) -> RetroPad B -> Z key
+    c: 'x', // Genesis C (Low Kick) -> RetroPad A -> X key (swapped with A)
+    x: 'q', // Genesis X (High Punch) -> RetroPad L -> Q key (swapped with Y)
+    y: 's', // Genesis Y (Run) -> RetroPad X -> S key (swapped with X)
+    z: 'w', // Genesis Z (High Kick) -> RetroPad R -> W key
     start: 'Enter',
     mode: 'Shift',
   };
@@ -160,6 +169,7 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
     const key = buttonKeyMap[button];
     if (!key) return;
 
+    // Create and dispatch keyboard event to the canvas
     const eventType = isPressed ? 'keydown' : 'keyup';
     const event = new KeyboardEvent(eventType, {
       key: key,
@@ -172,82 +182,110 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
     console.log(`[Controller] ${button} ${isPressed ? 'pressed' : 'released'} -> ${key}`);
   };
 
-  // Setup floating joystick with addEventListener for reliable touch handling
-  useEffect(() => {
-    const container = joystickContainerRef.current;
-    if (!container) return;
-
-    const handleTouchStart = (e: TouchEvent) => {
-      if (e.touches.length === 0) return;
-      const touch = e.touches[0];
-      const startPos = { x: touch.clientX, y: touch.clientY };
-      joystickStartPosRef.current = startPos;
-      setFloatingJoystickPos(startPos);
-      setIsJoystickActive(true);
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-      if (!joystickStartPosRef.current || e.touches.length === 0) return;
-      
-      const touch = e.touches[0];
-      const startPos = joystickStartPosRef.current;
-      const radius = 60;
-      
-      let x = touch.clientX - startPos.x;
-      let y = touch.clientY - startPos.y;
-      
-      const distance = Math.sqrt(x * x + y * y);
-      if (distance > radius) {
-        const angle = Math.atan2(y, x);
-        x = Math.cos(angle) * radius;
-        y = Math.sin(angle) * radius;
-      }
-      
-      setJoystickPos({ x: x / radius, y: y / radius });
-      
-      const newKeys = new Set<string>();
-      if (y < -0.3) newKeys.add('up');
-      if (y > 0.3) newKeys.add('down');
-      if (x < -0.3) newKeys.add('left');
-      if (x > 0.3) newKeys.add('right');
-      
-      activeKeysRef.current.forEach(key => {
-        if (!newKeys.has(key)) {
-          handleButtonPress(key, false);
-        }
-      });
-      
-      newKeys.forEach(key => {
-        if (!activeKeysRef.current.has(key)) {
-          handleButtonPress(key, true);
-        }
-      });
-      
-      activeKeysRef.current = newKeys;
-    };
-
-    const handleTouchEnd = () => {
-      setJoystickPos({ x: 0, y: 0 });
-      setFloatingJoystickPos(null);
-      setIsJoystickActive(false);
-      joystickStartPosRef.current = null;
-      activeKeysRef.current.forEach(key => {
+  const handleJoystickMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!joystickRef.current) return;
+    
+    const touch = e.touches[0];
+    const rect = joystickRef.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const radius = rect.width / 2;
+    
+    let x = touch.clientX - centerX;
+    let y = touch.clientY - centerY;
+    
+    // Normalize to circle
+    const distance = Math.sqrt(x * x + y * y);
+    if (distance > radius) {
+      const angle = Math.atan2(y, x);
+      x = Math.cos(angle) * radius;
+      y = Math.sin(angle) * radius;
+    }
+    
+    setJoystickPos({ x: x / radius, y: y / radius });
+    
+    // Determine which keys to press based on position
+    const newKeys = new Set<string>();
+    if (y < -0.3) newKeys.add('up');
+    if (y > 0.3) newKeys.add('down');
+    if (x < -0.3) newKeys.add('left');
+    if (x > 0.3) newKeys.add('right');
+    
+    // Release keys that are no longer pressed
+    activeKeysRef.current.forEach(key => {
+      if (!newKeys.has(key)) {
         handleButtonPress(key, false);
-      });
-      activeKeysRef.current.clear();
-    };
+      }
+    });
+    
+    // Press new keys
+    newKeys.forEach(key => {
+      if (!activeKeysRef.current.has(key)) {
+        handleButtonPress(key, true);
+      }
+    });
+    
+    activeKeysRef.current = newKeys;
+  };
+  
+  const handleJoystickEnd = () => {
+    setJoystickPos({ x: 0, y: 0 });
+    setFloatingJoystickPos(null);
+    setIsJoystickActive(false);
+    joystickStartPosRef.current = null;
+    activeKeysRef.current.forEach(key => {
+      handleButtonPress(key, false);
+    });
+    activeKeysRef.current.clear();
+  };
 
-    // Use capture phase for reliable touch handling
-    container.addEventListener('touchstart', handleTouchStart, { passive: true, capture: true });
-    document.addEventListener('touchmove', handleTouchMove, { passive: true, capture: true });
-    document.addEventListener('touchend', handleTouchEnd, { passive: true, capture: true });
+  const handleFloatingJoystickStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    const startPos = { x: touch.clientX, y: touch.clientY };
+    joystickStartPosRef.current = startPos;
+    setFloatingJoystickPos(startPos);
+    setIsJoystickActive(true);
+  };
 
-    return () => {
-      container.removeEventListener('touchstart', handleTouchStart, true);
-      document.removeEventListener('touchmove', handleTouchMove, true);
-      document.removeEventListener('touchend', handleTouchEnd, true);
-    };
-  }, []);
+  const handleFloatingJoystickMove = (e: React.TouchEvent) => {
+    if (!joystickStartPosRef.current) return;
+    
+    const touch = e.touches[0];
+    const startPos = joystickStartPosRef.current;
+    const radius = 60;
+    
+    let x = touch.clientX - startPos.x;
+    let y = touch.clientY - startPos.y;
+    
+    const distance = Math.sqrt(x * x + y * y);
+    if (distance > radius) {
+      const angle = Math.atan2(y, x);
+      x = Math.cos(angle) * radius;
+      y = Math.sin(angle) * radius;
+    }
+    
+    setJoystickPos({ x: x / radius, y: y / radius });
+    
+    const newKeys = new Set<string>();
+    if (y < -0.3) newKeys.add('up');
+    if (y > 0.3) newKeys.add('down');
+    if (x < -0.3) newKeys.add('left');
+    if (x > 0.3) newKeys.add('right');
+    
+    activeKeysRef.current.forEach(key => {
+      if (!newKeys.has(key)) {
+        handleButtonPress(key, false);
+      }
+    });
+    
+    newKeys.forEach(key => {
+      if (!activeKeysRef.current.has(key)) {
+        handleButtonPress(key, true);
+      }
+    });
+    
+    activeKeysRef.current = newKeys;
+  };
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -320,11 +358,15 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
             className="w-full h-full"
             style={{ imageRendering: 'pixelated' }}
           />
+        </div>
 
-          {/* Floating Joystick Area - Left Half of Screen */}
+        {/* Floating Joystick Area - Left Half of Screen */}
+        {window.innerWidth < 1024 && (
           <div
-            ref={joystickContainerRef}
-            className="absolute bottom-0 left-0 w-1/2 h-full pointer-events-auto select-none z-30"
+            className="absolute bottom-0 left-0 w-1/2 h-full pointer-events-auto select-none"
+            onTouchStart={handleFloatingJoystickStart}
+            onTouchMove={handleFloatingJoystickMove}
+            onTouchEnd={handleJoystickEnd}
             onContextMenu={(e) => e.preventDefault()}
           >
             {/* Idle state - barely visible circle */}
@@ -357,68 +399,68 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
               </div>
             )}
           </div>
+        )}
 
-          {/* Action Buttons (Right Side) - Only on mobile */}
-          {window.innerWidth < 1024 && (
-            <div className="absolute bottom-0 right-0 w-1/2 h-48 pointer-events-auto select-none z-30" onContextMenu={(e) => e.preventDefault()}>
-              <div className="relative w-full h-full">
-                {/* Top Row: X Y Z */}
-                <div className="absolute top-4 right-4 flex gap-3">
-                  <button
-                    onTouchStart={() => handleButtonPress('x', true)}
-                    onTouchEnd={() => handleButtonPress('x', false)}
-                    className="w-16 h-16 bg-blue-500/10 hover:bg-blue-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                  >
-                    X
-                  </button>
-                  <button
-                    onTouchStart={() => handleButtonPress('y', true)}
-                    onTouchEnd={() => handleButtonPress('y', false)}
-                    className="w-16 h-16 bg-green-500/10 hover:bg-green-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                  >
-                    Y
-                  </button>
-                  <button
-                    onTouchStart={() => handleButtonPress('z', true)}
-                    onTouchEnd={() => handleButtonPress('z', false)}
-                    className="w-16 h-16 bg-purple-500/10 hover:bg-purple-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                  >
-                    Z
-                  </button>
-                </div>
-
-                {/* Bottom Row: A B C */}
-                <div className="absolute bottom-4 right-4 flex gap-3">
-                  <button
-                    onTouchStart={() => handleButtonPress('a', true)}
-                    onTouchEnd={() => handleButtonPress('a', false)}
-                    className="w-16 h-16 bg-red-500/10 hover:bg-red-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                  >
-                    A
-                  </button>
-                  <button
-                    onTouchStart={() => handleButtonPress('b', true)}
-                    onTouchEnd={() => handleButtonPress('b', false)}
-                    className="w-16 h-16 bg-yellow-600/10 hover:bg-yellow-600/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                  >
-                    B
-                  </button>
-                  <button
-                    onTouchStart={() => handleButtonPress('c', true)}
-                    onTouchEnd={() => handleButtonPress('c', false)}
-                    className="w-16 h-16 bg-orange-600/10 hover:bg-orange-600/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                  >
-                    C
-                  </button>
-                </div>
+        {/* Action Buttons (Right Side) - Only on mobile */}
+        {window.innerWidth < 1024 && (
+          <div className="absolute bottom-0 right-0 w-1/2 h-48 pointer-events-auto select-none" onContextMenu={(e) => e.preventDefault()}>
+            <div className="relative w-full h-full">
+              {/* Top Row: X Y Z */}
+              <div className="absolute top-4 right-4 flex gap-3">
+                <button
+                  onTouchStart={() => handleButtonPress('x', true)}
+                  onTouchEnd={() => handleButtonPress('x', false)}
+                  className="w-16 h-16 bg-blue-500/10 hover:bg-blue-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
+                >
+                  X
+                </button>
+                <button
+                  onTouchStart={() => handleButtonPress('y', true)}
+                  onTouchEnd={() => handleButtonPress('y', false)}
+                  className="w-16 h-16 bg-green-500/10 hover:bg-green-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
+                >
+                  Y
+                </button>
+                <button
+                  onTouchStart={() => handleButtonPress('z', true)}
+                  onTouchEnd={() => handleButtonPress('z', false)}
+                  className="w-16 h-16 bg-purple-500/10 hover:bg-purple-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
+                >
+                  Z
+                </button>
+              </div>
+              
+              {/* Bottom Row: A B C */}
+              <div className="absolute bottom-4 right-4 flex gap-3">
+                <button
+                  onTouchStart={() => handleButtonPress('a', true)}
+                  onTouchEnd={() => handleButtonPress('a', false)}
+                  className="w-16 h-16 bg-red-500/10 hover:bg-red-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
+                >
+                  A
+                </button>
+                <button
+                  onTouchStart={() => handleButtonPress('b', true)}
+                  onTouchEnd={() => handleButtonPress('b', false)}
+                  className="w-16 h-16 bg-yellow-500/10 hover:bg-yellow-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
+                >
+                  B
+                </button>
+                <button
+                  onTouchStart={() => handleButtonPress('c', true)}
+                  onTouchEnd={() => handleButtonPress('c', false)}
+                  className="w-16 h-16 bg-orange-500/10 hover:bg-orange-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
+                >
+                  C
+                </button>
               </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
-        {/* Bottom Controls */}
+        {/* Center Buttons: START and MODE */}
         {window.innerWidth < 1024 && (
-          <div className="flex items-center justify-center gap-4 p-4 bg-gray-900 border-t border-gray-700">
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-6 pointer-events-auto select-none" onContextMenu={(e) => e.preventDefault()}>
             <button
               onTouchStart={() => handleButtonPress('start', true)}
               onTouchEnd={() => handleButtonPress('start', false)}
@@ -461,8 +503,8 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
         onPlay(selectedRom.romUrl, selectedRom.id);
       }
     },
-    onError: (error: any) => {
-      toast.error(error?.message || 'Purchase failed');
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 
