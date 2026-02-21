@@ -454,17 +454,15 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
 
   const handlePurchase = () => {
     if (!selectedRom) return;
-    const coinsCost = durationMinutes * coinsPerMinute;
     
     purchaseSessionMutation.mutate({
       romId: selectedRom.id,
       durationMinutes,
-      coinsCost,
     });
   };
 
   const child = childrenList?.[0];
-  const coinsCost = durationMinutes * coinsPerMinute;
+  const coinsCost = Math.ceil(durationMinutes / 10);
 
   return (
     <>

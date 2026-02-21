@@ -1718,3 +1718,8 @@
 - [x] Implement touch tracking for smooth movement in any direction
 - [x] Add visual feedback showing joystick position
 - [x] Test analog joystick responsiveness
+
+## Feature: SEGA Game Pricing
+- [x] Set SEGA game cost to 1 coin per 10 minutes of gameplay
+- [x] Deduct coins from child's balance when starting session
+- [x] Refund unused coins if session ends early

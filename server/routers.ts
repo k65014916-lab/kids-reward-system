@@ -1902,7 +1902,6 @@ export const appRouter = router({
       .input(z.object({
         romId: z.number(),
         durationMinutes: z.number(),
-        coinsCost: z.number(),
       }))
       .mutation(async ({ input, ctx }) => {
         if (ctx.user.status !== 'child') {
@@ -1912,27 +1911,30 @@ export const appRouter = router({
         const child = await db.getChildByUserId(ctx.user.id);
         if (!child) throw new TRPCError({ code: 'NOT_FOUND', message: 'Child profile not found' });
         
+        // Calculate cost: 1 coin per 10 minutes
+        const coinsCost = Math.ceil(input.durationMinutes / 10);
+        
         // Check if child has enough coins
-        if (child.coinBalance < input.coinsCost) {
+        if (child.coinBalance < coinsCost) {
           throw new TRPCError({ code: 'BAD_REQUEST', message: 'Not enough coins' });
         }
         
         // Deduct coins
-        await db.updateChildBalance(child.id, child.coinBalance - input.coinsCost);
+        await db.updateChildBalance(child.id, child.coinBalance - coinsCost);
         
         // Create game session
         const session = await db.createSegaGameSession({
           childId: child.id,
           romId: input.romId,
           durationMinutes: input.durationMinutes,
-          coinsCost: input.coinsCost,
+          coinsCost: coinsCost,
           status: 'pending',
         });
         
         // Create transaction record
         await db.createTransaction({
           childId: child.id,
-          amount: -input.coinsCost,
+          amount: -coinsCost,
           type: 'game_reward',
           description: `SEGA game session (${input.durationMinutes} min)`,
         });
