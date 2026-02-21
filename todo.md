@@ -1730,3 +1730,9 @@
 - [x] Show barely visible circle in idle state
 - [x] Display joystick at finger position on touch
 - [x] Implement joystick movement with visual feedback
+
+## Bug: Floating Joystick Instability
+- [x] Fix unreliable touch detection - joystick not responding to all touches
+- [x] Improve coordinate calculation for accurate finger position tracking
+- [x] Ensure fast response time for game-critical input
+- [x] Test joystick across entire left half of screen
