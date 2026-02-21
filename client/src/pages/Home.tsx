@@ -154,7 +154,7 @@ export default function Home() {
               romId={selectedSegaRom.id}
             />
           ) : (
-            <SegaBanner onPlay={(romUrl, romId) => {
+            <SegaBanner onPlay={(romUrl: string, romId: number) => {
               setSelectedSegaRom({ url: romUrl, id: romId });
               setIsPlayingSega(true);
             }} />

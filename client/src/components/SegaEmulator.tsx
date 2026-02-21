@@ -1,4 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -16,6 +18,10 @@ interface SegaEmulatorProps {
   sessionId?: number;
 }
 
+interface SegaBannerProps {
+  onPlay: (romUrl: string, romId: number) => void;
+}
+
 export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulatorProps) {
   console.log('[SegaEmulator] Component rendered with:', { romUrl, romId, sessionId });
   const [isLandscape, setIsLandscape] = useState(false);
@@ -23,10 +29,14 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
   const [error, setError] = useState<string | null>(null);
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
   const [joystickPos, setJoystickPos] = useState({ x: 0, y: 0 });
+  const [floatingJoystickPos, setFloatingJoystickPos] = useState<{ x: number; y: number } | null>(null);
+  const [isJoystickActive, setIsJoystickActive] = useState(false);
+  const joystickStartPosRef = useRef<{ x: number; y: number } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const emulatorRef = useRef<any>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const joystickRef = useRef<HTMLDivElement>(null);
+  const floatingJoystickRef = useRef<HTMLDivElement>(null);
   const activeKeysRef = useRef<Set<string>>(new Set());
 
   const startSessionMutation = trpc.sega.startSession.useMutation();
@@ -220,10 +230,61 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
   
   const handleJoystickEnd = () => {
     setJoystickPos({ x: 0, y: 0 });
+    setFloatingJoystickPos(null);
+    setIsJoystickActive(false);
+    joystickStartPosRef.current = null;
     activeKeysRef.current.forEach(key => {
       handleButtonPress(key, false);
     });
     activeKeysRef.current.clear();
+  };
+
+  const handleFloatingJoystickStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    const startPos = { x: touch.clientX, y: touch.clientY };
+    joystickStartPosRef.current = startPos;
+    setFloatingJoystickPos(startPos);
+    setIsJoystickActive(true);
+  };
+
+  const handleFloatingJoystickMove = (e: React.TouchEvent) => {
+    if (!joystickStartPosRef.current) return;
+    
+    const touch = e.touches[0];
+    const startPos = joystickStartPosRef.current;
+    const radius = 60;
+    
+    let x = touch.clientX - startPos.x;
+    let y = touch.clientY - startPos.y;
+    
+    const distance = Math.sqrt(x * x + y * y);
+    if (distance > radius) {
+      const angle = Math.atan2(y, x);
+      x = Math.cos(angle) * radius;
+      y = Math.sin(angle) * radius;
+    }
+    
+    setJoystickPos({ x: x / radius, y: y / radius });
+    
+    const newKeys = new Set<string>();
+    if (y < -0.3) newKeys.add('up');
+    if (y > 0.3) newKeys.add('down');
+    if (x < -0.3) newKeys.add('left');
+    if (x > 0.3) newKeys.add('right');
+    
+    activeKeysRef.current.forEach(key => {
+      if (!newKeys.has(key)) {
+        handleButtonPress(key, false);
+      }
+    });
+    
+    newKeys.forEach(key => {
+      if (!activeKeysRef.current.has(key)) {
+        handleButtonPress(key, true);
+      }
+    });
+    
+    activeKeysRef.current = newKeys;
   };
 
   const formatTime = (seconds: number) => {
@@ -251,156 +312,174 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black flex flex-col">
-      {/* Header with Timer and Close Button */}
-      <div className="absolute top-2 left-0 right-0 z-10 flex items-center justify-between px-4">
-        {timeRemaining !== null && (
-          <div className="bg-black/70 px-4 py-2 rounded flex items-center gap-2 text-primary font-bold">
-            <Clock className="w-4 h-4" />
-            {formatTime(timeRemaining)}
+    <>
+      <div className="fixed inset-0 z-50 bg-black flex flex-col">
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 bg-gray-900 border-b border-gray-700">
+          <h2 className="text-xl font-bold text-primary">SEGA Genesis</h2>
+          <div className="flex items-center gap-4">
+            {timeRemaining !== null && (
+              <div className="flex items-center gap-2 text-primary">
+                <Clock className="w-5 h-5" />
+                <span className="font-mono">{formatTime(timeRemaining)}</span>
+              </div>
+            )}
+            <Button onClick={onClose} variant="ghost" size="icon">
+              <X className="w-5 h-5" />
+            </Button>
           </div>
-        )}
-        <div className="ml-auto">
-          <Button
-            onClick={onClose}
-            variant="ghost"
-            size="sm"
-            className="bg-black/50 hover:bg-black/70"
-          >
-            <X className="w-4 h-4" />
-          </Button>
         </div>
-      </div>
 
-      {/* Game Screen */}
-      <div className="flex-1 relative flex items-center justify-center bg-black">
-        {isLoading && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-center space-y-4">
-              <div className="animate-spin text-4xl">🎮</div>
-              <p className="text-primary">Loading game...</p>
-            </div>
-          </div>
-        )}
-        {error && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-center space-y-4">
-              <p className="text-red-500">{error}</p>
-              <Button onClick={onClose} variant="outline">Close</Button>
-            </div>
-          </div>
-        )}
-        <canvas
-          ref={canvasRef}
-          className="w-full h-full"
-          style={{ imageRendering: 'pixelated' }}
-        />
-      </div>
-
-      {/* Virtual Controller - Only on mobile */}
-      {window.innerWidth < 1024 && (
-        <div className="absolute bottom-0 left-0 right-0 h-48 pointer-events-none select-none">
-          <div className="relative w-full h-full pointer-events-auto select-none" onContextMenu={(e) => e.preventDefault()}>
-            {/* Analog Joystick (Left Side) - PlayStation Style */}
-            <div
-              ref={joystickRef}
-              onTouchMove={handleJoystickMove}
-              onTouchEnd={handleJoystickEnd}
-              className="absolute left-4 bottom-12 w-48 h-48 rounded-full border-3 border-white/7 bg-white/2 cursor-grab active:cursor-grabbing select-none"
-            >
-              {/* Inner circle - visual feedback */}
-              <div
-                className="absolute w-16 h-16 rounded-full bg-white/10 border border-white/20 transition-all"
-                style={{
-                  left: `calc(50% + ${joystickPos.x * 40}px - 32px)`,
-                  top: `calc(50% + ${joystickPos.y * 40}px - 32px)`,
-                }}
-              />
-              {/* Center dot */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-white/20 rounded-full" />
-            </div>
-
-            {/* Action Buttons (Right Side) - Enlarged and More Transparent */}
-            <div className="absolute right-4 bottom-12 w-56 h-40">
-              <div className="relative w-full h-full">
-                {/* Top Row: X Y Z */}
-                <div className="absolute top-0 right-0 flex gap-3">
-                  <button
-                    onTouchStart={() => handleButtonPress('x', true)}
-                    onTouchEnd={() => handleButtonPress('x', false)}
-                    className="w-16 h-16 bg-blue-500/10 hover:bg-blue-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                  >
-                    X
-                  </button>
-                  <button
-                    onTouchStart={() => handleButtonPress('y', true)}
-                    onTouchEnd={() => handleButtonPress('y', false)}
-                    className="w-16 h-16 bg-green-500/10 hover:bg-green-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                  >
-                    Y
-                  </button>
-                  <button
-                    onTouchStart={() => handleButtonPress('z', true)}
-                    onTouchEnd={() => handleButtonPress('z', false)}
-                    className="w-16 h-16 bg-purple-500/10 hover:bg-purple-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                  >
-                    Z
-                  </button>
-                </div>
-                
-                {/* Bottom Row: A B C */}
-                <div className="absolute bottom-0 right-0 flex gap-3">
-                  <button
-                    onTouchStart={() => handleButtonPress('a', true)}
-                    onTouchEnd={() => handleButtonPress('a', false)}
-                    className="w-16 h-16 bg-red-500/10 hover:bg-red-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                  >
-                    A
-                  </button>
-                  <button
-                    onTouchStart={() => handleButtonPress('b', true)}
-                    onTouchEnd={() => handleButtonPress('b', false)}
-                    className="w-16 h-16 bg-yellow-500/10 hover:bg-yellow-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                  >
-                    B
-                  </button>
-                  <button
-                    onTouchStart={() => handleButtonPress('c', true)}
-                    onTouchEnd={() => handleButtonPress('c', false)}
-                    className="w-16 h-16 bg-orange-500/10 hover:bg-orange-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                  >
-                    C
-                  </button>
-                </div>
+        {/* Game Container */}
+        <div className="flex-1 relative bg-black overflow-hidden">
+          {isLoading && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/80 z-40">
+              <div className="text-center space-y-4">
+                <div className="animate-spin text-4xl">⚙️</div>
+                <p className="text-primary">Loading game...</p>
               </div>
             </div>
+          )}
+          
+          {error && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/80 z-40">
+              <div className="text-center space-y-4 p-8">
+                <div className="text-4xl">❌</div>
+                <p className="text-red-500">{error}</p>
+                <Button onClick={onClose} variant="outline">
+                  Close
+                </Button>
+              </div>
+            </div>
+          )}
+          
+          <canvas
+            ref={canvasRef}
+            className="w-full h-full"
+            style={{ imageRendering: 'pixelated' }}
+          />
+        </div>
 
-            {/* Center Buttons: START and MODE - Enlarged and More Transparent */}
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-6">
-              <button
-                onTouchStart={() => handleButtonPress('start', true)}
-                onTouchEnd={() => handleButtonPress('start', false)}
-                className="px-8 py-3 bg-gray-600/8 hover:bg-gray-600/13 rounded-lg border-3 border-white/10 text-white font-bold text-sm transition-all select-none"
+        {/* Floating Joystick Area - Left Half of Screen */}
+        {window.innerWidth < 1024 && (
+          <div
+            className="absolute bottom-0 left-0 w-1/2 h-full pointer-events-auto select-none"
+            onTouchStart={handleFloatingJoystickStart}
+            onTouchMove={handleFloatingJoystickMove}
+            onTouchEnd={handleJoystickEnd}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            {/* Idle state - barely visible circle */}
+            {!isJoystickActive && (
+              <div className="absolute bottom-12 left-8 w-32 h-32 rounded-full border-2 border-white/5 bg-white/1" />
+            )}
+
+            {/* Floating Joystick - appears at touch position */}
+            {isJoystickActive && floatingJoystickPos && (
+              <div
+                ref={floatingJoystickRef}
+                className="absolute w-32 h-32 rounded-full border-3 border-white/15 bg-white/3 pointer-events-none"
+                style={{
+                  left: `${floatingJoystickPos.x - 64}px`,
+                  top: `${floatingJoystickPos.y - 64}px`,
+                  transition: 'none',
+                }}
               >
-                START
-              </button>
-              <button
-                onTouchStart={() => handleButtonPress('mode', true)}
-                onTouchEnd={() => handleButtonPress('mode', false)}
-                className="px-8 py-3 bg-gray-600/8 hover:bg-gray-600/13 rounded-lg border-3 border-white/10 text-white font-bold text-sm transition-all select-none"
-              >
-                MODE
-              </button>
+                {/* Center circle - base */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-white/30 rounded-full" />
+                
+                {/* Moving button - follows finger movement */}
+                <div
+                  className="absolute w-12 h-12 rounded-full bg-white/20 border-2 border-white/40 transition-all"
+                  style={{
+                    left: `calc(50% + ${joystickPos.x * 30}px - 24px)`,
+                    top: `calc(50% + ${joystickPos.y * 30}px - 24px)`,
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Action Buttons (Right Side) - Only on mobile */}
+        {window.innerWidth < 1024 && (
+          <div className="absolute bottom-0 right-0 w-1/2 h-48 pointer-events-auto select-none" onContextMenu={(e) => e.preventDefault()}>
+            <div className="relative w-full h-full">
+              {/* Top Row: X Y Z */}
+              <div className="absolute top-4 right-4 flex gap-3">
+                <button
+                  onTouchStart={() => handleButtonPress('x', true)}
+                  onTouchEnd={() => handleButtonPress('x', false)}
+                  className="w-16 h-16 bg-blue-500/10 hover:bg-blue-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
+                >
+                  X
+                </button>
+                <button
+                  onTouchStart={() => handleButtonPress('y', true)}
+                  onTouchEnd={() => handleButtonPress('y', false)}
+                  className="w-16 h-16 bg-green-500/10 hover:bg-green-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
+                >
+                  Y
+                </button>
+                <button
+                  onTouchStart={() => handleButtonPress('z', true)}
+                  onTouchEnd={() => handleButtonPress('z', false)}
+                  className="w-16 h-16 bg-purple-500/10 hover:bg-purple-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
+                >
+                  Z
+                </button>
+              </div>
+              
+              {/* Bottom Row: A B C */}
+              <div className="absolute bottom-4 right-4 flex gap-3">
+                <button
+                  onTouchStart={() => handleButtonPress('a', true)}
+                  onTouchEnd={() => handleButtonPress('a', false)}
+                  className="w-16 h-16 bg-red-500/10 hover:bg-red-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
+                >
+                  A
+                </button>
+                <button
+                  onTouchStart={() => handleButtonPress('b', true)}
+                  onTouchEnd={() => handleButtonPress('b', false)}
+                  className="w-16 h-16 bg-yellow-500/10 hover:bg-yellow-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
+                >
+                  B
+                </button>
+                <button
+                  onTouchStart={() => handleButtonPress('c', true)}
+                  onTouchEnd={() => handleButtonPress('c', false)}
+                  className="w-16 h-16 bg-orange-500/10 hover:bg-orange-500/17 rounded-full border-3 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
+                >
+                  C
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
-  );
-}
+        )}
 
-interface SegaBannerProps {
-  onPlay: (romUrl: string, romId: number) => void;
+        {/* Center Buttons: START and MODE */}
+        {window.innerWidth < 1024 && (
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-6 pointer-events-auto select-none" onContextMenu={(e) => e.preventDefault()}>
+            <button
+              onTouchStart={() => handleButtonPress('start', true)}
+              onTouchEnd={() => handleButtonPress('start', false)}
+              className="px-8 py-3 bg-gray-600/8 hover:bg-gray-600/13 rounded-lg border-3 border-white/10 text-white font-bold text-sm transition-all select-none"
+            >
+              START
+            </button>
+            <button
+              onTouchStart={() => handleButtonPress('mode', true)}
+              onTouchEnd={() => handleButtonPress('mode', false)}
+              className="px-8 py-3 bg-gray-600/8 hover:bg-gray-600/13 rounded-lg border-3 border-white/10 text-white font-bold text-sm transition-all select-none"
+            >
+              MODE
+            </button>
+          </div>
+        )}
+      </div>
+    </>
+  );
 }
 
 export function SegaBanner({ onPlay }: SegaBannerProps) {
@@ -409,21 +488,17 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const [selectedRom, setSelectedRom] = useState<any>(null);
   const [durationMinutes, setDurationMinutes] = useState(30);
-  const [coinsPerMinute] = useState(2); // 2 coins per minute
-
   const { data: roms, isLoading } = trpc.sega.listRoms.useQuery();
   const { data: childrenList } = trpc.child.list.useQuery();
   const utils = trpc.useUtils();
   
   const isParent = user?.status === 'parent' || user?.role === 'admin';
-
   const purchaseSessionMutation = trpc.sega.purchaseSession.useMutation({
     onSuccess: (session) => {
       utils.child.list.invalidate();
       setShowPurchaseDialog(false);
       setShowGameLibrary(false);
       toast.success(`Game session purchased! ${durationMinutes} minutes of playtime.`);
-      // Launch game with session
       if (selectedRom) {
         onPlay(selectedRom.romUrl, selectedRom.id);
       }
@@ -439,13 +514,10 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
 
   const handleRomSelect = (rom: any) => {
     console.log('[SegaBanner] ROM selected:', rom);
-    console.log('[SegaBanner] ROM romUrl:', rom.romUrl);
     setSelectedRom(rom);
-    // Parents can play directly without purchase
     if (isParent) {
       setShowGameLibrary(false);
       toast.success(`Launching ${rom.title}...`);
-      console.log('[SegaBanner] Calling onPlay with:', rom.romUrl, rom.id);
       onPlay(rom.romUrl, rom.id);
     } else {
       setShowPurchaseDialog(true);
@@ -454,7 +526,6 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
 
   const handlePurchase = () => {
     if (!selectedRom) return;
-    
     purchaseSessionMutation.mutate({
       romId: selectedRom.id,
       durationMinutes,
@@ -467,7 +538,6 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
   return (
     <>
       <div className="w-full pixel-border bg-gradient-to-r from-blue-900/30 to-purple-900/30 p-4 md:p-6 relative overflow-hidden">
-        {/* Animated background elements */}
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-32 h-32 bg-blue-500 rounded-full blur-3xl animate-pulse" />
           <div className="absolute bottom-0 right-0 w-32 h-32 bg-purple-500 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
@@ -494,13 +564,12 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
               ▶ PLAY SEGA
             </Button>
             <p className="text-xs text-muted-foreground">
-              {isParent ? 'Free play for parents' : `${coinsPerMinute} coins per minute`} • Rotate to landscape
+              {isParent ? 'Free play for parents' : '1 coin per 10 minutes'} • Rotate to landscape
             </p>
           </div>
         </div>
       </div>
 
-      {/* Game Library Dialog */}
       <Dialog open={showGameLibrary} onOpenChange={setShowGameLibrary}>
         <DialogContent className="pixel-border max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
@@ -513,7 +582,7 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
             </div>
           ) : roms && roms.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {roms.map((rom) => (
+              {roms.map((rom: any) => (
                 <Card
                   key={rom.id}
                   className="pixel-border cursor-pointer hover:border-primary transition-colors"
@@ -550,7 +619,6 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
         </DialogContent>
       </Dialog>
 
-      {/* Purchase Dialog */}
       <Dialog open={showPurchaseDialog} onOpenChange={setShowPurchaseDialog}>
         <DialogContent className="pixel-border max-w-md">
           <DialogHeader>

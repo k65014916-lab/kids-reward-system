@@ -1723,3 +1723,10 @@
 - [x] Set SEGA game cost to 1 coin per 10 minutes of gameplay
 - [x] Deduct coins from child's balance when starting session
 - [x] Refund unused coins if session ends early
+
+## Feature: Floating Joystick (Floating D-pad)
+- [x] Replace fixed joystick with floating joystick that appears under finger
+- [x] Implement touch detection in left half of screen
+- [x] Show barely visible circle in idle state
+- [x] Display joystick at finger position on touch
+- [x] Implement joystick movement with visual feedback
