@@ -314,24 +314,20 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
   return (
     <>
       <div className="fixed inset-0 z-50 bg-black flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 bg-gray-900 border-b border-gray-700">
-          <h2 className="text-xl font-bold text-primary">SEGA Genesis</h2>
-          <div className="flex items-center gap-4">
-            {timeRemaining !== null && (
-              <div className="flex items-center gap-2 text-primary">
-                <Clock className="w-5 h-5" />
-                <span className="font-mono">{formatTime(timeRemaining)}</span>
-              </div>
-            )}
-            <Button onClick={onClose} variant="ghost" size="icon">
-              <X className="w-5 h-5" />
-            </Button>
-          </div>
-        </div>
-
         {/* Game Container */}
         <div className="flex-1 relative bg-black overflow-hidden">
+          {/* Close button - top right corner */}
+          <Button onClick={onClose} variant="ghost" size="icon" className="absolute top-4 right-4 z-40 hover:bg-gray-800/50">
+            <X className="w-5 h-5" />
+          </Button>
+
+          {/* Timer - top left corner */}
+          {timeRemaining !== null && (
+            <div className="absolute top-4 left-4 z-40 flex items-center gap-2 text-primary bg-black/50 px-3 py-2 rounded">
+              <Clock className="w-4 h-4" />
+              <span className="font-mono text-sm">{formatTime(timeRemaining)}</span>
+            </div>
+          )}
           {isLoading && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/80 z-40">
               <div className="text-center space-y-4">

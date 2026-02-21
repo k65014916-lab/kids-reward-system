@@ -1730,3 +1730,8 @@
 - [x] Show barely visible circle in idle state
 - [x] Display joystick at finger position on touch
 - [x] Implement joystick movement with visual feedback
+
+## UI Optimization: SEGA Emulator Screen Space
+- [x] Remove header bar with "SEGA GENESIS" title to maximize game area
+- [x] Move close button to corner overlay (top-right)
+- [x] Hide timer during gameplay (show only when needed)
