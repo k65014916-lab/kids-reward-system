@@ -1735,3 +1735,9 @@
 - [x] Remove header bar with "SEGA GENESIS" title to maximize game area
 - [x] Move close button to corner overlay (top-right)
 - [x] Hide timer during gameplay (show only when needed)
+
+## UI Optimization: Mobile Landscape Game Selection
+- [x] Reduce game card size for landscape orientation
+- [x] Implement horizontal scrolling layout for game cards
+- [x] Show multiple games side-by-side on landscape view
+- [x] Add navigation arrows for card scrolling

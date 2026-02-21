@@ -567,7 +567,7 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
       </div>
 
       <Dialog open={showGameLibrary} onOpenChange={setShowGameLibrary}>
-        <DialogContent className="pixel-border max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="pixel-border max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">🎮 GAME LIBRARY</DialogTitle>
           </DialogHeader>
@@ -577,32 +577,34 @@ export function SegaBanner({ onPlay }: SegaBannerProps) {
               <div className="animate-spin text-4xl">🎮</div>
             </div>
           ) : roms && roms.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {roms.map((rom: any) => (
-                <Card
-                  key={rom.id}
-                  className="pixel-border cursor-pointer hover:border-primary transition-colors"
-                  onClick={() => handleRomSelect(rom)}
-                >
-                  <CardHeader>
-                    <CardTitle className="text-lg">{rom.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-2">
-                    {rom.coverImageUrl && (
-                      <img
-                        src={rom.coverImageUrl}
-                        alt={rom.title}
-                        className="w-full h-32 object-cover rounded pixel-border"
-                      />
-                    )}
-                    {rom.description && (
-                      <p className="text-sm text-muted-foreground line-clamp-2">
-                        {rom.description}
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
+            <div className="flex-1 overflow-x-auto overflow-y-hidden">
+              <div className="flex gap-4 pb-4 min-w-min px-4 landscape:flex-wrap landscape:overflow-y-auto landscape:overflow-x-hidden">
+                {roms.map((rom: any) => (
+                  <Card
+                    key={rom.id}
+                    className="pixel-border cursor-pointer hover:border-primary transition-colors flex-shrink-0 w-48 landscape:w-full landscape:flex-shrink"
+                    onClick={() => handleRomSelect(rom)}
+                  >
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-base line-clamp-1">{rom.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      {rom.coverImageUrl && (
+                        <img
+                          src={rom.coverImageUrl}
+                          alt={rom.title}
+                          className="w-full h-24 object-cover rounded pixel-border landscape:h-16"
+                        />
+                      )}
+                      {rom.description && (
+                        <p className="text-xs text-muted-foreground line-clamp-1 landscape:hidden">
+                          {rom.description}
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             </div>
           ) : (
             <div className="text-center py-12">
