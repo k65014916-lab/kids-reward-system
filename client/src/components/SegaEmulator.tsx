@@ -22,9 +22,12 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
+  const [joystickPos, setJoystickPos] = useState({ x: 0, y: 0 });
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const emulatorRef = useRef<any>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const joystickRef = useRef<HTMLDivElement>(null);
+  const activeKeysRef = useRef<Set<string>>(new Set());
 
   const startSessionMutation = trpc.sega.startSession.useMutation();
   const endSessionMutation = trpc.sega.endSession.useMutation();
@@ -169,6 +172,60 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
     console.log(`[Controller] ${button} ${isPressed ? 'pressed' : 'released'} -> ${key}`);
   };
 
+  const handleJoystickMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!joystickRef.current) return;
+    
+    const touch = e.touches[0];
+    const rect = joystickRef.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const radius = rect.width / 2;
+    
+    let x = touch.clientX - centerX;
+    let y = touch.clientY - centerY;
+    
+    // Normalize to circle
+    const distance = Math.sqrt(x * x + y * y);
+    if (distance > radius) {
+      const angle = Math.atan2(y, x);
+      x = Math.cos(angle) * radius;
+      y = Math.sin(angle) * radius;
+    }
+    
+    setJoystickPos({ x: x / radius, y: y / radius });
+    
+    // Determine which keys to press based on position
+    const newKeys = new Set<string>();
+    if (y < -0.3) newKeys.add('up');
+    if (y > 0.3) newKeys.add('down');
+    if (x < -0.3) newKeys.add('left');
+    if (x > 0.3) newKeys.add('right');
+    
+    // Release keys that are no longer pressed
+    activeKeysRef.current.forEach(key => {
+      if (!newKeys.has(key)) {
+        handleButtonPress(key, false);
+      }
+    });
+    
+    // Press new keys
+    newKeys.forEach(key => {
+      if (!activeKeysRef.current.has(key)) {
+        handleButtonPress(key, true);
+      }
+    });
+    
+    activeKeysRef.current = newKeys;
+  };
+  
+  const handleJoystickEnd = () => {
+    setJoystickPos({ x: 0, y: 0 });
+    activeKeysRef.current.forEach(key => {
+      handleButtonPress(key, false);
+    });
+    activeKeysRef.current.clear();
+  };
+
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -244,47 +301,23 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
       {window.innerWidth < 1024 && (
         <div className="absolute bottom-0 left-0 right-0 h-48 pointer-events-none select-none">
           <div className="relative w-full h-full pointer-events-auto select-none" onContextMenu={(e) => e.preventDefault()}>
-            {/* D-Pad / Analog Joystick (Left Side) - Enlarged and More Transparent */}
-            <div className="absolute left-4 bottom-12 w-48 h-48">
-              <div className="relative w-full h-full">
-                {/* Outer circle background */}
-                <div className="absolute inset-0 rounded-full border-3 border-white/7 bg-white/2" />
-                
-                {/* Up */}
-                <button
-                  onTouchStart={() => handleButtonPress('up', true)}
-                  onTouchEnd={() => handleButtonPress('up', false)}
-                  className="absolute top-2 left-1/2 -translate-x-1/2 w-14 h-14 bg-white/5 hover:bg-white/8 rounded-full border-2 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                >
-                  ↑
-                </button>
-                {/* Down */}
-                <button
-                  onTouchStart={() => handleButtonPress('down', true)}
-                  onTouchEnd={() => handleButtonPress('down', false)}
-                  className="absolute bottom-2 left-1/2 -translate-x-1/2 w-14 h-14 bg-white/5 hover:bg-white/8 rounded-full border-2 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                >
-                  ↓
-                </button>
-                {/* Left */}
-                <button
-                  onTouchStart={() => handleButtonPress('left', true)}
-                  onTouchEnd={() => handleButtonPress('left', false)}
-                  className="absolute left-2 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/5 hover:bg-white/8 rounded-full border-2 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                >
-                  ←
-                </button>
-                {/* Right */}
-                <button
-                  onTouchStart={() => handleButtonPress('right', true)}
-                  onTouchEnd={() => handleButtonPress('right', false)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/5 hover:bg-white/8 rounded-full border-2 border-white/13 flex items-center justify-center text-white font-bold text-lg transition-all select-none"
-                >
-                  →
-                </button>
-                {/* Center dot */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white/3 rounded-full border border-white/10" />
-              </div>
+            {/* Analog Joystick (Left Side) - PlayStation Style */}
+            <div
+              ref={joystickRef}
+              onTouchMove={handleJoystickMove}
+              onTouchEnd={handleJoystickEnd}
+              className="absolute left-4 bottom-12 w-48 h-48 rounded-full border-3 border-white/7 bg-white/2 cursor-grab active:cursor-grabbing select-none"
+            >
+              {/* Inner circle - visual feedback */}
+              <div
+                className="absolute w-16 h-16 rounded-full bg-white/10 border border-white/20 transition-all"
+                style={{
+                  left: `calc(50% + ${joystickPos.x * 40}px - 32px)`,
+                  top: `calc(50% + ${joystickPos.y * 40}px - 32px)`,
+                }}
+              />
+              {/* Center dot */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-white/20 rounded-full" />
             </div>
 
             {/* Action Buttons (Right Side) - Enlarged and More Transparent */}
