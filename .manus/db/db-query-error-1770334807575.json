@@ -1,8 +1,0 @@
-{
-  "query": "UPDATE children SET parentId = NULL WHERE id = 420007;",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute UPDATE children SET parentId = NULL WHERE id = 420007;",
-  "returncode": 1,
-  "logs": [
-    "ERROR 1048 (23000) at line 1: Column 'parentId' cannot be null"
-  ]
-}

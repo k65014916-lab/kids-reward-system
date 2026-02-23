@@ -1,1 +1,0 @@
-ALTER TABLE `children` MODIFY COLUMN `parentId` int;

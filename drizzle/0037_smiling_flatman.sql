@@ -1,1 +1,0 @@
-ALTER TABLE `tasks` ADD `isRecurring` boolean DEFAULT false NOT NULL;

@@ -1,9 +1,0 @@
-{
-  "query": "CREATE TABLE `dailyChallengeCompletions` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`childId` int NOT NULL,\n\t`challengeId` int NOT NULL,\n\t`completedAt` timestamp NOT NULL DEFAULT (now()),\n\t`coinsEarned` int NOT NULL,\n\t`streakDays` int NOT NULL DEFAULT 1,\n\tCONSTRAINT `dailyChallengeCompletions_id` PRIMARY KEY(`id`)\n);\nCREATE TABLE `dailyChallenges` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`childId` int NOT NULL,\n\t`title` varchar(255) NOT NULL,\n\t`description` text,\n\t`coinReward` int NOT NULL DEFAULT 10,\n\t`streakBonus` int NOT NULL DEFAULT 5,\n\t`maxStreak` int NOT NULL DEFAULT 7,\n\t`difficulty` enum('easy','medium','hard') NOT NULL DEFAULT 'medium',\n\t`date` date NOT NULL,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `dailyChallenges_id` PRIMARY KEY(`id`)\n);",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute CREATE TABLE `dailyChallengeCompletions` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`childId` int NOT NULL,\n\t`challengeId` int NOT NULL,\n\t`completedAt` timestamp NOT NULL DEFAULT (now()),\n\t`coinsEarned` int NOT NULL,\n\t`streakDays` int NOT NULL DEFAULT 1,\n\tCONSTRAINT `dailyChallengeCompletions_id` PRIMARY KEY(`id`)\n);\nCREATE TABLE `dailyChallenges` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`childId` int NOT NULL,\n\t`title` varchar(255) NOT NULL,\n\t`description` text,\n\t`coinReward` int NOT NULL DEFAULT 10,\n\t`streakBonus` int NOT NULL DEFAULT 5,\n\t`maxStreak` int NOT NULL DEFAULT 7,\n\t`difficulty` enum('easy','medium','hard') NOT NULL DEFAULT 'medium',\n\t`date` date NOT NULL,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `dailyChallenges_id` PRIMARY KEY(`id`)\n);",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 496
-}

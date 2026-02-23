@@ -1,9 +1,0 @@
-{
-  "query": "INSERT INTO parentChildren (parentId, childId) SELECT p.id, c.id FROM parents p, children c WHERE p.name LIKE '%izav%' AND c.name LIKE '%Лев%' AND NOT EXISTS (SELECT 1 FROM parentChildren WHERE parentId = p.id AND childId = c.id);",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute INSERT INTO parentChildren (parentId, childId) SELECT p.id, c.id FROM parents p, children c WHERE p.name LIKE '%izav%' AND c.name LIKE '%Лев%' AND NOT EXISTS (SELECT 1 FROM parentChildren WHERE parentId = p.id AND childId = c.id);",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 49
-}

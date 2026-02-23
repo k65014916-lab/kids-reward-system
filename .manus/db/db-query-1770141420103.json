@@ -1,9 +1,0 @@
-{
-  "query": "ALTER TABLE `tasks` ADD `parentId` int NULL; UPDATE `tasks` SET `parentId` = 1 WHERE `parentId` IS NULL; ALTER TABLE `tasks` MODIFY `parentId` int NOT NULL;",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute ALTER TABLE `tasks` ADD `parentId` int NULL; UPDATE `tasks` SET `parentId` = 1 WHERE `parentId` IS NULL; ALTER TABLE `tasks` MODIFY `parentId` int NOT NULL;",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 737
-}

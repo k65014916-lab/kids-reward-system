@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { notifyOwner } from "./notification";
-import { adminProcedure, publicProcedure, protectedProcedure, router } from "./trpc";
-import { ENV } from "./env";
+import { adminProcedure, publicProcedure, router } from "./trpc";
 
 export const systemRouter = router({
   health: publicProcedure
@@ -27,13 +26,4 @@ export const systemRouter = router({
         success: delivered,
       } as const;
     }),
-
-  getOwnerInfo: protectedProcedure.query(({ ctx }) => {
-    const isOwner = ctx.user.openId === ENV.ownerOpenId;
-    return {
-      isOwner,
-      userId: ctx.user.id,
-      openId: ctx.user.openId,
-    };
-  }),
 });

@@ -1,9 +1,0 @@
-{
-  "query": "CREATE TABLE `achievements` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`key` varchar(64) NOT NULL,\n\t`title` varchar(255) NOT NULL,\n\t`description` text,\n\t`icon` varchar(10),\n\t`category` varchar(64) NOT NULL,\n\t`unlockCondition` varchar(255) NOT NULL,\n\t`conditionValue` int,\n\t`rarity` enum('common','uncommon','rare','epic','legendary') NOT NULL DEFAULT 'common',\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `achievements_id` PRIMARY KEY(`id`),\n\tCONSTRAINT `achievements_key_unique` UNIQUE(`key`)\n);\nCREATE TABLE `childAchievements` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`childId` int NOT NULL,\n\t`achievementId` int NOT NULL,\n\t`unlockedAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `childAchievements_id` PRIMARY KEY(`id`)\n);",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute CREATE TABLE `achievements` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`key` varchar(64) NOT NULL,\n\t`title` varchar(255) NOT NULL,\n\t`description` text,\n\t`icon` varchar(10),\n\t`category` varchar(64) NOT NULL,\n\t`unlockCondition` varchar(255) NOT NULL,\n\t`conditionValue` int,\n\t`rarity` enum('common','uncommon','rare','epic','legendary') NOT NULL DEFAULT 'common',\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `achievements_id` PRIMARY KEY(`id`),\n\tCONSTRAINT `achievements_key_unique` UNIQUE(`key`)\n);\nCREATE TABLE `childAchievements` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`childId` int NOT NULL,\n\t`achievementId` int NOT NULL,\n\t`unlockedAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `childAchievements_id` PRIMARY KEY(`id`)\n);",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 525
-}

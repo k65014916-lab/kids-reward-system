@@ -1,9 +1,0 @@
-{
-  "query": "ALTER TABLE `parents` ADD COLUMN `taskHeaderText` varchar(255) NOT NULL DEFAULT 'AVAILABLE TASKS';",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute ALTER TABLE `parents` ADD COLUMN `taskHeaderText` varchar(255) NOT NULL DEFAULT 'AVAILABLE TASKS';",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 1688
-}

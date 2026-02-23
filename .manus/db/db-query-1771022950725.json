@@ -1,9 +1,0 @@
-{
-  "query": "CREATE TABLE `treasureChestOpens` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`chestId` int NOT NULL,\n\t`childId` int NOT NULL,\n\t`openedAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `treasureChestOpens_id` PRIMARY KEY(`id`)\n);\nCREATE TABLE `treasureChests` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`parentId` int NOT NULL,\n\t`imageUrl` text NOT NULL,\n\t`customSoundUrl` text,\n\t`isActive` boolean NOT NULL DEFAULT true,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\t`updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,\n\tCONSTRAINT `treasureChests_id` PRIMARY KEY(`id`)\n);",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute CREATE TABLE `treasureChestOpens` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`chestId` int NOT NULL,\n\t`childId` int NOT NULL,\n\t`openedAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `treasureChestOpens_id` PRIMARY KEY(`id`)\n);\nCREATE TABLE `treasureChests` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`parentId` int NOT NULL,\n\t`imageUrl` text NOT NULL,\n\t`customSoundUrl` text,\n\t`isActive` boolean NOT NULL DEFAULT true,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\t`updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,\n\tCONSTRAINT `treasureChests_id` PRIMARY KEY(`id`)\n);",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 646
-}

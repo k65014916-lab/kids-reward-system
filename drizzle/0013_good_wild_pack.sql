@@ -1,1 +1,0 @@
-ALTER TABLE `tasks` ADD `isHot` boolean DEFAULT false NOT NULL;

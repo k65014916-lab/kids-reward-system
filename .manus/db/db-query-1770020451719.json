@@ -1,9 +1,0 @@
-{
-  "query": "CREATE TABLE `taskProofs` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`taskId` int NOT NULL,\n\t`childId` int NOT NULL,\n\t`photoUrl` text,\n\t`comment` text,\n\t`status` enum('submitted','approved','rejected') NOT NULL DEFAULT 'submitted',\n\t`parentComment` text,\n\t`submittedAt` timestamp NOT NULL DEFAULT (now()),\n\t`reviewedAt` timestamp,\n\tCONSTRAINT `taskProofs_id` PRIMARY KEY(`id`)\n);",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute CREATE TABLE `taskProofs` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`taskId` int NOT NULL,\n\t`childId` int NOT NULL,\n\t`photoUrl` text,\n\t`comment` text,\n\t`status` enum('submitted','approved','rejected') NOT NULL DEFAULT 'submitted',\n\t`parentComment` text,\n\t`submittedAt` timestamp NOT NULL DEFAULT (now()),\n\t`reviewedAt` timestamp,\n\tCONSTRAINT `taskProofs_id` PRIMARY KEY(`id`)\n);",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 214
-}

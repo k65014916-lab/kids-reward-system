@@ -1,8 +1,0 @@
-{
-  "query": "SELECT * FROM tasks UNION ALL SELECT * FROM rewards;",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT * FROM tasks UNION ALL SELECT * FROM rewards;",
-  "returncode": 1,
-  "logs": [
-    "ERROR 1222 (21000) at line 1: The used SELECT statements have a different number of columns"
-  ]
-}

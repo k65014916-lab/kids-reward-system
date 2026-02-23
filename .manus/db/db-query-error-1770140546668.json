@@ -1,8 +1,0 @@
-{
-  "query": "SELECT 'PARENT INFO' as type, u.id, u.name, u.email, u.status FROM users u WHERE u.name LIKE '%Лиза%' UNION ALL SELECT 'CHILDREN' as type, c.id, c.name, c.email, 'child' FROM children c WHERE c.parentId = (SELECT p.id FROM parents p JOIN users u ON p.userId = u.id WHERE u.name LIKE '%Лиза%' LIMIT 1);",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT 'PARENT INFO' as type, u.id, u.name, u.email, u.status FROM users u WHERE u.name LIKE '%Лиза%' UNION ALL SELECT 'CHILDREN' as type, c.id, c.name, c.email, 'child' FROM children c WHERE c.parentId = (SELECT p.id FROM parents p JOIN users u ON p.userId = u.id WHERE u.name LIKE '%Лиза%' LIMIT 1);",
-  "returncode": 1,
-  "logs": [
-    "ERROR 1054 (42S22) at line 1: Unknown column 'c.email' in 'field list'"
-  ]
-}

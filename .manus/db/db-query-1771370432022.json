@@ -1,9 +1,0 @@
-{
-  "query": "-- Update all rewards to have childId = 1 (Лев Клусковский)\nUPDATE rewards SET childId = 1 WHERE childId IS NULL;\n\n-- Make childId NOT NULL\nALTER TABLE rewards MODIFY childId int NOT NULL;",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute -- Update all rewards to have childId = 1 (Лев Клусковский)\nUPDATE rewards SET childId = 1 WHERE childId IS NULL;\n\n-- Make childId NOT NULL\nALTER TABLE rewards MODIFY childId int NOT NULL;",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 664
-}

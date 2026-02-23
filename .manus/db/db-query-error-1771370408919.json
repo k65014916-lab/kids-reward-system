@@ -1,8 +1,0 @@
-{
-  "query": "-- Step 1: Add childId as nullable\nALTER TABLE `rewards` ADD `childId` int NULL;\n\n-- Step 2: Update existing rewards to assign to first child\nUPDATE `rewards` r\nSET r.childId = (\n  SELECT c.id \n  FROM `children` c \n  WHERE c.parentId = r.parentId \n  ORDER BY c.id ASC \n  LIMIT 1\n)\nWHERE r.childId IS NULL;\n\n-- Step 3: Make childId NOT NULL\nALTER TABLE `rewards` MODIFY `childId` int NOT NULL;",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute -- Step 1: Add childId as nullable\nALTER TABLE `rewards` ADD `childId` int NULL;\n\n-- Step 2: Update existing rewards to assign to first child\nUPDATE `rewards` r\nSET r.childId = (\n  SELECT c.id \n  FROM `children` c \n  WHERE c.parentId = r.parentId \n  ORDER BY c.id ASC \n  LIMIT 1\n)\nWHERE r.childId IS NULL;\n\n-- Step 3: Make childId NOT NULL\nALTER TABLE `rewards` MODIFY `childId` int NOT NULL;",
-  "returncode": 1,
-  "logs": [
-    "ERROR 1265 (01000) at line 16: Data truncated for column 'childid' at row 1"
-  ]
-}
