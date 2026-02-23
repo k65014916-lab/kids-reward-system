@@ -1,0 +1,25 @@
+{
+  "query": "SELECT 'Parents' as type, id, name FROM parents UNION ALL SELECT 'Children', id, name FROM children;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT 'Parents' as type, id, name FROM parents UNION ALL SELECT 'Children', id, name FROM children;",
+  "rows": [
+    {
+      "type": "Parents",
+      "id": "1",
+      "name": "Kovach"
+    },
+    {
+      "type": "Parents",
+      "id": "2",
+      "name": "Лизавета Клусковская"
+    },
+    {
+      "type": "Children",
+      "id": "480002",
+      "name": "лев клусковский"
+    }
+  ],
+  "messages": [],
+  "stdout": "type\tid\tname\nParents\t1\tKovach\nParents\t2\tЛизавета Клусковская\nChildren\t480002\tлев клусковский\n",
+  "stderr": "",
+  "execution_time_ms": 54
+}

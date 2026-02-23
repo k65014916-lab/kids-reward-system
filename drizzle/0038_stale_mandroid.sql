@@ -1,0 +1,1 @@
+ALTER TABLE `tasks` ADD `completionCount` int DEFAULT 0 NOT NULL;

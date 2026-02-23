@@ -1,0 +1,46 @@
+{
+  "query": "SELECT id, title, description, coinReward, parentId, childId, createdAt FROM tasks ORDER BY createdAt DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, title, description, coinReward, parentId, childId, createdAt FROM tasks ORDER BY createdAt DESC LIMIT 10;",
+  "rows": [
+    {
+      "id": "360003",
+      "title": "шшо",
+      "description": "",
+      "coinReward": "10000",
+      "parentId": "2",
+      "childId": "300002",
+      "createdAt": "2026-02-03 22:52:08"
+    },
+    {
+      "id": "330003",
+      "title": "vvghjgj",
+      "description": "",
+      "coinReward": "777",
+      "parentId": "90002",
+      "childId": "150010",
+      "createdAt": "2026-02-03 20:16:38"
+    },
+    {
+      "id": "330002",
+      "title": "hgj",
+      "description": "",
+      "coinReward": "656",
+      "parentId": "90002",
+      "childId": "150010",
+      "createdAt": "2026-02-03 20:15:42"
+    },
+    {
+      "id": "330001",
+      "title": "gfgjf",
+      "description": "",
+      "coinReward": "555",
+      "parentId": "90002",
+      "childId": "150010",
+      "createdAt": "2026-02-03 19:52:46"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdescription\tcoinReward\tparentId\tchildId\tcreatedAt\n360003\tшшо\t\t10000\t2\t300002\t2026-02-03 22:52:08\n330003\tvvghjgj\t\t777\t90002\t150010\t2026-02-03 20:16:38\n330002\thgj\t\t656\t90002\t150010\t2026-02-03 20:15:42\n330001\tgfgjf\t\t555\t90002\t150010\t2026-02-03 19:52:46\n",
+  "stderr": "",
+  "execution_time_ms": 59
+}

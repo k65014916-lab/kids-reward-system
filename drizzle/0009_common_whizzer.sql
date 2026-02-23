@@ -1,0 +1,1 @@
+ALTER TABLE `children` ADD `userId` int;

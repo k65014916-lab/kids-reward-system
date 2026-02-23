@@ -1,0 +1,1 @@
+ALTER TABLE `transactions` MODIFY COLUMN `type` enum('task_completion','manual_credit','manual_debit','reward_claim','penalty','game_reward','daily_challenge') NOT NULL;

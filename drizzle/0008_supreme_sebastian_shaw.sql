@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `status` enum('undefined','parent','child') DEFAULT 'undefined' NOT NULL;

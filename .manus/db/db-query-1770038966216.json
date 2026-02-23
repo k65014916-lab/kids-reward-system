@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE `parentChildren` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`parentId` int NOT NULL,\n\t`childId` int NOT NULL,\n\t`assignedAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `parentChildren_id` PRIMARY KEY(`id`)\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute CREATE TABLE `parentChildren` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`parentId` int NOT NULL,\n\t`childId` int NOT NULL,\n\t`assignedAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `parentChildren_id` PRIMARY KEY(`id`)\n);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 370
+}

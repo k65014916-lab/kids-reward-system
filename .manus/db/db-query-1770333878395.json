@@ -1,0 +1,22 @@
+{
+  "query": "SELECT * FROM rewards LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT * FROM rewards LIMIT 5;",
+  "rows": [
+    {
+      "id": "570002",
+      "title": "ddd",
+      "description": "",
+      "coinPrice": "111",
+      "imageUrl": "NULL",
+      "isAvailable": "1",
+      "createdAt": "2026-02-05 22:47:33",
+      "updatedAt": "2026-02-05 22:47:33",
+      "customSoundUrl": "NULL",
+      "parentId": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdescription\tcoinPrice\timageUrl\tisAvailable\tcreatedAt\tupdatedAt\tcustomSoundUrl\tparentId\n570002\tddd\t\t111\tNULL\t1\t2026-02-05 22:47:33\t2026-02-05 22:47:33\tNULL\t1\n",
+  "stderr": "",
+  "execution_time_ms": 61
+}

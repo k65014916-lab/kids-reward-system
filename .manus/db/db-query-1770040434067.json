@@ -1,0 +1,22 @@
+{
+  "query": "SELECT id, title, imageUrl, coinPrice FROM rewards LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, title, imageUrl, coinPrice FROM rewards LIMIT 10;",
+  "rows": [
+    {
+      "id": "90001",
+      "title": "Подарункова карта Steam Wallet €500",
+      "imageUrl": "https://images.prom.ua/5811726812_w1280_h640_5811726812.jpg",
+      "coinPrice": "7500"
+    },
+    {
+      "id": "120007",
+      "title": "Google Pixel 10 PRO",
+      "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTf2B0CsaHFCyrhZYQNxC4e6GxRBhnXzT0-u4RxqO7C4akWPay4o7Xk9vg&s=10",
+      "coinPrice": "19500"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\timageUrl\tcoinPrice\n90001\tПодарункова карта Steam Wallet €500\thttps://images.prom.ua/5811726812_w1280_h640_5811726812.jpg\t7500\n120007\tGoogle Pixel 10 PRO\thttps://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTf2B0CsaHFCyrhZYQNxC4e6GxRBhnXzT0-u4RxqO7C4akWPay4o7Xk9vg&s=10\t19500\n",
+  "stderr": "",
+  "execution_time_ms": 55
+}

@@ -1,0 +1,25 @@
+{
+  "query": "SELECT COUNT(*) as total_rewards FROM rewards; SELECT id, title, coinPrice FROM rewards LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT COUNT(*) as total_rewards FROM rewards; SELECT id, title, coinPrice FROM rewards LIMIT 10;",
+  "rows": [
+    {
+      "total_rewards": "3"
+    },
+    {
+      "total_rewards": "id\ttitle\tcoinPrice"
+    },
+    {
+      "total_rewards": "240001\tBurger King\t216"
+    },
+    {
+      "total_rewards": "240002\tGoogle Pixel 10 PRO\t19484"
+    },
+    {
+      "total_rewards": "240003\tПодарункова карта Steam Wallet €500\t7500"
+    }
+  ],
+  "messages": [],
+  "stdout": "total_rewards\n3\nid\ttitle\tcoinPrice\n240001\tBurger King\t216\n240002\tGoogle Pixel 10 PRO\t19484\n240003\tПодарункова карта Steam Wallet €500\t7500\n",
+  "stderr": "",
+  "execution_time_ms": 62
+}

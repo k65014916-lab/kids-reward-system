@@ -1,0 +1,46 @@
+{
+  "query": "SELECT \n  r.id,\n  r.title,\n  r.parentId,\n  p.name as parent_name\nFROM rewards r\nLEFT JOIN parents p ON r.parentId = p.id\nWHERE p.name LIKE '%Kovach%'\nORDER BY r.id DESC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT \n  r.id,\n  r.title,\n  r.parentId,\n  p.name as parent_name\nFROM rewards r\nLEFT JOIN parents p ON r.parentId = p.id\nWHERE p.name LIKE '%Kovach%'\nORDER BY r.id DESC;",
+  "rows": [
+    {
+      "id": "540003",
+      "title": "Hxbxxn",
+      "parentId": "1",
+      "parent_name": "Kovach"
+    },
+    {
+      "id": "540002",
+      "title": "Риии",
+      "parentId": "1",
+      "parent_name": "Kovach"
+    },
+    {
+      "id": "510002",
+      "title": "🥲 ЭЙ ТЫ, БЕСЧУВСТВЕННЫЙ",
+      "parentId": "1",
+      "parent_name": "Kovach"
+    },
+    {
+      "id": "510001",
+      "title": "500 EURO НА СТИМ — ЗАКУП НА МАКСИМАЛКАХ! 🚀",
+      "parentId": "1",
+      "parent_name": "Kovach"
+    },
+    {
+      "id": "450001",
+      "title": "Чипсы Lay's Pizza",
+      "parentId": "1",
+      "parent_name": "Kovach"
+    },
+    {
+      "id": "240002",
+      "title": "Google Pixel 10 PRO",
+      "parentId": "1",
+      "parent_name": "Kovach"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tparentId\tparent_name\n540003\tHxbxxn\t1\tKovach\n540002\tРиии\t1\tKovach\n510002\t🥲 ЭЙ ТЫ, БЕСЧУВСТВЕННЫЙ\t1\tKovach\n510001\t500 EURO НА СТИМ — ЗАКУП НА МАКСИМАЛКАХ! 🚀\t1\tKovach\n450001\tЧипсы Lay's Pizza\t1\tKovach\n240002\tGoogle Pixel 10 PRO\t1\tKovach\n",
+  "stderr": "",
+  "execution_time_ms": 57
+}

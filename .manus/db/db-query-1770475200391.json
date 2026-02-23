@@ -1,0 +1,52 @@
+{
+  "query": "SELECT r.id, r.title, r.parentId, r.published, p.name as parentName FROM rewards r LEFT JOIN parents p ON r.parentId = p.id ORDER BY r.createdAt DESC LIMIT 20;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT r.id, r.title, r.parentId, r.published, p.name as parentName FROM rewards r LEFT JOIN parents p ON r.parentId = p.id ORDER BY r.createdAt DESC LIMIT 20;",
+  "rows": [
+    {
+      "id": "660001",
+      "title": "MAZDA MX-5 SPORT: Твой легальный чит на бесконечный дофамин! 🏎️💨",
+      "parentId": "1",
+      "published": "0",
+      "parentName": "Kovach"
+    },
+    {
+      "id": "630005",
+      "title": "Google Pixel 10 PRO",
+      "parentId": "1",
+      "published": "0",
+      "parentName": "Kovach"
+    },
+    {
+      "id": "630004",
+      "title": "Чипсы Lay's Pizza",
+      "parentId": "1",
+      "published": "0",
+      "parentName": "Kovach"
+    },
+    {
+      "id": "630003",
+      "title": "500 EURO НА СТИМ — ЗАКУП НА МАКСИМАЛКАХ! 🚀",
+      "parentId": "1",
+      "published": "0",
+      "parentName": "Kovach"
+    },
+    {
+      "id": "630002",
+      "title": "🥲 ЭЙ ТЫ, БЕСЧУВСТВЕННЫЙ",
+      "parentId": "1",
+      "published": "0",
+      "parentName": "Kovach"
+    },
+    {
+      "id": "630001",
+      "title": "Твой Full Buy в Бургер Кинге! 🍔🔥",
+      "parentId": "1",
+      "published": "0",
+      "parentName": "Kovach"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tparentId\tpublished\tparentName\n660001\tMAZDA MX-5 SPORT: Твой легальный чит на бесконечный дофамин! 🏎️💨\t1\t0\tKovach\n630005\tGoogle Pixel 10 PRO\t1\t0\tKovach\n630004\tЧипсы Lay's Pizza\t1\t0\tKovach\n630003\t500 EURO НА СТИМ — ЗАКУП НА МАКСИМАЛКАХ! 🚀\t1\t0\tKovach\n630002\t🥲 ЭЙ ТЫ, БЕСЧУВСТВЕННЫЙ\t1\t0\tKovach\n630001\tТвой Full Buy в Бургер Кинге! 🍔🔥\t1\t0\tKovach\n",
+  "stderr": "",
+  "execution_time_ms": 1382
+}

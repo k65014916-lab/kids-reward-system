@@ -1,0 +1,8 @@
+{
+  "query": "SELECT \n  r.id,\n  r.title,\n  r.parentId,\n  r.childId,\n  p.name as parent_name,\n  c.name as child_name\nFROM rewards r\nLEFT JOIN parents p ON r.parentId = p.id\nLEFT JOIN children c ON r.childId = c.id\nWHERE p.name LIKE '%Kovach%' AND c.name LIKE '%Лев%'\nORDER BY r.id DESC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT \n  r.id,\n  r.title,\n  r.parentId,\n  r.childId,\n  p.name as parent_name,\n  c.name as child_name\nFROM rewards r\nLEFT JOIN parents p ON r.parentId = p.id\nLEFT JOIN children c ON r.childId = c.id\nWHERE p.name LIKE '%Kovach%' AND c.name LIKE '%Лев%'\nORDER BY r.id DESC;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'r.childid' in 'on clause'"
+  ]
+}

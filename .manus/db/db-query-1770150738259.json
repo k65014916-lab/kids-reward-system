@@ -1,0 +1,15 @@
+{
+  "query": "SELECT id, name, email FROM users WHERE name LIKE '%Kovach%' OR email LIKE '%kovach%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, name, email FROM users WHERE name LIKE '%Kovach%' OR email LIKE '%kovach%';",
+  "rows": [
+    {
+      "id": "1",
+      "name": "Kovach",
+      "email": "k65014916@gmail.com"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\temail\n1\tKovach\tk65014916@gmail.com\n",
+  "stderr": "",
+  "execution_time_ms": 63
+}

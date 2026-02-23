@@ -1,0 +1,20 @@
+{
+  "query": "SELECT id, name, status FROM users ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, name, status FROM users ORDER BY id;",
+  "rows": [
+    {
+      "id": "1",
+      "name": "Kovach",
+      "status": "parent"
+    },
+    {
+      "id": "331135",
+      "name": "Лиза",
+      "status": "child"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tstatus\n1\tKovach\tparent\n331135\tЛиза\tchild\n",
+  "stderr": "",
+  "execution_time_ms": 62
+}

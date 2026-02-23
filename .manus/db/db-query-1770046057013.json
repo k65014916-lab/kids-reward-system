@@ -1,0 +1,22 @@
+{
+  "query": "SELECT id, name FROM children ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, name FROM children ORDER BY id;",
+  "rows": [
+    {
+      "id": "60072",
+      "name": "Test Child"
+    },
+    {
+      "id": "60073",
+      "name": "Test Child"
+    },
+    {
+      "id": "60074",
+      "name": "Transaction Test Child"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\n60072\tTest Child\n60073\tTest Child\n60074\tTransaction Test Child\n",
+  "stderr": "",
+  "execution_time_ms": 65
+}

@@ -1,0 +1,30 @@
+{
+  "query": "SELECT 'users' as table_name, COUNT(*) as row_count FROM users UNION SELECT 'parents', COUNT(*) FROM parents UNION SELECT 'children', COUNT(*) FROM children UNION SELECT 'tasks', COUNT(*) FROM tasks UNION SELECT 'rewards', COUNT(*) FROM rewards;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT 'users' as table_name, COUNT(*) as row_count FROM users UNION SELECT 'parents', COUNT(*) FROM parents UNION SELECT 'children', COUNT(*) FROM children UNION SELECT 'tasks', COUNT(*) FROM tasks UNION SELECT 'rewards', COUNT(*) FROM rewards;",
+  "rows": [
+    {
+      "table_name": "tasks",
+      "row_count": "0"
+    },
+    {
+      "table_name": "rewards",
+      "row_count": "3"
+    },
+    {
+      "table_name": "users",
+      "row_count": "4"
+    },
+    {
+      "table_name": "parents",
+      "row_count": "2"
+    },
+    {
+      "table_name": "children",
+      "row_count": "2"
+    }
+  ],
+  "messages": [],
+  "stdout": "table_name\trow_count\ntasks\t0\nrewards\t3\nusers\t4\nparents\t2\nchildren\t2\n",
+  "stderr": "",
+  "execution_time_ms": 65
+}

@@ -1,0 +1,34 @@
+{
+  "query": "SELECT * FROM users ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT * FROM users ORDER BY id;",
+  "rows": [
+    {
+      "id": "1",
+      "openId": "YmEKMajJNRkmGpxPNKbypY",
+      "name": "Kovach",
+      "email": "k65014916@gmail.com",
+      "loginMethod": "google",
+      "role": "admin",
+      "createdAt": "2026-02-01 21:10:00",
+      "updatedAt": "2026-02-02 16:49:52",
+      "lastSignedIn": "2026-02-02 16:49:53",
+      "status": "parent"
+    },
+    {
+      "id": "331135",
+      "openId": "f4jx5EEh9hqxJeodbREb4d",
+      "name": "Лиза",
+      "email": "undinestail@gmail.com",
+      "loginMethod": "google",
+      "role": "user",
+      "createdAt": "2026-02-02 15:43:25",
+      "updatedAt": "2026-02-02 16:46:23",
+      "lastSignedIn": "2026-02-02 16:46:24",
+      "status": "child"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\topenId\tname\temail\tloginMethod\trole\tcreatedAt\tupdatedAt\tlastSignedIn\tstatus\n1\tYmEKMajJNRkmGpxPNKbypY\tKovach\tk65014916@gmail.com\tgoogle\tadmin\t2026-02-01 21:10:00\t2026-02-02 16:49:52\t2026-02-02 16:49:53\tparent\n331135\tf4jx5EEh9hqxJeodbREb4d\tЛиза\tundinestail@gmail.com\tgoogle\tuser\t2026-02-02 15:43:25\t2026-02-02 16:46:23\t2026-02-02 16:46:24\tchild\n",
+  "stderr": "",
+  "execution_time_ms": 55
+}

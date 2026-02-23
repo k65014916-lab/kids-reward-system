@@ -1,0 +1,45 @@
+{
+  "query": "SELECT id, name, parentId FROM children LIMIT 5;\nSELECT id, title, parentId FROM rewards LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, name, parentId FROM children LIMIT 5;\nSELECT id, title, parentId FROM rewards LIMIT 5;",
+  "rows": [
+    {
+      "id": "480002",
+      "name": "лев клусковский",
+      "parentId": "0"
+    },
+    {
+      "id": "id",
+      "name": "title",
+      "parentId": "parentId"
+    },
+    {
+      "id": "630001",
+      "name": "Твой Full Buy в Бургер Кинге! 🍔🔥",
+      "parentId": "1"
+    },
+    {
+      "id": "630002",
+      "name": "🥲 ЭЙ ТЫ, БЕСЧУВСТВЕННЫЙ",
+      "parentId": "1"
+    },
+    {
+      "id": "630003",
+      "name": "500 EURO НА СТИМ — ЗАКУП НА МАКСИМАЛКАХ! 🚀",
+      "parentId": "1"
+    },
+    {
+      "id": "630004",
+      "name": "Чипсы Lay's Pizza",
+      "parentId": "1"
+    },
+    {
+      "id": "630005",
+      "name": "Google Pixel 10 PRO",
+      "parentId": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tparentId\n480002\tлев клусковский\t0\nid\ttitle\tparentId\n630001\tТвой Full Buy в Бургер Кинге! 🍔🔥\t1\n630002\t🥲 ЭЙ ТЫ, БЕСЧУВСТВЕННЫЙ\t1\n630003\t500 EURO НА СТИМ — ЗАКУП НА МАКСИМАЛКАХ! 🚀\t1\n630004\tЧипсы Lay's Pizza\t1\n630005\tGoogle Pixel 10 PRO\t1\n",
+  "stderr": "",
+  "execution_time_ms": 394
+}

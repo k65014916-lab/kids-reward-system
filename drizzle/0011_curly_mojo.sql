@@ -1,0 +1,2 @@
+ALTER TABLE `rewardClaims` MODIFY COLUMN `status` enum('pending','approved','rejected','fulfilled') NOT NULL DEFAULT 'pending';--> statement-breakpoint
+ALTER TABLE `rewardClaims` ADD `approvedAt` timestamp;

@@ -1,0 +1,9 @@
+{
+  "query": "DELETE FROM children WHERE name LIKE '%TEST%' OR name LIKE '%Test%' OR name LIKE '%TRANSACTION%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute DELETE FROM children WHERE name LIKE '%TEST%' OR name LIKE '%Test%' OR name LIKE '%TRANSACTION%';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 65
+}

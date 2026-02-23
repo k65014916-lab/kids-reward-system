@@ -1,0 +1,46 @@
+{
+  "query": "SELECT u.id, u.name, u.email, u.status, u.role, p.id as parent_id, c.id as child_id FROM users u LEFT JOIN parents p ON u.id = p.userId LEFT JOIN children c ON u.id = c.userId;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT u.id, u.name, u.email, u.status, u.role, p.id as parent_id, c.id as child_id FROM users u LEFT JOIN parents p ON u.id = p.userId LEFT JOIN children c ON u.id = c.userId;",
+  "rows": [
+    {
+      "id": "1",
+      "name": "Kovach",
+      "email": "k65014916@gmail.com",
+      "status": "parent",
+      "role": "admin",
+      "parent_id": "1",
+      "child_id": "NULL"
+    },
+    {
+      "id": "2",
+      "name": "Лиза",
+      "email": "undinestail@gmail.com",
+      "status": "parent",
+      "role": "user",
+      "parent_id": "2",
+      "child_id": "NULL"
+    },
+    {
+      "id": "332640",
+      "name": "Лизавета Клусковская",
+      "email": "absurdodia@gmail.com",
+      "status": "parent",
+      "role": "user",
+      "parent_id": "90002",
+      "child_id": "NULL"
+    },
+    {
+      "id": "450500",
+      "name": "Полина",
+      "email": "polin.motion.ai@gmail.com",
+      "status": "child",
+      "role": "user",
+      "parent_id": "NULL",
+      "child_id": "150010"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\temail\tstatus\trole\tparent_id\tchild_id\n1\tKovach\tk65014916@gmail.com\tparent\tadmin\t1\tNULL\n2\tЛиза\tundinestail@gmail.com\tparent\tuser\t2\tNULL\n332640\tЛизавета Клусковская\tabsurdodia@gmail.com\tparent\tuser\t90002\tNULL\n450500\tПолина\tpolin.motion.ai@gmail.com\tchild\tuser\tNULL\t150010\n",
+  "stderr": "",
+  "execution_time_ms": 71
+}

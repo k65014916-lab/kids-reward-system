@@ -1,0 +1,28 @@
+{
+  "query": "SELECT 'children' as tbl, id, name, userId FROM children UNION ALL SELECT 'users' as tbl, id, name, NULL FROM users;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT 'children' as tbl, id, name, userId FROM children UNION ALL SELECT 'users' as tbl, id, name, NULL FROM users;",
+  "rows": [
+    {
+      "tbl": "children",
+      "id": "60081",
+      "name": "Лиза",
+      "userId": "331135"
+    },
+    {
+      "tbl": "users",
+      "id": "1",
+      "name": "Kovach",
+      "userId": "NULL"
+    },
+    {
+      "tbl": "users",
+      "id": "331135",
+      "name": "Лиза",
+      "userId": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "tbl\tid\tname\tuserId\nchildren\t60081\tЛиза\t331135\nusers\t1\tKovach\tNULL\nusers\t331135\tЛиза\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 77
+}

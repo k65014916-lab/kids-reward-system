@@ -1,0 +1,30 @@
+{
+  "query": "\n-- Delete all parent-child links\nDELETE FROM parentChildren;\n\n-- Delete all tasks\nDELETE FROM tasks;\n\n-- Delete all rewards\nDELETE FROM rewards;\n\n-- Delete all children\nDELETE FROM children;\n\n-- Delete all test users (keep only Kovach and Лизавета)\nDELETE FROM users WHERE id NOT IN (1, 2);\n\n-- Verify cleanup\nSELECT 'Users' as table_name, COUNT(*) as count FROM users\nUNION ALL\nSELECT 'Children', COUNT(*) FROM children\nUNION ALL\nSELECT 'Tasks', COUNT(*) FROM tasks\nUNION ALL\nSELECT 'Rewards', COUNT(*) FROM rewards\nUNION ALL\nSELECT 'ParentChildren', COUNT(*) FROM parentChildren;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute \n-- Delete all parent-child links\nDELETE FROM parentChildren;\n\n-- Delete all tasks\nDELETE FROM tasks;\n\n-- Delete all rewards\nDELETE FROM rewards;\n\n-- Delete all children\nDELETE FROM children;\n\n-- Delete all test users (keep only Kovach and Лизавета)\nDELETE FROM users WHERE id NOT IN (1, 2);\n\n-- Verify cleanup\nSELECT 'Users' as table_name, COUNT(*) as count FROM users\nUNION ALL\nSELECT 'Children', COUNT(*) FROM children\nUNION ALL\nSELECT 'Tasks', COUNT(*) FROM tasks\nUNION ALL\nSELECT 'Rewards', COUNT(*) FROM rewards\nUNION ALL\nSELECT 'ParentChildren', COUNT(*) FROM parentChildren;\n",
+  "rows": [
+    {
+      "table_name": "Tasks",
+      "count": "0"
+    },
+    {
+      "table_name": "ParentChildren",
+      "count": "0"
+    },
+    {
+      "table_name": "Children",
+      "count": "0"
+    },
+    {
+      "table_name": "Rewards",
+      "count": "0"
+    },
+    {
+      "table_name": "Users",
+      "count": "2"
+    }
+  ],
+  "messages": [],
+  "stdout": "table_name\tcount\nTasks\t0\nParentChildren\t0\nChildren\t0\nRewards\t0\nUsers\t2\n",
+  "stderr": "",
+  "execution_time_ms": 122
+}

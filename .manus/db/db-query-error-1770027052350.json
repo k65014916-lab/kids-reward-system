@@ -1,0 +1,8 @@
+{
+  "query": "SELECT id, title, status, childId, coinReward FROM task ORDER BY id DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, title, status, childId, coinReward FROM task ORDER BY id DESC LIMIT 10;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1146 (42S02) at line 1: Table 'anney7cpv7tv62axrjnhbb.task' doesn't exist"
+  ]
+}

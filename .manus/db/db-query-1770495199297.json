@@ -1,0 +1,9 @@
+{
+  "query": "SELECT u.id, u.name, u.status, p.id as parentId, p.name as parentName FROM users u LEFT JOIN parents p ON u.id = p.userId WHERE u.name LIKE '%isa%' OR u.name LIKE '%Lisa%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT u.id, u.name, u.status, p.id as parentId, p.name as parentName FROM users u LEFT JOIN parents p ON u.id = p.userId WHERE u.name LIKE '%isa%' OR u.name LIKE '%Lisa%';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 54
+}

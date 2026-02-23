@@ -1,0 +1,20 @@
+{
+  "query": "SELECT p.id, p.name, GROUP_CONCAT(c.name) as children FROM parents p LEFT JOIN parentChildren pc ON p.id = pc.parentId LEFT JOIN children c ON pc.childId = c.id GROUP BY p.id, p.name;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT p.id, p.name, GROUP_CONCAT(c.name) as children FROM parents p LEFT JOIN parentChildren pc ON p.id = pc.parentId LEFT JOIN children c ON pc.childId = c.id GROUP BY p.id, p.name;",
+  "rows": [
+    {
+      "id": "2",
+      "name": "Лизавета Клусковская",
+      "children": "лев клусковский"
+    },
+    {
+      "id": "1",
+      "name": "Kovach",
+      "children": "лев клусковский"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tchildren\n2\tЛизавета Клусковская\tлев клусковский\n1\tKovach\tлев клусковский\n",
+  "stderr": "",
+  "execution_time_ms": 53
+}

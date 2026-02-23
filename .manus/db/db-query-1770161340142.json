@@ -1,0 +1,50 @@
+{
+  "query": "\nSELECT \n  t.id, \n  t.title, \n  t.coinReward, \n  t.parentId, \n  t.childId,\n  p.name as parentName,\n  c.name as childName,\n  t.createdAt \nFROM tasks t\nLEFT JOIN parents p ON t.parentId = p.id\nLEFT JOIN children c ON t.childId = c.id\nORDER BY t.createdAt DESC LIMIT 10;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute \nSELECT \n  t.id, \n  t.title, \n  t.coinReward, \n  t.parentId, \n  t.childId,\n  p.name as parentName,\n  c.name as childName,\n  t.createdAt \nFROM tasks t\nLEFT JOIN parents p ON t.parentId = p.id\nLEFT JOIN children c ON t.childId = c.id\nORDER BY t.createdAt DESC LIMIT 10;\n",
+  "rows": [
+    {
+      "id": "360003",
+      "title": "шшо",
+      "coinReward": "10000",
+      "parentId": "2",
+      "childId": "300002",
+      "parentName": "Лиза",
+      "childName": "Маша",
+      "createdAt": "2026-02-03 22:52:08"
+    },
+    {
+      "id": "330003",
+      "title": "vvghjgj",
+      "coinReward": "777",
+      "parentId": "90002",
+      "childId": "150010",
+      "parentName": "Лизавета Клусковская",
+      "childName": "Полина",
+      "createdAt": "2026-02-03 20:16:38"
+    },
+    {
+      "id": "330002",
+      "title": "hgj",
+      "coinReward": "656",
+      "parentId": "90002",
+      "childId": "150010",
+      "parentName": "Лизавета Клусковская",
+      "childName": "Полина",
+      "createdAt": "2026-02-03 20:15:42"
+    },
+    {
+      "id": "330001",
+      "title": "gfgjf",
+      "coinReward": "555",
+      "parentId": "90002",
+      "childId": "150010",
+      "parentName": "Лизавета Клусковская",
+      "childName": "Полина",
+      "createdAt": "2026-02-03 19:52:46"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tcoinReward\tparentId\tchildId\tparentName\tchildName\tcreatedAt\n360003\tшшо\t10000\t2\t300002\tЛиза\tМаша\t2026-02-03 22:52:08\n330003\tvvghjgj\t777\t90002\t150010\tЛизавета Клусковская\tПолина\t2026-02-03 20:16:38\n330002\thgj\t656\t90002\t150010\tЛизавета Клусковская\tПолина\t2026-02-03 20:15:42\n330001\tgfgjf\t555\t90002\t150010\tЛизавета Клусковская\tПолина\t2026-02-03 19:52:46\n",
+  "stderr": "",
+  "execution_time_ms": 59
+}

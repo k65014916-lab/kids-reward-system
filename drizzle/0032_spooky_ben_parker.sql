@@ -1,0 +1,4 @@
+ALTER TABLE `activityLogs` MODIFY COLUMN `actionType` enum('task_created','task_edited','task_deleted','task_selected','task_completed','task_verified','task_rejected','task_expired','reward_created','reward_edited','reward_deleted','reward_claimed','coins_added','coins_deducted','parent_created','child_created','user_login','user_logout') NOT NULL;--> statement-breakpoint
+ALTER TABLE `tasks` MODIFY COLUMN `status` enum('available','selected','completed','verified','failed','expired') NOT NULL DEFAULT 'available';--> statement-breakpoint
+ALTER TABLE `tasks` ADD `isTemporary` boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE `tasks` ADD `expiresAt` timestamp;

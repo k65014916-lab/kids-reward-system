@@ -1,0 +1,88 @@
+{
+  "query": "SELECT * FROM tasks ORDER BY id DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT * FROM tasks ORDER BY id DESC LIMIT 10;",
+  "rows": [
+    {
+      "id": "90015",
+      "title": "Test Task",
+      "description": "A test task",
+      "coinReward": "20",
+      "type": "parent_created",
+      "deadline": "NULL",
+      "status": "verified",
+      "childId": "1",
+      "createdAt": "2026-02-02 09:45:00",
+      "updatedAt": "2026-02-02 10:09:24",
+      "completedAt": "2026-02-02 10:01:04"
+    },
+    {
+      "id": "90014",
+      "title": "Test Task",
+      "description": "A test task",
+      "coinReward": "20",
+      "type": "parent_created",
+      "deadline": "NULL",
+      "status": "available",
+      "childId": "NULL",
+      "createdAt": "2026-02-02 09:41:39",
+      "updatedAt": "2026-02-02 09:41:39",
+      "completedAt": "NULL"
+    },
+    {
+      "id": "60003",
+      "title": "Очистить кэш",
+      "description": "Поддерживай чистоту в комнате каждый день и зарабатывай по 10 COINS и бонус в конце каждого месяца!",
+      "coinReward": "10",
+      "type": "parent_created",
+      "deadline": "NULL",
+      "status": "available",
+      "childId": "NULL",
+      "createdAt": "2026-02-02 01:56:13",
+      "updatedAt": "2026-02-02 01:56:13",
+      "completedAt": "NULL"
+    },
+    {
+      "id": "60002",
+      "title": "Дропнуть лут",
+      "description": "Выноси мусор и зарабатывай каждый день!",
+      "coinReward": "10",
+      "type": "parent_created",
+      "deadline": "NULL",
+      "status": "available",
+      "childId": "NULL",
+      "createdAt": "2026-02-02 01:53:49",
+      "updatedAt": "2026-02-02 01:53:49",
+      "completedAt": "NULL"
+    },
+    {
+      "id": "30002",
+      "title": "Wake Up On Time",
+      "description": "Wake up before 7 AM",
+      "coinReward": "30",
+      "type": "mandatory",
+      "deadline": "NULL",
+      "status": "verified",
+      "childId": "1",
+      "createdAt": "2026-02-02 00:39:55",
+      "updatedAt": "2026-02-02 09:38:49",
+      "completedAt": "2026-02-02 09:38:21"
+    },
+    {
+      "id": "30001",
+      "title": "Study",
+      "description": "Complete daily studies and homework",
+      "coinReward": "50",
+      "type": "mandatory",
+      "deadline": "NULL",
+      "status": "failed",
+      "childId": "1",
+      "createdAt": "2026-02-02 00:39:24",
+      "updatedAt": "2026-02-02 09:32:28",
+      "completedAt": "2026-02-02 09:20:12"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdescription\tcoinReward\ttype\tdeadline\tstatus\tchildId\tcreatedAt\tupdatedAt\tcompletedAt\n90015\tTest Task\tA test task\t20\tparent_created\tNULL\tverified\t1\t2026-02-02 09:45:00\t2026-02-02 10:09:24\t2026-02-02 10:01:04\n90014\tTest Task\tA test task\t20\tparent_created\tNULL\tavailable\tNULL\t2026-02-02 09:41:39\t2026-02-02 09:41:39\tNULL\n60003\tОчистить кэш\tПоддерживай чистоту в комнате каждый день и зарабатывай по 10 COINS и бонус в конце каждого месяца!\t10\tparent_created\tNULL\tavailable\tNULL\t2026-02-02 01:56:13\t2026-02-02 01:56:13\tNULL\n60002\tДропнуть лут\tВыноси мусор и зарабатывай каждый день!\t10\tparent_created\tNULL\tavailable\tNULL\t2026-02-02 01:53:49\t2026-02-02 01:53:49\tNULL\n30002\tWake Up On Time\tWake up before 7 AM\t30\tmandatory\tNULL\tverified\t1\t2026-02-02 00:39:55\t2026-02-02 09:38:49\t2026-02-02 09:38:21\n30001\tStudy\tComplete daily studies and homework\t50\tmandatory\tNULL\tfailed\t1\t2026-02-02 00:39:24\t2026-02-02 09:32:28\t2026-02-02 09:20:12\n",
+  "stderr": "",
+  "execution_time_ms": 64
+}

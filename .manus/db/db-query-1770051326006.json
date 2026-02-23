@@ -1,0 +1,25 @@
+{
+  "query": "SELECT p.id, p.userId, u.name FROM parents p LEFT JOIN users u ON p.userId = u.id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT p.id, p.userId, u.name FROM parents p LEFT JOIN users u ON p.userId = u.id;",
+  "rows": [
+    {
+      "id": "1",
+      "userId": "1",
+      "name": "Kovach"
+    },
+    {
+      "id": "10",
+      "userId": "331135",
+      "name": "Лиза"
+    },
+    {
+      "id": "9",
+      "userId": "331253",
+      "name": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tuserId\tname\n1\t1\tKovach\n10\t331135\tЛиза\n9\t331253\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 57
+}

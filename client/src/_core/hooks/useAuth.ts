@@ -38,8 +38,11 @@ export function useAuth(options?: UseAuthOptions) {
     } finally {
       utils.auth.me.setData(undefined, null);
       await utils.auth.me.invalidate();
+      if (typeof window !== 'undefined') {
+        window.location.href = redirectPath;
+      }
     }
-  }, [logoutMutation, utils]);
+  }, [logoutMutation, utils, redirectPath]);
 
   const state = useMemo(() => {
     localStorage.setItem(

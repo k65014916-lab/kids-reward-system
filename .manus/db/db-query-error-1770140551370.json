@@ -1,0 +1,8 @@
+{
+  "query": "SELECT u.id as parentId, u.name as parentName, c.id as childId, c.name as childName, c.rating, c.coins FROM users u JOIN parents p ON u.id = p.userId LEFT JOIN children c ON p.id = c.parentId WHERE u.name LIKE '%Лиза%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT u.id as parentId, u.name as parentName, c.id as childId, c.name as childName, c.rating, c.coins FROM users u JOIN parents p ON u.id = p.userId LEFT JOIN children c ON p.id = c.parentId WHERE u.name LIKE '%Лиза%';",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'c.coins' in 'field list'"
+  ]
+}

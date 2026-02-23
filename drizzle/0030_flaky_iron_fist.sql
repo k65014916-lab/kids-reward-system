@@ -1,0 +1,1 @@
+ALTER TABLE `rewards` ADD `isFree` boolean DEFAULT false NOT NULL;

@@ -1,0 +1,40 @@
+{
+  "query": "SELECT pc.id, pc.parentId, pc.childId, c.name FROM parentChildren pc LEFT JOIN children c ON pc.childId = c.id WHERE c.name IN ('Лиза', 'Полина');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT pc.id, pc.parentId, pc.childId, c.name FROM parentChildren pc LEFT JOIN children c ON pc.childId = c.id WHERE c.name IN ('Лиза', 'Полина');",
+  "rows": [
+    {
+      "id": "180012",
+      "parentId": "13",
+      "childId": "150010",
+      "name": "Полина"
+    },
+    {
+      "id": "210002",
+      "parentId": "13",
+      "childId": "150010",
+      "name": "Полина"
+    },
+    {
+      "id": "210003",
+      "parentId": "13",
+      "childId": "150010",
+      "name": "Полина"
+    },
+    {
+      "id": "210005",
+      "parentId": "90002",
+      "childId": "150010",
+      "name": "Полина"
+    },
+    {
+      "id": "210006",
+      "parentId": "90002",
+      "childId": "150010",
+      "name": "Полина"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tparentId\tchildId\tname\n180012\t13\t150010\tПолина\n210002\t13\t150010\tПолина\n210003\t13\t150010\tПолина\n210005\t90002\t150010\tПолина\n210006\t90002\t150010\tПолина\n",
+  "stderr": "",
+  "execution_time_ms": 62
+}

@@ -1,0 +1,18 @@
+{
+  "query": "SELECT p.id, p.name, c.id, c.name FROM parents p LEFT JOIN children c ON p.id = c.parentId;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT p.id, p.name, c.id, c.name FROM parents p LEFT JOIN children c ON p.id = c.parentId;",
+  "rows": [
+    {
+      "id": "150010",
+      "name": "Полина"
+    },
+    {
+      "id": "270001",
+      "name": "Лиза"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tid\tname\n1\tKovach\t150010\tПолина\n90002\tЛизавета Клусковская\t270001\tЛиза\n",
+  "stderr": "",
+  "execution_time_ms": 56
+}

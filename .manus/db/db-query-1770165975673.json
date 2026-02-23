@@ -1,0 +1,613 @@
+{
+  "query": "SELECT tp.id, tp.taskId, tp.childId, tp.status, tp.submittedAt, c.name as childName, t.title as taskTitle FROM taskProofs tp LEFT JOIN children c ON tp.childId = c.id LEFT JOIN tasks t ON tp.taskId = t.id ORDER BY tp.submittedAt DESC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT tp.id, tp.taskId, tp.childId, tp.status, tp.submittedAt, c.name as childName, t.title as taskTitle FROM taskProofs tp LEFT JOIN children c ON tp.childId = c.id LEFT JOIN tasks t ON tp.taskId = t.id ORDER BY tp.submittedAt DESC;",
+  "rows": [
+    {
+      "id": "210011",
+      "taskId": "330003",
+      "childId": "150010",
+      "status": "submitted",
+      "submittedAt": "2026-02-04 00:44:08",
+      "childName": "Полина",
+      "taskTitle": "vvghjgj"
+    },
+    {
+      "id": "210010",
+      "taskId": "330001",
+      "childId": "150010",
+      "status": "submitted",
+      "submittedAt": "2026-02-04 00:43:11",
+      "childName": "Полина",
+      "taskTitle": "gfgjf"
+    },
+    {
+      "id": "210009",
+      "taskId": "330002",
+      "childId": "150010",
+      "status": "submitted",
+      "submittedAt": "2026-02-04 00:43:09",
+      "childName": "Полина",
+      "taskTitle": "hgj"
+    },
+    {
+      "id": "210008",
+      "taskId": "330003",
+      "childId": "150010",
+      "status": "submitted",
+      "submittedAt": "2026-02-04 00:43:06",
+      "childName": "Полина",
+      "taskTitle": "vvghjgj"
+    },
+    {
+      "id": "210007",
+      "taskId": "360004",
+      "childId": "150010",
+      "status": "submitted",
+      "submittedAt": "2026-02-04 00:43:02",
+      "childName": "Полина",
+      "taskTitle": "оро"
+    },
+    {
+      "id": "210006",
+      "taskId": "330001",
+      "childId": "150010",
+      "status": "submitted",
+      "submittedAt": "2026-02-03 22:35:18",
+      "childName": "Полина",
+      "taskTitle": "gfgjf"
+    },
+    {
+      "id": "210005",
+      "taskId": "330002",
+      "childId": "150010",
+      "status": "submitted",
+      "submittedAt": "2026-02-03 22:34:20",
+      "childName": "Полина",
+      "taskTitle": "hgj"
+    },
+    {
+      "id": "210004",
+      "taskId": "330003",
+      "childId": "150010",
+      "status": "submitted",
+      "submittedAt": "2026-02-03 22:32:07",
+      "childName": "Полина",
+      "taskTitle": "vvghjgj"
+    },
+    {
+      "id": "210003",
+      "taskId": "360002",
+      "childId": "300001",
+      "status": "submitted",
+      "submittedAt": "2026-02-03 22:07:57",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "210002",
+      "taskId": "360001",
+      "childId": "300001",
+      "status": "approved",
+      "submittedAt": "2026-02-03 22:03:03",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "210001",
+      "taskId": "360001",
+      "childId": "300001",
+      "status": "approved",
+      "submittedAt": "2026-02-03 22:02:07",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "180006",
+      "taskId": "330001",
+      "childId": "150010",
+      "status": "submitted",
+      "submittedAt": "2026-02-03 20:17:07",
+      "childName": "Полина",
+      "taskTitle": "gfgjf"
+    },
+    {
+      "id": "180005",
+      "taskId": "330003",
+      "childId": "150010",
+      "status": "submitted",
+      "submittedAt": "2026-02-03 20:16:59",
+      "childName": "Полина",
+      "taskTitle": "vvghjgj"
+    },
+    {
+      "id": "180004",
+      "taskId": "330003",
+      "childId": "150010",
+      "status": "submitted",
+      "submittedAt": "2026-02-03 20:16:58",
+      "childName": "Полина",
+      "taskTitle": "vvghjgj"
+    },
+    {
+      "id": "180003",
+      "taskId": "330001",
+      "childId": "150010",
+      "status": "submitted",
+      "submittedAt": "2026-02-03 20:16:03",
+      "childName": "Полина",
+      "taskTitle": "gfgjf"
+    },
+    {
+      "id": "180002",
+      "taskId": "330002",
+      "childId": "150010",
+      "status": "submitted",
+      "submittedAt": "2026-02-03 20:16:01",
+      "childName": "Полина",
+      "taskTitle": "hgj"
+    },
+    {
+      "id": "180001",
+      "taskId": "330001",
+      "childId": "150010",
+      "status": "submitted",
+      "submittedAt": "2026-02-03 19:53:13",
+      "childName": "Полина",
+      "taskTitle": "gfgjf"
+    },
+    {
+      "id": "150004",
+      "taskId": "240008",
+      "childId": "150010",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 10:20:17",
+      "childName": "Полина",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "150003",
+      "taskId": "240005",
+      "childId": "150010",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 10:20:12",
+      "childName": "Полина",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "150002",
+      "taskId": "240008",
+      "childId": "150010",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 10:19:59",
+      "childName": "Полина",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "150001",
+      "taskId": "180040",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 08:41:00",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "120001",
+      "taskId": "180037",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 01:52:56",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90018",
+      "taskId": "180038",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 01:08:52",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90017",
+      "taskId": "180037",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 01:08:38",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90016",
+      "taskId": "150082",
+      "childId": "60081",
+      "status": "submitted",
+      "submittedAt": "2026-02-03 00:47:59",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90015",
+      "taskId": "180028",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 00:39:42",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90014",
+      "taskId": "180028",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 00:39:34",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90013",
+      "taskId": "180028",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 00:35:32",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90012",
+      "taskId": "180028",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 00:30:43",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90011",
+      "taskId": "180028",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 00:30:13",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90010",
+      "taskId": "180028",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 00:29:48",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90009",
+      "taskId": "150084",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 00:16:01",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90008",
+      "taskId": "150084",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 00:15:14",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90007",
+      "taskId": "150084",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 00:15:08",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90006",
+      "taskId": "150084",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-03 00:13:17",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90005",
+      "taskId": "150085",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 23:13:59",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90004",
+      "taskId": "150082",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-02 22:45:14",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90003",
+      "taskId": "150083",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-02 22:45:12",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90002",
+      "taskId": "150084",
+      "childId": "60081",
+      "status": "rejected",
+      "submittedAt": "2026-02-02 22:45:09",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "90001",
+      "taskId": "150085",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 22:45:04",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60026",
+      "taskId": "150078",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 21:32:39",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60025",
+      "taskId": "150076",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 21:32:36",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60024",
+      "taskId": "150076",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 21:19:25",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60023",
+      "taskId": "150069",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 21:00:50",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60022",
+      "taskId": "150070",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 21:00:46",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60021",
+      "taskId": "150071",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 21:00:43",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60020",
+      "taskId": "150072",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 21:00:39",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60019",
+      "taskId": "150073",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 21:00:36",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60018",
+      "taskId": "150073",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 21:00:33",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60017",
+      "taskId": "150058",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 19:41:26",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60016",
+      "taskId": "150057",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 19:36:08",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60015",
+      "taskId": "150052",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 19:03:18",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60014",
+      "taskId": "150054",
+      "childId": "60081",
+      "status": "approved",
+      "submittedAt": "2026-02-02 19:02:44",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60013",
+      "taskId": "150052",
+      "childId": "331135",
+      "status": "approved",
+      "submittedAt": "2026-02-02 19:01:32",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60012",
+      "taskId": "150052",
+      "childId": "331135",
+      "status": "approved",
+      "submittedAt": "2026-02-02 18:58:26",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60011",
+      "taskId": "150052",
+      "childId": "331135",
+      "status": "approved",
+      "submittedAt": "2026-02-02 18:58:05",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60010",
+      "taskId": "150052",
+      "childId": "331135",
+      "status": "approved",
+      "submittedAt": "2026-02-02 18:57:57",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60009",
+      "taskId": "150052",
+      "childId": "331135",
+      "status": "approved",
+      "submittedAt": "2026-02-02 18:57:03",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60008",
+      "taskId": "150051",
+      "childId": "331135",
+      "status": "submitted",
+      "submittedAt": "2026-02-02 18:52:44",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60007",
+      "taskId": "150051",
+      "childId": "331135",
+      "status": "submitted",
+      "submittedAt": "2026-02-02 18:52:13",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60006",
+      "taskId": "150051",
+      "childId": "331135",
+      "status": "submitted",
+      "submittedAt": "2026-02-02 18:51:15",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60005",
+      "taskId": "150049",
+      "childId": "331135",
+      "status": "submitted",
+      "submittedAt": "2026-02-02 18:51:11",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60004",
+      "taskId": "150049",
+      "childId": "331135",
+      "status": "submitted",
+      "submittedAt": "2026-02-02 18:45:34",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60003",
+      "taskId": "150047",
+      "childId": "331135",
+      "status": "approved",
+      "submittedAt": "2026-02-02 18:39:36",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60002",
+      "taskId": "150041",
+      "childId": "331135",
+      "status": "approved",
+      "submittedAt": "2026-02-02 18:01:47",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "60001",
+      "taskId": "150038",
+      "childId": "331135",
+      "status": "approved",
+      "submittedAt": "2026-02-02 17:48:33",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    },
+    {
+      "id": "30001",
+      "taskId": "120002",
+      "childId": "1",
+      "status": "approved",
+      "submittedAt": "2026-02-02 11:18:55",
+      "childName": "NULL",
+      "taskTitle": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttaskId\tchildId\tstatus\tsubmittedAt\tchildName\ttaskTitle\n210011\t330003\t150010\tsubmitted\t2026-02-04 00:44:08\tПолина\tvvghjgj\n210010\t330001\t150010\tsubmitted\t2026-02-04 00:43:11\tПолина\tgfgjf\n210009\t330002\t150010\tsubmitted\t2026-02-04 00:43:09\tПолина\thgj\n210008\t330003\t150010\tsubmitted\t2026-02-04 00:43:06\tПолина\tvvghjgj\n210007\t360004\t150010\tsubmitted\t2026-02-04 00:43:02\tПолина\tоро\n210006\t330001\t150010\tsubmitted\t2026-02-03 22:35:18\tПолина\tgfgjf\n210005\t330002\t150010\tsubmitted\t2026-02-03 22:34:20\tПолина\thgj\n210004\t330003\t150010\tsubmitted\t2026-02-03 22:32:07\tПолина\tvvghjgj\n210003\t360002\t300001\tsubmitted\t2026-02-03 22:07:57\tNULL\tNULL\n210002\t360001\t300001\tapproved\t2026-02-03 22:03:03\tNULL\tNULL\n210001\t360001\t300001\tapproved\t2026-02-03 22:02:07\tNULL\tNULL\n180006\t330001\t150010\tsubmitted\t2026-02-03 20:17:07\tПолина\tgfgjf\n180005\t330003\t150010\tsubmitted\t2026-02-03 20:16:59\tПолина\tvvghjgj\n180004\t330003\t150010\tsubmitted\t2026-02-03 20:16:58\tПолина\tvvghjgj\n180003\t330001\t150010\tsubmitted\t2026-02-03 20:16:03\tПолина\tgfgjf\n180002\t330002\t150010\tsubmitted\t2026-02-03 20:16:01\tПолина\thgj\n180001\t330001\t150010\tsubmitted\t2026-02-03 19:53:13\tПолина\tgfgjf\n150004\t240008\t150010\trejected\t2026-02-03 10:20:17\tПолина\tNULL\n150003\t240005\t150010\trejected\t2026-02-03 10:20:12\tПолина\tNULL\n150002\t240008\t150010\trejected\t2026-02-03 10:19:59\tПолина\tNULL\n150001\t180040\t60081\trejected\t2026-02-03 08:41:00\tNULL\tNULL\n120001\t180037\t60081\trejected\t2026-02-03 01:52:56\tNULL\tNULL\n90018\t180038\t60081\trejected\t2026-02-03 01:08:52\tNULL\tNULL\n90017\t180037\t60081\trejected\t2026-02-03 01:08:38\tNULL\tNULL\n90016\t150082\t60081\tsubmitted\t2026-02-03 00:47:59\tNULL\tNULL\n90015\t180028\t60081\trejected\t2026-02-03 00:39:42\tNULL\tNULL\n90014\t180028\t60081\trejected\t2026-02-03 00:39:34\tNULL\tNULL\n90013\t180028\t60081\trejected\t2026-02-03 00:35:32\tNULL\tNULL\n90012\t180028\t60081\trejected\t2026-02-03 00:30:43\tNULL\tNULL\n90011\t180028\t60081\trejected\t2026-02-03 00:30:13\tNULL\tNULL\n90010\t180028\t60081\trejected\t2026-02-03 00:29:48\tNULL\tNULL\n90009\t150084\t60081\trejected\t2026-02-03 00:16:01\tNULL\tNULL\n90008\t150084\t60081\trejected\t2026-02-03 00:15:14\tNULL\tNULL\n90007\t150084\t60081\trejected\t2026-02-03 00:15:08\tNULL\tNULL\n90006\t150084\t60081\trejected\t2026-02-03 00:13:17\tNULL\tNULL\n90005\t150085\t60081\tapproved\t2026-02-02 23:13:59\tNULL\tNULL\n90004\t150082\t60081\trejected\t2026-02-02 22:45:14\tNULL\tNULL\n90003\t150083\t60081\trejected\t2026-02-02 22:45:12\tNULL\tNULL\n90002\t150084\t60081\trejected\t2026-02-02 22:45:09\tNULL\tNULL\n90001\t150085\t60081\tapproved\t2026-02-02 22:45:04\tNULL\tNULL\n60026\t150078\t60081\tapproved\t2026-02-02 21:32:39\tNULL\tNULL\n60025\t150076\t60081\tapproved\t2026-02-02 21:32:36\tNULL\tNULL\n60024\t150076\t60081\tapproved\t2026-02-02 21:19:25\tNULL\tNULL\n60023\t150069\t60081\tapproved\t2026-02-02 21:00:50\tNULL\tNULL\n60022\t150070\t60081\tapproved\t2026-02-02 21:00:46\tNULL\tNULL\n60021\t150071\t60081\tapproved\t2026-02-02 21:00:43\tNULL\tNULL\n60020\t150072\t60081\tapproved\t2026-02-02 21:00:39\tNULL\tNULL\n60019\t150073\t60081\tapproved\t2026-02-02 21:00:36\tNULL\tNULL\n60018\t150073\t60081\tapproved\t2026-02-02 21:00:33\tNULL\tNULL\n60017\t150058\t60081\tapproved\t2026-02-02 19:41:26\tNULL\tNULL\n60016\t150057\t60081\tapproved\t2026-02-02 19:36:08\tNULL\tNULL\n60015\t150052\t60081\tapproved\t2026-02-02 19:03:18\tNULL\tNULL\n60014\t150054\t60081\tapproved\t2026-02-02 19:02:44\tNULL\tNULL\n60013\t150052\t331135\tapproved\t2026-02-02 19:01:32\tNULL\tNULL\n60012\t150052\t331135\tapproved\t2026-02-02 18:58:26\tNULL\tNULL\n60011\t150052\t331135\tapproved\t2026-02-02 18:58:05\tNULL\tNULL\n60010\t150052\t331135\tapproved\t2026-02-02 18:57:57\tNULL\tNULL\n60009\t150052\t331135\tapproved\t2026-02-02 18:57:03\tNULL\tNULL\n60008\t150051\t331135\tsubmitted\t2026-02-02 18:52:44\tNULL\tNULL\n60007\t150051\t331135\tsubmitted\t2026-02-02 18:52:13\tNULL\tNULL\n60006\t150051\t331135\tsubmitted\t2026-02-02 18:51:15\tNULL\tNULL\n60005\t150049\t331135\tsubmitted\t2026-02-02 18:51:11\tNULL\tNULL\n60004\t150049\t331135\tsubmitted\t2026-02-02 18:45:34\tNULL\tNULL\n60003\t150047\t331135\tapproved\t2026-02-02 18:39:36\tNULL\tNULL\n60002\t150041\t331135\tapproved\t2026-02-02 18:01:47\tNULL\tNULL\n60001\t150038\t331135\tapproved\t2026-02-02 17:48:33\tNULL\tNULL\n30001\t120002\t1\tapproved\t2026-02-02 11:18:55\tNULL\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 53
+}

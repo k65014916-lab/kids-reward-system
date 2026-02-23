@@ -1,0 +1,26 @@
+{
+  "query": "\n-- Show all children\nSELECT c.id, c.name, c.userId, u.name as user_name FROM children c\nJOIN users u ON c.userId = u.id;\n\n-- Show all tasks\nSELECT t.id, t.title, t.childId, t.parentId, t.coinReward,\n       c.name as child_name, p.name as parent_name\nFROM tasks t\nJOIN children c ON t.childId = c.id\nJOIN users p ON t.parentId = p.id;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute \n-- Show all children\nSELECT c.id, c.name, c.userId, u.name as user_name FROM children c\nJOIN users u ON c.userId = u.id;\n\n-- Show all tasks\nSELECT t.id, t.title, t.childId, t.parentId, t.coinReward,\n       c.name as child_name, p.name as parent_name\nFROM tasks t\nJOIN children c ON t.childId = c.id\nJOIN users p ON t.parentId = p.id;\n",
+  "rows": [
+    {
+      "id": "450006",
+      "name": "Test Child V2",
+      "userId": "1710157",
+      "user_name": "Test Child V2"
+    },
+    {
+      "id": "450007",
+      "name": "natgle compte",
+      "userId": "1710268",
+      "user_name": "natgle compte"
+    }
+  ],
+  "messages": [
+    "id\ttitle\tchildId\tparentId\tcoinReward\tchild_name\tparent_name",
+    "540001\tClean your room\t450006\t1\t50\tTest Child V2\tKovach",
+    "540002\ttest\t450007\t1\t100\tnatgle compte\tKovach"
+  ],
+  "stdout": "id\tname\tuserId\tuser_name\n450006\tTest Child V2\t1710157\tTest Child V2\n450007\tnatgle compte\t1710268\tnatgle compte\nid\ttitle\tchildId\tparentId\tcoinReward\tchild_name\tparent_name\n540001\tClean your room\t450006\t1\t50\tTest Child V2\tKovach\n540002\ttest\t450007\t1\t100\tnatgle compte\tKovach\n",
+  "stderr": "",
+  "execution_time_ms": 60
+}

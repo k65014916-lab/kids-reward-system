@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE `activityLogs` MODIFY COLUMN `actionType` enum('task_created','task_edited','task_deleted','task_selected','task_completed','task_verified','task_rejected','task_expired','reward_created','reward_edited','reward_deleted','reward_claimed','coins_added','coins_deducted','parent_created','child_created','user_login','user_logout') NOT NULL;\nALTER TABLE `tasks` MODIFY COLUMN `status` enum('available','selected','completed','verified','failed','expired') NOT NULL DEFAULT 'available';\nALTER TABLE `tasks` ADD `isTemporary` boolean DEFAULT false NOT NULL;\nALTER TABLE `tasks` ADD `expiresAt` timestamp;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute ALTER TABLE `activityLogs` MODIFY COLUMN `actionType` enum('task_created','task_edited','task_deleted','task_selected','task_completed','task_verified','task_rejected','task_expired','reward_created','reward_edited','reward_deleted','reward_claimed','coins_added','coins_deducted','parent_created','child_created','user_login','user_logout') NOT NULL;\nALTER TABLE `tasks` MODIFY COLUMN `status` enum('available','selected','completed','verified','failed','expired') NOT NULL DEFAULT 'available';\nALTER TABLE `tasks` ADD `isTemporary` boolean DEFAULT false NOT NULL;\nALTER TABLE `tasks` ADD `expiresAt` timestamp;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2022
+}

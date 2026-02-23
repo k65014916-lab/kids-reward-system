@@ -1,0 +1,1 @@
+ALTER TABLE `parents` ADD `coinBalance` int DEFAULT 0 NOT NULL;

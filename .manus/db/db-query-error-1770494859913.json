@@ -1,0 +1,8 @@
+{
+  "query": "SELECT r.id, r.title, p.name as createdBy, r.childId FROM rewards r LEFT JOIN parents p ON r.parentId = p.id ORDER BY p.name, r.title;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT r.id, r.title, p.name as createdBy, r.childId FROM rewards r LEFT JOIN parents p ON r.parentId = p.id ORDER BY p.name, r.title;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'r.childid' in 'field list'"
+  ]
+}

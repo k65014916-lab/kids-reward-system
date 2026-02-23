@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE `penalties` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`name` varchar(255) NOT NULL,\n\t`description` text,\n\t`coinCost` int NOT NULL,\n\t`isVariable` boolean NOT NULL DEFAULT false,\n\t`emoji` varchar(10) DEFAULT '⚠️',\n\t`isActive` boolean NOT NULL DEFAULT true,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `penalties_id` PRIMARY KEY(`id`)\n);\nCREATE TABLE `penaltyHistory` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`penaltyId` int NOT NULL,\n\t`childId` int NOT NULL,\n\t`parentId` int NOT NULL,\n\t`coinAmount` int NOT NULL,\n\t`comment` text,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `penaltyHistory_id` PRIMARY KEY(`id`)\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute CREATE TABLE `penalties` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`name` varchar(255) NOT NULL,\n\t`description` text,\n\t`coinCost` int NOT NULL,\n\t`isVariable` boolean NOT NULL DEFAULT false,\n\t`emoji` varchar(10) DEFAULT '⚠️',\n\t`isActive` boolean NOT NULL DEFAULT true,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `penalties_id` PRIMARY KEY(`id`)\n);\nCREATE TABLE `penaltyHistory` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`penaltyId` int NOT NULL,\n\t`childId` int NOT NULL,\n\t`parentId` int NOT NULL,\n\t`coinAmount` int NOT NULL,\n\t`comment` text,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `penaltyHistory_id` PRIMARY KEY(`id`)\n);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 708
+}
