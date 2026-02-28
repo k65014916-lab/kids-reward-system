@@ -274,6 +274,20 @@
       "when": 1771584550795,
       "tag": "0038_stale_mandroid",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "5",
+      "when": 1771845206453,
+      "tag": "0039_loving_scarlet_witch",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "5",
+      "when": 1771845347399,
+      "tag": "0040_clammy_zzzax",
+      "breakpoints": true
     }
   ]
 }

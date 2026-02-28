@@ -3,7 +3,7 @@ import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Coins, Gift, ListTodo, Zap } from "lucide-react";
 import { useState, useEffect } from "react";
-import { GalaxyShooter, GameBanner } from "@/components/GalaxyShooter";
+
 import { SegaEmulator, SegaBanner } from "@/components/SegaEmulator";
 import { toast } from "sonner";
 import { getRankName, getProgressToNextRank, getPointsToNextRank } from "@shared/ranks";
@@ -16,7 +16,7 @@ export default function Home() {
   const [, navigate] = useLocation();
   const { data: childrenList } = trpc.child.list.useQuery();
   const { data: rewards } = trpc.reward.list.useQuery();
-  const [isPlayingGame, setIsPlayingGame] = useState(false);
+
   const [showAchievementsModal, setShowAchievementsModal] = useState(false);
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
   const [isMobile, setIsMobile] = useState(false);
@@ -36,21 +36,7 @@ export default function Home() {
   
   const utils = trpc.useUtils();
   
-  const { data: gameStats } = trpc.game.getStats.useQuery();
-  
-  const earnCoinsMutation = trpc.game.earnCoins.useMutation({
-    onSuccess: () => {
-      utils.child.list.invalidate();
-      utils.transaction.listAll.invalidate();
-      utils.task.listByChild.invalidate();
-    },
-  });
-  
-  const updateHighScoreMutation = trpc.game.updateHighScore.useMutation({
-    onSuccess: () => {
-      utils.game.getStats.invalidate();
-    },
-  });
+
   
   const isChildUser = user?.status === 'child';
   const selectedChild = isChildUser 
@@ -64,26 +50,7 @@ export default function Home() {
   const availableTasks = tasks?.filter(t => t.status === "available") || [];
   const availableRewards = rewards?.filter(r => r.isAvailable) || [];
 
-  const handleGameEnd = async (score: number, coinsEarned: number) => {
-    if (score > (gameStats?.highScore || 0)) {
-      await updateHighScoreMutation.mutateAsync({ score });
-    }
-    
-    if (coinsEarned > 0 && firstChild && isChildUser) {
-      await earnCoinsMutation.mutateAsync({
-        childId: firstChild.id,
-        score: score,
-        coinsEarned: coinsEarned,
-      });
-      toast.success(`+${coinsEarned} coins earned from Galaxy Shooter!`);
-      utils.child.list.invalidate();
-    }
-    
-    // Show Game Over screen for 3 seconds before closing
-    setTimeout(() => {
-      setIsPlayingGame(false);
-    }, 3000);
-  };
+
 
   return (
     <Layout>
@@ -125,22 +92,7 @@ export default function Home() {
         )}
 
 
-        {/* Galaxy Shooter Game Section - MOVED UP - Responsive */}
-        <div className="w-full">
-          {isPlayingGame ? (
-            <div className="w-full" style={{ aspectRatio: isMobile ? '16/9' : '4/3', minHeight: isMobile ? '225px' : '300px' }}>
-              <GalaxyShooter 
-                onGameEnd={handleGameEnd}
-                highScore={gameStats?.highScore || 0}
-              />
-            </div>
-          ) : (
-            <GameBanner 
-              onPlay={() => setIsPlayingGame(true)}
-              highScore={gameStats?.highScore || 0}
-            />
-          )}
-        </div>
+
 
         {/* SEGA Genesis Emulator Section */}
         <div className="w-full">
