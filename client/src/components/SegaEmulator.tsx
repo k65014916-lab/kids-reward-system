@@ -265,12 +265,14 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
     }
     
     setJoystickPos({ x: x / radius, y: y / radius });
+    setFloatingJoystickPos({ x: startPos.x + x, y: startPos.y + y });
     
+    const threshold = 0.35;
     const newKeys = new Set<string>();
-    if (y < -0.3) newKeys.add('up');
-    if (y > 0.3) newKeys.add('down');
-    if (x < -0.3) newKeys.add('left');
-    if (x > 0.3) newKeys.add('right');
+    if (y < -threshold) newKeys.add('up');
+    if (y > threshold) newKeys.add('down');
+    if (x < -threshold) newKeys.add('left');
+    if (x > threshold) newKeys.add('right');
     
     activeKeysRef.current.forEach(key => {
       if (!newKeys.has(key)) {
