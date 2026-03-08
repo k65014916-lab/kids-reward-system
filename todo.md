@@ -1774,3 +1774,6 @@
 - [x] Add Login route to App.tsx
 - [ ] Seed database with demo users (Kovach and Kisa)
 - [ ] Test login functionality with both demo accounts
+
+- [x] Fix login redirect to use local login page instead of Manus OAuth
+- [ ] Seed database with demo users (Kovach and Kisa)
