@@ -35,6 +35,7 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
   const [videoPreview, setVideoPreview] = useState<string | null>(null);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [videoUploadProgress, setVideoUploadProgress] = useState<string>("");
+  const [useVideo, setUseVideo] = useState(false);
   const [soundPreview, setSoundPreview] = useState<string | null>(null);
   const [customSoundUrl, setCustomSoundUrl] = useState<string>("");
   const [useCustomSound, setUseCustomSound] = useState(false);
@@ -55,6 +56,7 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
       setImagePreview(editingReward.imageUrl || null);
       setVideoUrl(editingReward.videoUrl || "");
       setVideoPreview(editingReward.videoUrl || null);
+      setUseVideo(!!editingReward.videoUrl);
       setCustomSoundUrl(editingReward.customSoundUrl || "");
       setSoundPreview(editingReward.customSoundUrl || null);
       setUseCustomSound(!!editingReward.customSoundUrl);
@@ -66,6 +68,7 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
       setImagePreview(null);
       setVideoUrl("");
       setVideoPreview(null);
+      setUseVideo(false);
       setCustomSoundUrl("");
       setSoundPreview(null);
       setUseCustomSound(false);
@@ -374,66 +377,85 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
           )}
 
           {/* ── VIDEO SECTION ── */}
-          <div className="border-t border-purple-500/20 pt-4">
-            <p className="text-purple-300 font-semibold text-sm mb-3">🎬 Video (optional)</p>
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="useVideo"
+              checked={useVideo}
+              onChange={(e) => {
+                setUseVideo(e.target.checked);
+                if (!e.target.checked) {
+                  setVideoUrl("");
+                  setVideoPreview(null);
+                }
+              }}
+              className="w-4 h-4 cursor-pointer accent-purple-500"
+            />
+            <Label htmlFor="useVideo" className="cursor-pointer text-purple-300 font-semibold">
+              🎬 Add Video
+            </Label>
+          </div>
 
-            {/* Video URL */}
-            <div className="mb-3">
-              <Label htmlFor="videoUrl" className="text-purple-300 text-sm">
-                Video URL
-              </Label>
-              <Input
-                id="videoUrl"
-                type="url"
-                placeholder="https://example.com/video.mp4"
-                className="mt-2 bg-slate-800/50 border-purple-500/30 text-white placeholder:text-gray-500"
-                value={videoUrl}
-                onChange={handleVideoUrlChange}
-              />
-            </div>
-
-            {/* Video Upload */}
-            <div>
-              <Label htmlFor="videoFile" className="text-purple-300 text-sm">
-                Or Upload Video
-              </Label>
-              <Input
-                id="videoFile"
-                name="videoFile"
-                type="file"
-                accept="video/mp4,video/webm,video/ogg,video/mov,video/quicktime"
-                className="mt-2 bg-slate-800/50 border-purple-500/30 text-white"
-                onChange={handleVideoFileChange}
-                disabled={isUploadingVideo}
-              />
-              <p className="text-xs text-gray-400 mt-1">MP4, WebM, MOV (max 50MB)</p>
-              {isUploadingVideo && (
-                <p className="text-xs text-yellow-400 mt-1 animate-pulse">⏳ {videoUploadProgress}</p>
-              )}
-            </div>
-
-            {/* Video Preview */}
-            {videoPreview && (
-              <div className="mt-3 rounded border-2 border-purple-500/50 p-3 bg-purple-900/20">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-semibold text-purple-300">🎬 Video Preview:</p>
-                  <button
-                    type="button"
-                    onClick={() => { setVideoUrl(""); setVideoPreview(null); }}
-                    className="text-xs text-red-400 hover:text-red-300"
-                  >
-                    ✕ Remove
-                  </button>
-                </div>
-                <video
-                  src={videoPreview}
-                  controls
-                  className="w-full rounded max-h-48"
-                  preload="metadata"
+          {useVideo && (
+            <div className="border border-purple-500/20 rounded-lg p-3 bg-purple-900/10 space-y-3">
+              {/* Video URL */}
+              <div>
+                <Label htmlFor="videoUrl" className="text-purple-300 text-sm">
+                  Video URL
+                </Label>
+                <Input
+                  id="videoUrl"
+                  type="url"
+                  placeholder="https://example.com/video.mp4"
+                  className="mt-2 bg-slate-800/50 border-purple-500/30 text-white placeholder:text-gray-500"
+                  value={videoUrl}
+                  onChange={handleVideoUrlChange}
                 />
               </div>
-            )}
-          </div>
+
+              {/* Video Upload */}
+              <div>
+                <Label htmlFor="videoFile" className="text-purple-300 text-sm">
+                  Or Upload Video
+                </Label>
+                <Input
+                  id="videoFile"
+                  name="videoFile"
+                  type="file"
+                  accept="video/mp4,video/webm,video/ogg,video/mov,video/quicktime"
+                  className="mt-2 bg-slate-800/50 border-purple-500/30 text-white"
+                  onChange={handleVideoFileChange}
+                  disabled={isUploadingVideo}
+                />
+                <p className="text-xs text-gray-400 mt-1">MP4, WebM, MOV (max 50MB)</p>
+                {isUploadingVideo && (
+                  <p className="text-xs text-yellow-400 mt-1 animate-pulse">⏳ {videoUploadProgress}</p>
+                )}
+              </div>
+
+              {/* Video Preview */}
+              {videoPreview && (
+                <div className="rounded border-2 border-purple-500/50 p-3 bg-purple-900/20">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-xs font-semibold text-purple-300">🎬 Video Preview:</p>
+                    <button
+                      type="button"
+                      onClick={() => { setVideoUrl(""); setVideoPreview(null); }}
+                      className="text-xs text-red-400 hover:text-red-300"
+                    >
+                      ✕ Remove
+                    </button>
+                  </div>
+                  <video
+                    src={videoPreview}
+                    controls
+                    className="w-full rounded max-h-48"
+                    preload="metadata"
+                  />
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Custom Sound */}
           <div className="flex items-center gap-2">
