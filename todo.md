@@ -1735,3 +1735,10 @@
 - [x] Remove header bar with "SEGA GENESIS" title to maximize game area
 - [x] Move close button to corner overlay (top-right)
 - [x] Hide timer during gameplay (show only when needed)
+
+## Optimize Virtual Joystick for Fighting Games
+- [x] Reduce joystick dead zone for faster response
+- [x] Improve direction change speed (no lag on quick switches)
+- [x] Add diagonal direction support for fighting game combos
+- [x] Optimize touch event handling to prevent sticking/freezing
+- [x] Fine-tune joystick sensitivity for Mortal Kombat style gameplay
