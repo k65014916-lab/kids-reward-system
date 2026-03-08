@@ -1,0 +1,30 @@
+{
+  "query": "SELECT id, username, email, name, status, loginMethod, role, passwordHash FROM users WHERE username IN ('kovach', 'Kisa');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT id, username, email, name, status, loginMethod, role, passwordHash FROM users WHERE username IN ('kovach', 'Kisa');",
+  "rows": [
+    {
+      "id": "9990014",
+      "username": "kovach",
+      "email": "k65014916@gmail.com",
+      "name": "Kovach",
+      "status": "parent",
+      "loginMethod": "local",
+      "role": "admin",
+      "passwordHash": "$2b$10$nBPleElcTYMuDx1aqIqNiOAuckLJHQiJMaKG6Fm0wNfRbVwNlJ8vq"
+    },
+    {
+      "id": "9990015",
+      "username": "Kisa",
+      "email": "absurdodia@gmail.com",
+      "name": "Лизавета Клусковская",
+      "status": "parent",
+      "loginMethod": "local",
+      "role": "admin",
+      "passwordHash": "$2b$10$3V7UBHxqEpKxHyLtDmFQlOn9oy8GHCnJIEVK7Sv6vm8tpQ8xbEa4S"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tusername\temail\tname\tstatus\tloginMethod\trole\tpasswordHash\n9990014\tkovach\tk65014916@gmail.com\tKovach\tparent\tlocal\tadmin\t$2b$10$nBPleElcTYMuDx1aqIqNiOAuckLJHQiJMaKG6Fm0wNfRbVwNlJ8vq\n9990015\tKisa\tabsurdodia@gmail.com\tЛизавета Клусковская\tparent\tlocal\tadmin\t$2b$10$3V7UBHxqEpKxHyLtDmFQlOn9oy8GHCnJIEVK7Sv6vm8tpQ8xbEa4S\n",
+  "stderr": "",
+  "execution_time_ms": 66
+}
