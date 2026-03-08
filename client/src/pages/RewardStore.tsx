@@ -172,7 +172,20 @@ export default function RewardStore() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    {reward.imageUrl && (
+                    {reward.videoUrl ? (
+                      <div className="aspect-video bg-muted rounded overflow-hidden">
+                        <video
+                          src={reward.videoUrl}
+                          className="w-full h-full object-cover"
+                          preload="metadata"
+                          muted
+                          loop
+                          playsInline
+                          onMouseEnter={(e) => (e.currentTarget as HTMLVideoElement).play()}
+                          onMouseLeave={(e) => { (e.currentTarget as HTMLVideoElement).pause(); (e.currentTarget as HTMLVideoElement).currentTime = 0; }}
+                        />
+                      </div>
+                    ) : reward.imageUrl ? (
                       <div className="aspect-video bg-muted rounded overflow-hidden">
                         <img
                           src={reward.imageUrl}
@@ -180,7 +193,7 @@ export default function RewardStore() {
                           className="w-full h-full object-cover"
                         />
                       </div>
-                    )}
+                    ) : null}
                     {reward.description && (
                       <p className="text-xs text-muted-foreground line-clamp-3">
                         {reward.description}
@@ -247,7 +260,17 @@ export default function RewardStore() {
                 <h3 className="text-lg font-bold text-foreground">{selectedReward.title}</h3>
                 <p className="text-xs md:text-sm text-muted-foreground mt-2 max-h-32 md:max-h-48 overflow-y-auto">{selectedReward.description}</p>
               </div>
-              {selectedReward.imageUrl && (
+              {selectedReward.videoUrl ? (
+                <div className="aspect-video bg-muted rounded overflow-hidden">
+                  <video
+                    src={selectedReward.videoUrl}
+                    controls
+                    className="w-full h-full object-cover"
+                    preload="metadata"
+                    playsInline
+                  />
+                </div>
+              ) : selectedReward.imageUrl ? (
                 <div className="aspect-video bg-muted rounded overflow-hidden">
                   <img
                     src={selectedReward.imageUrl}
@@ -255,7 +278,7 @@ export default function RewardStore() {
                     className="w-full h-full object-cover"
                   />
                 </div>
-              )}
+              ) : null}
 
               <div className="flex items-center justify-between p-4 pixel-border bg-background">
                 <span className="text-sm">Cost:</span>

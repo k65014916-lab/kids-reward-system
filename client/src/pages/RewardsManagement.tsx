@@ -121,14 +121,22 @@ export function RewardsManagement() {
                 <p className="text-[9px] md:text-xs text-muted-foreground line-clamp-2">{reward.description}</p>
               )}
 
-              {/* Image - Smaller on mobile */}
-              {reward.imageUrl && (
+              {/* Media - Video or Image */}
+              {reward.videoUrl ? (
+                <video
+                  src={reward.videoUrl}
+                  className="w-full h-16 md:h-32 object-cover rounded border border-border"
+                  preload="metadata"
+                  muted
+                  playsInline
+                />
+              ) : reward.imageUrl ? (
                 <img
                   src={reward.imageUrl}
                   alt={reward.title}
                   className="w-full h-16 md:h-32 object-cover rounded border border-border"
                 />
-              )}
+              ) : null}
 
               {/* Price */}
               <div className="flex items-center justify-between bg-background/50 p-1.5 md:p-2 rounded">
