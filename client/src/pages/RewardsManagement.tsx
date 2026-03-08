@@ -123,13 +123,20 @@ export function RewardsManagement() {
 
               {/* Media - Video or Image */}
               {reward.videoUrl ? (
-                <video
-                  src={reward.videoUrl}
-                  className="w-full h-16 md:h-32 object-cover rounded border border-border"
-                  preload="metadata"
-                  muted
-                  playsInline
-                />
+                <div className="relative w-full h-16 md:h-32 rounded border border-border overflow-hidden bg-black">
+                  <video
+                    src={reward.videoUrl + '#t=0.001'}
+                    className="w-full h-full object-contain"
+                    preload="metadata"
+                    muted
+                    playsInline
+                    {...{ 'webkit-playsinline': '' } as any}
+                    onLoadedData={(e) => { (e.currentTarget as HTMLVideoElement).currentTime = 0.001; }}
+                  />
+                  <div className="absolute bottom-0.5 right-0.5 bg-black/60 text-white text-[8px] px-1 py-0.5 rounded pointer-events-none">
+                    ▶
+                  </div>
+                </div>
               ) : reward.imageUrl ? (
                 <img
                   src={reward.imageUrl}

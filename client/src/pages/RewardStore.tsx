@@ -173,17 +173,30 @@ export default function RewardStore() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     {reward.videoUrl ? (
-                      <div className="aspect-video bg-muted rounded overflow-hidden">
+                      <div className="aspect-video bg-muted rounded overflow-hidden relative">
                         <video
-                          src={reward.videoUrl}
-                          className="w-full h-full object-cover"
+                          src={reward.videoUrl + '#t=0.001'}
+                          className="w-full h-full object-contain"
                           preload="metadata"
                           muted
                           loop
                           playsInline
-                          onMouseEnter={(e) => (e.currentTarget as HTMLVideoElement).play()}
-                          onMouseLeave={(e) => { (e.currentTarget as HTMLVideoElement).pause(); (e.currentTarget as HTMLVideoElement).currentTime = 0; }}
+                          {...{ 'webkit-playsinline': '' } as any}
+                          poster=""
+                          onLoadedData={(e) => {
+                            const video = e.currentTarget as HTMLVideoElement;
+                            video.currentTime = 0.001;
+                          }}
+                          onMouseEnter={(e) => (e.currentTarget as HTMLVideoElement).play().catch(() => {})}
+                          onMouseLeave={(e) => { const v = e.currentTarget as HTMLVideoElement; v.pause(); v.currentTime = 0.001; }}
+                          onClick={(e) => {
+                            const v = e.currentTarget as HTMLVideoElement;
+                            if (v.paused) v.play().catch(() => {}); else v.pause();
+                          }}
                         />
+                        <div className="absolute bottom-1 right-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded pointer-events-none">
+                          ▶ Video
+                        </div>
                       </div>
                     ) : reward.imageUrl ? (
                       <div className="aspect-video bg-muted rounded overflow-hidden">
@@ -261,13 +274,17 @@ export default function RewardStore() {
                 <p className="text-xs md:text-sm text-muted-foreground mt-2 max-h-32 md:max-h-48 overflow-y-auto">{selectedReward.description}</p>
               </div>
               {selectedReward.videoUrl ? (
-                <div className="aspect-video bg-muted rounded overflow-hidden">
+                <div className="w-full rounded overflow-hidden bg-black">
                   <video
                     src={selectedReward.videoUrl}
                     controls
-                    className="w-full h-full object-cover"
-                    preload="metadata"
+                    autoPlay
+                    muted
                     playsInline
+                    {...{ 'webkit-playsinline': '' } as any}
+                    className="w-full max-h-[40vh] object-contain"
+                    preload="auto"
+                    style={{ display: 'block' }}
                   />
                 </div>
               ) : selectedReward.imageUrl ? (

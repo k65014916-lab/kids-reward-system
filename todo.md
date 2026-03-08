@@ -1749,3 +1749,8 @@
 - [x] Upload video to S3 storage
 - [x] Display video in reward cards and detail view
 - [x] Test video upload and playback
+
+## Bug Fix: Video not displaying in reward cards on mobile
+- [x] Fix video not showing in reward card on mobile (iOS Safari)
+- [x] Fix video not showing in confirm claim dialog on mobile
+- [x] Ensure video poster/thumbnail is visible on mobile
