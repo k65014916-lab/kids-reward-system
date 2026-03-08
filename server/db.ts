@@ -27,7 +27,8 @@ import {
   penalties, InsertPenalty, Penalty,
   penaltyHistory, InsertPenaltyHistory, PenaltyHistory,
   segaRoms, InsertSegaRom, SegaRom,
-  segaGameSessions, InsertSegaGameSession, SegaGameSession
+  segaGameSessions, InsertSegaGameSession, SegaGameSession,
+  pushSubscriptions, InsertPushSubscription, PushSubscription
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -1854,4 +1855,37 @@ export async function updateSegaGameSession(id: number, updates: Partial<InsertS
   if (!db) throw new Error("Database not available");
   
   await db.update(segaGameSessions).set(updates).where(eq(segaGameSessions.id, id));
+}
+
+
+// ============= PUSH SUBSCRIPTION FUNCTIONS =============
+export async function createPushSubscription(data: InsertPushSubscription): Promise<PushSubscription> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const [result] = await db.insert(pushSubscriptions).values(data);
+  const [newSub] = await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.id, Number(result.insertId)));
+  return newSub;
+}
+
+export async function getPushSubscriptionsByUserId(userId: number): Promise<PushSubscription[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.userId, userId));
+}
+
+export async function deletePushSubscription(userId: number, endpoint: string): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(pushSubscriptions)
+    .where(and(eq(pushSubscriptions.userId, userId), eq(pushSubscriptions.endpoint, endpoint)));
+}
+
+export async function getAllPushSubscriptions(): Promise<PushSubscription[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(pushSubscriptions);
 }

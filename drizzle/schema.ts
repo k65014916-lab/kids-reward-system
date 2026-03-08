@@ -522,3 +522,19 @@ export const segaGameSessions = mysqlTable("segaGameSessions", {
 });
 export type SegaGameSession = typeof segaGameSessions.$inferSelect;
 export type InsertSegaGameSession = typeof segaGameSessions.$inferInsert;
+
+/**
+ * Push Subscriptions - store Web Push API subscriptions for notifications
+ */
+export const pushSubscriptions = mysqlTable("pushSubscriptions", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  endpoint: text("endpoint").notNull(),
+  p256dh: text("p256dh").notNull(), // Public key for encryption
+  auth: text("auth").notNull(), // Authentication token
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type PushSubscription = typeof pushSubscriptions.$inferSelect;
+export type InsertPushSubscription = typeof pushSubscriptions.$inferInsert;

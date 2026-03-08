@@ -1998,5 +1998,50 @@ export const appRouter = router({
       return await db.getActiveSegaGameSession(child.id);
     }),
   }),
+
+  notification: router({
+    subscribe: protectedProcedure
+      .input(z.object({
+        subscription: z.object({
+          endpoint: z.string(),
+          keys: z.object({
+            p256dh: z.string(),
+            auth: z.string(),
+          }),
+        }),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        try {
+          await db.createPushSubscription({
+            userId: ctx.user.id,
+            endpoint: input.subscription.endpoint,
+            p256dh: input.subscription.keys.p256dh,
+            auth: input.subscription.keys.auth,
+          });
+          return { success: true };
+        } catch (error) {
+          console.error('[notification.subscribe] Error:', error);
+          throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to subscribe' });
+        }
+      }),
+
+    unsubscribe: protectedProcedure
+      .input(z.object({
+        endpoint: z.string(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        try {
+          await db.deletePushSubscription(ctx.user.id, input.endpoint);
+          return { success: true };
+        } catch (error) {
+          console.error('[notification.unsubscribe] Error:', error);
+          throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to unsubscribe' });
+        }
+      }),
+
+    isSupported: publicProcedure.query(() => {
+      return { supported: true };
+    }),
+  }),
 });
 export type AppRouter = typeof appRouter;

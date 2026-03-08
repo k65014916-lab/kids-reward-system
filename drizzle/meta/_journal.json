@@ -288,6 +288,13 @@
       "when": 1771845347399,
       "tag": "0040_clammy_zzzax",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "5",
+      "when": 1773004194186,
+      "tag": "0041_overconfident_weapon_omega",
+      "breakpoints": true
     }
   ]
 }
