@@ -92,20 +92,6 @@ export function Login() {
               {isLoading ? "Logging in..." : "Login"}
             </Button>
           </form>
-
-          <div className="mt-6 p-4 bg-muted rounded text-sm text-muted-foreground space-y-2">
-            <p className="font-semibold">Demo Accounts:</p>
-            <div>
-              <p><strong>Kovach:</strong></p>
-              <p>Username: kovach</p>
-              <p>Password: Kovachfap1</p>
-            </div>
-            <div>
-              <p><strong>Kisa:</strong></p>
-              <p>Username: Kisa</p>
-              <p>Password: Kisakoshka2</p>
-            </div>
-          </div>
         </CardContent>
       </Card>
     </div>
