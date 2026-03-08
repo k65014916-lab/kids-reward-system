@@ -1754,7 +1754,3 @@
 - [x] Fix video not showing in reward card on mobile (iOS Safari)
 - [x] Fix video not showing in confirm claim dialog on mobile
 - [x] Ensure video poster/thumbnail is visible on mobile
-
-## Bug Fix: Mobile video issues (round 2)
-- [x] Fix Add Video checkbox missing in reward form on mobile (dialog now scrollable)
-- [x] Fix video thumbnail not showing in reward cards on mobile (ТЕСТ card)

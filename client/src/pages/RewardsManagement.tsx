@@ -80,7 +80,7 @@ export function RewardsManagement() {
               ADD REWARD
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogContent>
             <DialogHeader>
               <DialogTitle>Create New Reward</DialogTitle>
             </DialogHeader>
@@ -123,15 +123,15 @@ export function RewardsManagement() {
 
               {/* Media - Video or Image */}
               {reward.videoUrl ? (
-                <div className="relative w-full h-16 md:h-32 rounded border border-border overflow-hidden bg-black flex items-center justify-center">
+                <div className="relative w-full h-16 md:h-32 rounded border border-border overflow-hidden bg-black">
                   <video
-                    src={reward.videoUrl}
+                    src={reward.videoUrl + '#t=0.001'}
                     className="w-full h-full object-contain"
-                    preload="auto"
+                    preload="metadata"
                     muted
                     playsInline
-                    {...{ 'webkit-playsinline': 'webkit-playsinline' } as any}
-                    onCanPlay={(e) => { (e.currentTarget as HTMLVideoElement).currentTime = 0.001; }}
+                    {...{ 'webkit-playsinline': '' } as any}
+                    onLoadedData={(e) => { (e.currentTarget as HTMLVideoElement).currentTime = 0.001; }}
                   />
                   <div className="absolute bottom-0.5 right-0.5 bg-black/60 text-white text-[8px] px-1 py-0.5 rounded pointer-events-none">
                     ▶
