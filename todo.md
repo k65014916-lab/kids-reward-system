@@ -1777,3 +1777,16 @@
 
 - [x] Fix login redirect to use local login page instead of Manus OAuth
 - [ ] Seed database with demo users (Kovach and Kisa)
+
+
+## Bug Fix: Session not persisting after login
+- [x] Check cookie is being set correctly after login
+- [x] Check context.ts reads cookie and restores user session
+- [x] Verify auth.me returns logged-in user instead of null
+- [x] Test session persists across page reloads
+- [x] Fix authenticateRequest to support local userId in addition to Manus openId
+- [x] Fix session restoration to parse base64 encoded local session
+- [x] Add proper error handling to distinguish between local and OAuth errors
+- [x] Write vitest tests for local authentication (9 tests)
+- [x] Write vitest tests for session persistence (6 tests)
+- [x] All 15 authentication tests passing
