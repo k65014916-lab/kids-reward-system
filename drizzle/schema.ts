@@ -66,6 +66,7 @@ export const rewards = mysqlTable("rewards", {
   description: text("description"),
   coinPrice: int("coinPrice").notNull(),
   imageUrl: text("imageUrl"),
+  videoUrl: text("videoUrl"),
   customSoundUrl: text("customSoundUrl"),
   isAvailable: boolean("isAvailable").default(true).notNull(),
   isFree: boolean("isFree").default(false).notNull(),  // Free reward - can be claimed without coins
