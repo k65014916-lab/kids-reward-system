@@ -302,6 +302,13 @@
       "when": 1773005889032,
       "tag": "0042_lush_carmella_unuscione",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "5",
+      "when": 1773011270675,
+      "tag": "0043_low_warstar",
+      "breakpoints": true
     }
   ]
 }

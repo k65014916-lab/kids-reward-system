@@ -1755,6 +1755,25 @@
 - [x] Fix video not showing in confirm claim dialog on mobile
 - [x] Ensure video poster/thumbnail is visible on mobile
 
-## Bug Fix: Mobile video issues (round 2)
-- [x] Fix Add Video checkbox missing in reward form on mobile (dialog now scrollable)
-- [x] Fix video thumbnail not showing in reward cards on mobile (ТЕСТ card)
+## Local Authentication System (Replace Manus OAuth)
+- [ ] Add users table to schema with username, email, password hash
+- [ ] Create login page with username/password form
+- [ ] Implement password hashing (bcrypt) for security
+- [ ] Create login/logout tRPC procedures
+- [ ] Update auth context to use local authentication
+- [ ] Seed database with two test users (Kovach, Kisa)
+- [ ] Protect routes to require authentication
+- [ ] Add logout button to user profile/header
+
+
+## Local Authentication System
+- [x] Add username and passwordHash fields to users table
+- [x] Create auth-local.ts with password hashing and verification
+- [x] Add login procedure to tRPC router
+- [x] Create Login page component with form
+- [x] Add Login route to App.tsx
+- [ ] Seed database with demo users (Kovach and Kisa)
+- [ ] Test login functionality with both demo accounts
+
+- [x] Fix login redirect to use local login page instead of Manus OAuth
+- [ ] Seed database with demo users (Kovach and Kisa)

@@ -173,19 +173,19 @@ export default function RewardStore() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     {reward.videoUrl ? (
-                      <div className="aspect-video bg-black rounded overflow-hidden relative flex items-center justify-center">
+                      <div className="aspect-video bg-muted rounded overflow-hidden relative">
                         <video
-                          src={reward.videoUrl}
+                          src={reward.videoUrl + '#t=0.001'}
                           className="w-full h-full object-contain"
-                          preload="auto"
+                          preload="metadata"
                           muted
                           loop
                           playsInline
-                          x-webkit-airplay="allow"
-                          {...{ 'webkit-playsinline': 'webkit-playsinline', 'x-webkit-airplay': 'allow' } as any}
-                          onCanPlay={(e) => {
-                            const v = e.currentTarget as HTMLVideoElement;
-                            v.currentTime = 0.001;
+                          {...{ 'webkit-playsinline': '' } as any}
+                          poster=""
+                          onLoadedData={(e) => {
+                            const video = e.currentTarget as HTMLVideoElement;
+                            video.currentTime = 0.001;
                           }}
                           onMouseEnter={(e) => (e.currentTarget as HTMLVideoElement).play().catch(() => {})}
                           onMouseLeave={(e) => { const v = e.currentTarget as HTMLVideoElement; v.pause(); v.currentTime = 0.001; }}
@@ -194,7 +194,7 @@ export default function RewardStore() {
                             if (v.paused) v.play().catch(() => {}); else v.pause();
                           }}
                         />
-                        <div className="absolute bottom-1 right-1 bg-black/70 text-white text-[10px] px-1.5 py-0.5 rounded pointer-events-none">
+                        <div className="absolute bottom-1 right-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded pointer-events-none">
                           ▶ Video
                         </div>
                       </div>

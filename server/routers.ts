@@ -9,6 +9,7 @@ import { dailyChallenges } from "../drizzle/schema";
 import { notifyOwner } from "./_core/notification";
 import { storagePut } from "./storage";
 import { COOKIE_NAME } from "@shared/const";
+import { authenticateUser } from "./auth-local";
 
 
 // Admin-only procedure
@@ -33,10 +34,37 @@ export const appRouter = router({
   auth: router({
     me: publicProcedure.query(async opts => {
       const user = opts.ctx.user;
-      // Just return user without auto-creating parent profile
-      // Parent profile should only be created when admin explicitly assigns the role
       return user;
     }),
+
+    login: publicProcedure
+      .input(z.object({
+        username: z.string().min(1),
+        password: z.string().min(1),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await authenticateUser(input.username, input.password);
+
+        if (!user) {
+          throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Invalid username or password' });
+        }
+
+        const cookieOptions = getSessionCookieOptions(ctx.req);
+        const sessionToken = Buffer.from(JSON.stringify({ userId: user.id })).toString('base64');
+        ctx.res.cookie(COOKIE_NAME, sessionToken, cookieOptions);
+
+        return {
+          success: true,
+          user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            status: user.status,
+            role: user.role,
+          },
+        };
+      }),
+
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
