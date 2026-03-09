@@ -5,11 +5,9 @@ import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, boolean,
  */
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
-  openId: varchar("openId", { length: 64 }).unique(),
-  username: varchar("username", { length: 255 }).unique(),
+  openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
-  passwordHash: text("passwordHash"),
   loginMethod: varchar("loginMethod", { length: 64 }),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
   status: mysqlEnum("status", ["undefined", "parent", "child"]).default("undefined").notNull(),
@@ -68,7 +66,6 @@ export const rewards = mysqlTable("rewards", {
   description: text("description"),
   coinPrice: int("coinPrice").notNull(),
   imageUrl: text("imageUrl"),
-  videoUrl: text("videoUrl"),
   customSoundUrl: text("customSoundUrl"),
   isAvailable: boolean("isAvailable").default(true).notNull(),
   isFree: boolean("isFree").default(false).notNull(),  // Free reward - can be claimed without coins

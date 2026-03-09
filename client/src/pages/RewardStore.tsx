@@ -172,33 +172,7 @@ export default function RewardStore() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    {reward.videoUrl ? (
-                      <div className="aspect-video bg-muted rounded overflow-hidden relative">
-                        <video
-                          src={reward.videoUrl + '#t=0.001'}
-                          className="w-full h-full object-contain"
-                          preload="metadata"
-                          muted
-                          loop
-                          playsInline
-                          {...{ 'webkit-playsinline': '' } as any}
-                          poster=""
-                          onLoadedData={(e) => {
-                            const video = e.currentTarget as HTMLVideoElement;
-                            video.currentTime = 0.001;
-                          }}
-                          onMouseEnter={(e) => (e.currentTarget as HTMLVideoElement).play().catch(() => {})}
-                          onMouseLeave={(e) => { const v = e.currentTarget as HTMLVideoElement; v.pause(); v.currentTime = 0.001; }}
-                          onClick={(e) => {
-                            const v = e.currentTarget as HTMLVideoElement;
-                            if (v.paused) v.play().catch(() => {}); else v.pause();
-                          }}
-                        />
-                        <div className="absolute bottom-1 right-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded pointer-events-none">
-                          ▶ Video
-                        </div>
-                      </div>
-                    ) : reward.imageUrl ? (
+                    {reward.imageUrl && (
                       <div className="aspect-video bg-muted rounded overflow-hidden">
                         <img
                           src={reward.imageUrl}
@@ -206,7 +180,7 @@ export default function RewardStore() {
                           className="w-full h-full object-cover"
                         />
                       </div>
-                    ) : null}
+                    )}
                     {reward.description && (
                       <p className="text-xs text-muted-foreground line-clamp-3">
                         {reward.description}
@@ -273,21 +247,7 @@ export default function RewardStore() {
                 <h3 className="text-lg font-bold text-foreground">{selectedReward.title}</h3>
                 <p className="text-xs md:text-sm text-muted-foreground mt-2 max-h-32 md:max-h-48 overflow-y-auto">{selectedReward.description}</p>
               </div>
-              {selectedReward.videoUrl ? (
-                <div className="w-full rounded overflow-hidden bg-black">
-                  <video
-                    src={selectedReward.videoUrl}
-                    controls
-                    autoPlay
-                    muted
-                    playsInline
-                    {...{ 'webkit-playsinline': '' } as any}
-                    className="w-full max-h-[40vh] object-contain"
-                    preload="auto"
-                    style={{ display: 'block' }}
-                  />
-                </div>
-              ) : selectedReward.imageUrl ? (
+              {selectedReward.imageUrl && (
                 <div className="aspect-video bg-muted rounded overflow-hidden">
                   <img
                     src={selectedReward.imageUrl}
@@ -295,7 +255,7 @@ export default function RewardStore() {
                     className="w-full h-full object-cover"
                   />
                 </div>
-              ) : null}
+              )}
 
               <div className="flex items-center justify-between p-4 pixel-border bg-background">
                 <span className="text-sm">Cost:</span>
