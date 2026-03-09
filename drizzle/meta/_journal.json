@@ -302,6 +302,55 @@
       "when": 1773005889032,
       "tag": "0042_lush_carmella_unuscione",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "5",
+      "when": 1773011270675,
+      "tag": "0043_low_warstar",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "5",
+      "when": 1773015354470,
+      "tag": "0044_familiar_goliath",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "5",
+      "when": 1773015665124,
+      "tag": "0045_high_wallflower",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "5",
+      "when": 1773016275224,
+      "tag": "0046_legal_eddie_brock",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "5",
+      "when": 1773016708465,
+      "tag": "0047_even_natasha_romanoff",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "5",
+      "when": 1773016932699,
+      "tag": "0048_ordinary_kat_farrell",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "5",
+      "when": 1773017221161,
+      "tag": "0049_shallow_major_mapleleaf",
+      "breakpoints": true
     }
   ]
 }
