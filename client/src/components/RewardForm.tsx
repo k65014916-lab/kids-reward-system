@@ -31,11 +31,6 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
   const [isLoading, setIsLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string>("");
-  const [videoUrl, setVideoUrl] = useState<string>("");
-  const [videoPreview, setVideoPreview] = useState<string | null>(null);
-  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
-  const [videoUploadProgress, setVideoUploadProgress] = useState<string>("");
-  const [useVideo, setUseVideo] = useState(false);
   const [soundPreview, setSoundPreview] = useState<string | null>(null);
   const [customSoundUrl, setCustomSoundUrl] = useState<string>("");
   const [useCustomSound, setUseCustomSound] = useState(false);
@@ -47,16 +42,12 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
   
   // Upload mutations
   const uploadImageMutation = trpc.upload.rewardImage.useMutation();
-  const uploadVideoMutation = trpc.upload.rewardVideo.useMutation();
 
   // Initialize form with editing reward data
   useEffect(() => {
     if (editingReward) {
       setImageUrl(editingReward.imageUrl || "");
       setImagePreview(editingReward.imageUrl || null);
-      setVideoUrl(editingReward.videoUrl || "");
-      setVideoPreview(editingReward.videoUrl || null);
-      setUseVideo(!!editingReward.videoUrl);
       setCustomSoundUrl(editingReward.customSoundUrl || "");
       setSoundPreview(editingReward.customSoundUrl || null);
       setUseCustomSound(!!editingReward.customSoundUrl);
@@ -66,9 +57,6 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
       // Reset form for create mode
       setImageUrl("");
       setImagePreview(null);
-      setVideoUrl("");
-      setVideoPreview(null);
-      setUseVideo(false);
       setCustomSoundUrl("");
       setSoundPreview(null);
       setUseCustomSound(false);
@@ -115,61 +103,6 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
       setImagePreview(url);
     } else if (!url) {
       setImagePreview(null);
-    }
-  };
-
-  const handleVideoUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const url = e.currentTarget.value;
-    setVideoUrl(url);
-    if (url && isValidUrl(url)) {
-      setVideoPreview(url);
-    } else if (!url) {
-      setVideoPreview(null);
-    }
-  };
-
-  const handleVideoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Check file size (max 50MB for video)
-    const maxSize = 50 * 1024 * 1024;
-    if (file.size > maxSize) {
-      toast.error("Video file is too large. Maximum size is 50MB.");
-      e.target.value = "";
-      return;
-    }
-
-    setIsUploadingVideo(true);
-    setVideoUploadProgress("Reading file...");
-
-    try {
-      const reader = new FileReader();
-      reader.onload = async (event) => {
-        try {
-          setVideoUploadProgress("Uploading to server...");
-          const base64 = (event.target?.result as string).split(',')[1];
-          const result = await uploadVideoMutation.mutateAsync({
-            filename: file.name,
-            base64,
-            mimeType: file.type,
-          });
-          setVideoUrl(result.url);
-          setVideoPreview(result.url);
-          setVideoUploadProgress("");
-          toast.success("Video uploaded successfully!");
-        } catch (err: any) {
-          toast.error(err?.message || "Failed to upload video");
-          setVideoUploadProgress("");
-        } finally {
-          setIsUploadingVideo(false);
-        }
-      };
-      reader.readAsDataURL(file);
-    } catch (err: any) {
-      toast.error("Failed to read video file");
-      setIsUploadingVideo(false);
-      setVideoUploadProgress("");
     }
   };
 
@@ -229,7 +162,6 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
 
   const submitForm = (formData: FormData, uploadedImageUrl: string) => {
     const finalImageUrl = uploadedImageUrl || imageUrl || undefined;
-    const finalVideoUrl = videoUrl || undefined;
     const soundUrl = customSoundUrl || undefined;
 
     const data = {
@@ -238,7 +170,6 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
       description: formData.get("description") as string,
       coinPrice: isFree ? 0 : (parseInt(formData.get("coinPrice") as string) || 0),
       imageUrl: finalImageUrl,
-      videoUrl: finalVideoUrl,
       customSoundUrl: soundUrl,
       isFree: isFree,
     };
@@ -251,7 +182,7 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
     setIsLoading(false);
   };
 
-  const isSubmitting = isLoading || createMutation.isPending || updateMutation.isPending || uploadImageMutation.isPending || isUploadingVideo;
+  const isSubmitting = isLoading || createMutation.isPending || updateMutation.isPending || uploadImageMutation.isPending;
 
   return (
     <div className="space-y-4">
@@ -371,89 +302,8 @@ export function RewardForm({ editingReward, isOpen, onOpenChange, onSuccess }: R
           {/* Image Preview */}
           {imagePreview && (
             <div className="mt-4 rounded border-2 border-purple-500/50 p-3 bg-purple-900/20">
-              <p className="text-xs font-semibold text-purple-300 mb-2">📸 Image Preview:</p>
+              <p className="text-xs font-semibold text-purple-300 mb-2">📸 Preview:</p>
               <img src={imagePreview} alt="Preview" className="w-full h-auto max-h-40 object-cover rounded" />
-            </div>
-          )}
-
-          {/* ── VIDEO SECTION ── */}
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              id="useVideo"
-              checked={useVideo}
-              onChange={(e) => {
-                setUseVideo(e.target.checked);
-                if (!e.target.checked) {
-                  setVideoUrl("");
-                  setVideoPreview(null);
-                }
-              }}
-              className="w-4 h-4 cursor-pointer accent-purple-500"
-            />
-            <Label htmlFor="useVideo" className="cursor-pointer text-purple-300 font-semibold">
-              🎬 Add Video
-            </Label>
-          </div>
-
-          {useVideo && (
-            <div className="border border-purple-500/20 rounded-lg p-3 bg-purple-900/10 space-y-3">
-              {/* Video URL */}
-              <div>
-                <Label htmlFor="videoUrl" className="text-purple-300 text-sm">
-                  Video URL
-                </Label>
-                <Input
-                  id="videoUrl"
-                  type="url"
-                  placeholder="https://example.com/video.mp4"
-                  className="mt-2 bg-slate-800/50 border-purple-500/30 text-white placeholder:text-gray-500"
-                  value={videoUrl}
-                  onChange={handleVideoUrlChange}
-                />
-              </div>
-
-              {/* Video Upload */}
-              <div>
-                <Label htmlFor="videoFile" className="text-purple-300 text-sm">
-                  Or Upload Video
-                </Label>
-                <Input
-                  id="videoFile"
-                  name="videoFile"
-                  type="file"
-                  accept="video/mp4,video/webm,video/ogg,video/mov,video/quicktime"
-                  className="mt-2 bg-slate-800/50 border-purple-500/30 text-white"
-                  onChange={handleVideoFileChange}
-                  disabled={isUploadingVideo}
-                />
-                <p className="text-xs text-gray-400 mt-1">MP4, WebM, MOV (max 50MB)</p>
-                {isUploadingVideo && (
-                  <p className="text-xs text-yellow-400 mt-1 animate-pulse">⏳ {videoUploadProgress}</p>
-                )}
-              </div>
-
-              {/* Video Preview */}
-              {videoPreview && (
-                <div className="rounded border-2 border-purple-500/50 p-3 bg-purple-900/20">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs font-semibold text-purple-300">🎬 Video Preview:</p>
-                    <button
-                      type="button"
-                      onClick={() => { setVideoUrl(""); setVideoPreview(null); }}
-                      className="text-xs text-red-400 hover:text-red-300"
-                    >
-                      ✕ Remove
-                    </button>
-                  </div>
-                  <video
-                    src={videoPreview}
-                    controls
-                    className="w-full rounded max-h-48"
-                    preload="metadata"
-                  />
-                </div>
-              )}
             </div>
           )}
 

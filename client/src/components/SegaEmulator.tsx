@@ -38,9 +38,6 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
   const joystickRef = useRef<HTMLDivElement>(null);
   const floatingJoystickRef = useRef<HTMLDivElement>(null);
   const activeKeysRef = useRef<Set<string>>(new Set());
-  const joystickTouchIdRef = useRef<number | null>(null);
-  const lastDirectionRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const rafRef = useRef<number | null>(null);
 
   const startSessionMutation = trpc.sega.startSession.useMutation();
   const endSessionMutation = trpc.sega.endSession.useMutation();
@@ -185,45 +182,8 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
     console.log(`[Controller] ${button} ${isPressed ? 'pressed' : 'released'} -> ${key}`);
   };
 
-  // Optimized direction update - instant key switching without React state delays
-  const updateDirectionKeys = (normX: number, normY: number) => {
-    const threshold = 0.2; // Low threshold for fast response
-    const newKeys = new Set<string>();
-    
-    // Support all 8 directions (4 cardinal + 4 diagonal)
-    if (normY < -threshold) newKeys.add('up');
-    if (normY > threshold) newKeys.add('down');
-    if (normX < -threshold) newKeys.add('left');
-    if (normX > threshold) newKeys.add('right');
-    
-    // Instant release of old keys and press of new keys
-    // Release first, then press - critical for fighting games
-    const toRelease: string[] = [];
-    const toPress: string[] = [];
-    
-    activeKeysRef.current.forEach(key => {
-      if (!newKeys.has(key)) toRelease.push(key);
-    });
-    newKeys.forEach(key => {
-      if (!activeKeysRef.current.has(key)) toPress.push(key);
-    });
-    
-    // Execute all releases immediately
-    for (const key of toRelease) {
-      handleButtonPress(key, false);
-    }
-    // Execute all presses immediately
-    for (const key of toPress) {
-      handleButtonPress(key, true);
-    }
-    
-    activeKeysRef.current = newKeys;
-    lastDirectionRef.current = { x: normX, y: normY };
-  };
-
   const handleJoystickMove = (e: React.TouchEvent<HTMLDivElement>) => {
     if (!joystickRef.current) return;
-    e.preventDefault();
     
     const touch = e.touches[0];
     const rect = joystickRef.current.getBoundingClientRect();
@@ -234,6 +194,7 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
     let x = touch.clientX - centerX;
     let y = touch.clientY - centerY;
     
+    // Normalize to circle
     const distance = Math.sqrt(x * x + y * y);
     if (distance > radius) {
       const angle = Math.atan2(y, x);
@@ -241,34 +202,37 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
       y = Math.sin(angle) * radius;
     }
     
-    const normX = x / radius;
-    const normY = y / radius;
+    setJoystickPos({ x: x / radius, y: y / radius });
     
-    setJoystickPos({ x: normX, y: normY });
-    updateDirectionKeys(normX, normY);
+    // Determine which keys to press based on position
+    const newKeys = new Set<string>();
+    if (y < -0.3) newKeys.add('up');
+    if (y > 0.3) newKeys.add('down');
+    if (x < -0.3) newKeys.add('left');
+    if (x > 0.3) newKeys.add('right');
+    
+    // Release keys that are no longer pressed
+    activeKeysRef.current.forEach(key => {
+      if (!newKeys.has(key)) {
+        handleButtonPress(key, false);
+      }
+    });
+    
+    // Press new keys
+    newKeys.forEach(key => {
+      if (!activeKeysRef.current.has(key)) {
+        handleButtonPress(key, true);
+      }
+    });
+    
+    activeKeysRef.current = newKeys;
   };
   
-  const handleJoystickEnd = (e: React.TouchEvent) => {
-    // Only end if our tracked touch was released
-    if (joystickTouchIdRef.current !== null) {
-      let found = false;
-      for (let i = 0; i < e.touches.length; i++) {
-        if (e.touches[i].identifier === joystickTouchIdRef.current) {
-          found = true;
-          break;
-        }
-      }
-      if (found) return; // Our touch is still active
-    }
-    
+  const handleJoystickEnd = () => {
     setJoystickPos({ x: 0, y: 0 });
     setFloatingJoystickPos(null);
     setIsJoystickActive(false);
     joystickStartPosRef.current = null;
-    joystickTouchIdRef.current = null;
-    lastDirectionRef.current = { x: 0, y: 0 };
-    
-    // Release all active keys immediately
     activeKeysRef.current.forEach(key => {
       handleButtonPress(key, false);
     });
@@ -276,9 +240,7 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
   };
 
   const handleFloatingJoystickStart = (e: React.TouchEvent) => {
-    e.preventDefault();
-    const touch = e.changedTouches[0];
-    joystickTouchIdRef.current = touch.identifier;
+    const touch = e.touches[0];
     const startPos = { x: touch.clientX, y: touch.clientY };
     joystickStartPosRef.current = startPos;
     setFloatingJoystickPos(startPos);
@@ -286,57 +248,45 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
   };
 
   const handleFloatingJoystickMove = (e: React.TouchEvent) => {
-    e.preventDefault();
     if (!joystickStartPosRef.current) return;
     
-    // Find our tracked touch among all touches
-    let touch: React.Touch | null = null;
-    if (joystickTouchIdRef.current !== null) {
-      for (let i = 0; i < e.touches.length; i++) {
-        if (e.touches[i].identifier === joystickTouchIdRef.current) {
-          touch = e.touches[i];
-          break;
-        }
-      }
-    }
-    if (!touch) touch = e.touches[0];
-    if (!touch) return;
-    
+    const touch = e.touches[0];
     const startPos = joystickStartPosRef.current;
-    const radius = 50; // Smaller radius = faster response to direction changes
+    const radius = 60;
     
     let x = touch.clientX - startPos.x;
     let y = touch.clientY - startPos.y;
     
     const distance = Math.sqrt(x * x + y * y);
-    
-    // Allow the joystick center to drift if finger moves far away
-    // This prevents "sticking" when making large sweeping motions
-    if (distance > radius * 2) {
-      const angle = Math.atan2(y, x);
-      const newCenterX = touch.clientX - Math.cos(angle) * radius;
-      const newCenterY = touch.clientY - Math.sin(angle) * radius;
-      joystickStartPosRef.current = { x: newCenterX, y: newCenterY };
-      x = touch.clientX - newCenterX;
-      y = touch.clientY - newCenterY;
-    }
-    
-    // Clamp to radius
     if (distance > radius) {
       const angle = Math.atan2(y, x);
       x = Math.cos(angle) * radius;
       y = Math.sin(angle) * radius;
     }
     
-    const normX = x / radius;
-    const normY = y / radius;
+    setJoystickPos({ x: x / radius, y: y / radius });
+    setFloatingJoystickPos({ x: startPos.x + x, y: startPos.y + y });
     
-    // Update visual position without delay
-    setJoystickPos({ x: normX, y: normY });
-    setFloatingJoystickPos({ x: joystickStartPosRef.current.x + x, y: joystickStartPosRef.current.y + y });
+    const threshold = 0.35;
+    const newKeys = new Set<string>();
+    if (y < -threshold) newKeys.add('up');
+    if (y > threshold) newKeys.add('down');
+    if (x < -threshold) newKeys.add('left');
+    if (x > threshold) newKeys.add('right');
     
-    // Update direction keys immediately
-    updateDirectionKeys(normX, normY);
+    activeKeysRef.current.forEach(key => {
+      if (!newKeys.has(key)) {
+        handleButtonPress(key, false);
+      }
+    });
+    
+    newKeys.forEach(key => {
+      if (!activeKeysRef.current.has(key)) {
+        handleButtonPress(key, true);
+      }
+    });
+    
+    activeKeysRef.current = newKeys;
   };
 
   const formatTime = (seconds: number) => {
@@ -412,11 +362,9 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
         {window.innerWidth < 1024 && (
           <div
             className="absolute bottom-0 left-0 w-1/2 h-full pointer-events-auto select-none"
-            style={{ touchAction: 'none' }}
             onTouchStart={handleFloatingJoystickStart}
             onTouchMove={handleFloatingJoystickMove}
             onTouchEnd={handleJoystickEnd}
-            onTouchCancel={handleJoystickEnd}
             onContextMenu={(e) => e.preventDefault()}
           >
             {/* Idle state - barely visible circle */}
@@ -440,11 +388,10 @@ export function SegaEmulator({ onClose, romUrl, romId, sessionId }: SegaEmulator
                 
                 {/* Moving button - follows finger movement */}
                 <div
-                  className="absolute w-12 h-12 rounded-full bg-white/25 border-2 border-white/50"
+                  className="absolute w-12 h-12 rounded-full bg-white/20 border-2 border-white/40 transition-all"
                   style={{
                     left: `calc(50% + ${joystickPos.x * 30}px - 24px)`,
                     top: `calc(50% + ${joystickPos.y * 30}px - 24px)`,
-                    transition: 'none',
                   }}
                 />
               </div>

@@ -243,7 +243,6 @@ export const appRouter = router({
         coinPrice: z.number().min(0),
         isFree: z.boolean().optional().default(false),
         imageUrl: z.string().optional(),
-        videoUrl: z.string().optional(),
         customSoundUrl: z.string().optional(),
         isAvailable: z.boolean().optional().default(true),
       }))
@@ -272,7 +271,6 @@ export const appRouter = router({
         description: z.string().optional(),
         coinPrice: z.number().optional(),
         imageUrl: z.string().optional(),
-        videoUrl: z.string().optional(),
         customSoundUrl: z.string().optional(),
         isAvailable: z.boolean().optional(),
         published: z.boolean().optional(),
@@ -1004,22 +1002,6 @@ export const appRouter = router({
         const buffer = Buffer.from(input.base64, 'base64');
         const { url } = await storagePut(
           `reward-images/${Date.now()}-${input.filename}`,
-          buffer,
-          input.mimeType
-        );
-        return { url };
-      }),
-
-    rewardVideo: protectedProcedure
-      .input(z.object({
-        filename: z.string(),
-        base64: z.string(),
-        mimeType: z.string(),
-      }))
-      .mutation(async ({ input }) => {
-        const buffer = Buffer.from(input.base64, 'base64');
-        const { url } = await storagePut(
-          `reward-videos/${Date.now()}-${input.filename}`,
           buffer,
           input.mimeType
         );
