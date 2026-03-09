@@ -80,7 +80,7 @@ export function RewardsManagement() {
               ADD REWARD
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Create New Reward</DialogTitle>
             </DialogHeader>
@@ -121,14 +121,29 @@ export function RewardsManagement() {
                 <p className="text-[9px] md:text-xs text-muted-foreground line-clamp-2">{reward.description}</p>
               )}
 
-              {/* Image - Smaller on mobile */}
-              {reward.imageUrl && (
+              {/* Media - Video or Image */}
+              {reward.videoUrl ? (
+                <div className="relative w-full h-16 md:h-32 rounded border border-border overflow-hidden bg-black flex items-center justify-center">
+                  <video
+                    src={reward.videoUrl}
+                    className="w-full h-full object-contain"
+                    preload="auto"
+                    muted
+                    playsInline
+                    {...{ 'webkit-playsinline': 'webkit-playsinline' } as any}
+                    onCanPlay={(e) => { (e.currentTarget as HTMLVideoElement).currentTime = 0.001; }}
+                  />
+                  <div className="absolute bottom-0.5 right-0.5 bg-black/60 text-white text-[8px] px-1 py-0.5 rounded pointer-events-none">
+                    ▶
+                  </div>
+                </div>
+              ) : reward.imageUrl ? (
                 <img
                   src={reward.imageUrl}
                   alt={reward.title}
                   className="w-full h-16 md:h-32 object-cover rounded border border-border"
                 />
-              )}
+              ) : null}
 
               {/* Price */}
               <div className="flex items-center justify-between bg-background/50 p-1.5 md:p-2 rounded">

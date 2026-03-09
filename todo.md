@@ -1735,3 +1735,26 @@
 - [x] Remove header bar with "SEGA GENESIS" title to maximize game area
 - [x] Move close button to corner overlay (top-right)
 - [x] Hide timer during gameplay (show only when needed)
+
+## Optimize Virtual Joystick for Fighting Games
+- [x] Reduce joystick dead zone for faster response
+- [x] Improve direction change speed (no lag on quick switches)
+- [x] Add diagonal direction support for fighting game combos
+- [x] Optimize touch event handling to prevent sticking/freezing
+- [x] Fine-tune joystick sensitivity for Mortal Kombat style gameplay
+
+## Video Support for Rewards
+- [x] Add videoUrl field to rewards schema
+- [x] Update reward creation/edit form with video upload
+- [x] Upload video to S3 storage
+- [x] Display video in reward cards and detail view
+- [x] Test video upload and playback
+
+## Bug Fix: Video not displaying in reward cards on mobile
+- [x] Fix video not showing in reward card on mobile (iOS Safari)
+- [x] Fix video not showing in confirm claim dialog on mobile
+- [x] Ensure video poster/thumbnail is visible on mobile
+
+## Bug Fix: Mobile video issues (round 2)
+- [x] Fix Add Video checkbox missing in reward form on mobile (dialog now scrollable)
+- [x] Fix video thumbnail not showing in reward cards on mobile (ТЕСТ card)
