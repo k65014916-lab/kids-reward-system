@@ -16,7 +16,6 @@ import ChildPanel from "./pages/ChildPanel";
 import ProfileRouter from "./pages/ProfileRouter";
 import UndefinedUser from "./pages/UndefinedUser";
 import CommandCenter from "./pages/CommandCenter";
-import { Login } from "./pages/Login";
 import { useAuth } from "./_core/hooks/useAuth";
 
 function Router() {
@@ -32,7 +31,6 @@ function Router() {
 
   return (
     <Switch>
-      <Route path={"/login"} component={Login} />
       <Route path={"/"} component={Home} />
       <Route path={"/rewards"} component={RewardStore} />
       <Route path={"/tasks"} component={Tasks} />

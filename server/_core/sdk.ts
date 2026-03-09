@@ -5,8 +5,6 @@ import { parse as parseCookieHeader } from "cookie";
 import type { Request } from "express";
 import { SignJWT, jwtVerify } from "jose";
 import type { User } from "../../drizzle/schema";
-import { users } from "../../drizzle/schema";
-import { eq } from "drizzle-orm";
 import * as db from "../db";
 import { ENV } from "./env";
 import type {
@@ -259,46 +257,9 @@ class SDKServer {
   }
 
   async authenticateRequest(req: Request): Promise<User> {
+    // Regular authentication flow
     const cookies = this.parseCookies(req.headers.cookie);
     const sessionCookie = cookies.get(COOKIE_NAME);
-
-    if (!sessionCookie) {
-      throw ForbiddenError("Invalid session cookie");
-    }
-
-    // Try to parse as local session (base64 encoded JSON with userId)
-    try {
-      const decoded = Buffer.from(sessionCookie, 'base64').toString('utf-8');
-      const parsed = JSON.parse(decoded);
-      
-      if (parsed.userId && typeof parsed.userId === 'number') {
-        // Local authentication - get user by ID
-        console.log("[Auth] Local session detected for userId:", parsed.userId);
-        const user = await db.getUserById(parsed.userId);
-        if (!user) {
-          throw ForbiddenError("User not found");
-        }
-        
-        // Update last signed in - directly update without upsertUser
-        // since local users don't have openId
-        const signedInAt = new Date();
-        const dbInstance = await db.getDb();
-        if (dbInstance) {
-          await (dbInstance as any).update(users).set({ lastSignedIn: signedInAt }).where(eq(users.id, user.id));
-        }
-        
-        return user;
-      }
-    } catch (e: any) {
-      // If it's a ForbiddenError (user not found), re-throw it immediately
-      if (e?.status === 403 || e?.message?.includes("User not found")) {
-        throw e;
-      }
-      // Otherwise, not a local session, try Manus OAuth
-      console.log("[Auth] Not a local session, trying OAuth...", String(e));
-    }
-
-    // Try Manus OAuth session
     const session = await this.verifySession(sessionCookie);
 
     if (!session) {
