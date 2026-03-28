@@ -2061,5 +2061,301 @@ export const appRouter = router({
       return { supported: true };
     }),
   }),
+
+  // ============= LOCATION TRACKING ROUTES =============
+  location: router({
+    // Save GPS location from child's device
+    saveLocation: protectedProcedure
+      .input(z.object({
+        latitude: z.number(),
+        longitude: z.number(),
+        accuracy: z.number().optional(),
+        altitude: z.number().optional(),
+        speed: z.number().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        // Only children can save their own location
+        const child = await db.getChildByUserId(ctx.user.id);
+        if (!child) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Only children can save location' });
+        }
+
+        const location = await db.updateChildLocation({
+          childId: child.id,
+          latitude: input.latitude.toString(),
+          longitude: input.longitude.toString(),
+          accuracy: input.accuracy,
+          altitude: input.altitude ? input.altitude.toString() : undefined,
+          speed: input.speed ? input.speed.toString() : undefined,
+          timestamp: new Date(),
+          createdAt: new Date(),
+        });
+
+        if (!location) {
+          throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to save location' });
+        }
+
+        // Check for geofence violations
+        const geofences = await db.getChildGeofences(child.id);
+        for (const geofence of geofences) {
+          const geofenceLat = typeof geofence.latitude === 'string' ? parseFloat(geofence.latitude) : geofence.latitude;
+          const geofenceLon = typeof geofence.longitude === 'string' ? parseFloat(geofence.longitude) : geofence.longitude;
+          
+          const distance = calculateDistance(
+            input.latitude,
+            input.longitude,
+            geofenceLat,
+            geofenceLon
+          );
+
+          // If outside geofence radius
+          if (distance > geofence.radiusMeters) {
+            // Check if there's already an active violation
+            const violations = await db.getChildGeofenceViolations(child.id, 1);
+            const activeViolation = violations.find(
+              v => v.geofenceId === geofence.id
+            );
+
+            if (!activeViolation) {
+              const violation = await db.recordGeofenceViolation({
+                childId: child.id,
+                parentId: geofence.parentId,
+                geofenceId: geofence.id,
+                latitude: input.latitude.toString(),
+                longitude: input.longitude.toString(),
+                violationType: 'exit',
+                distanceFromGeofence: Math.round(distance),
+                createdAt: new Date(),
+                notificationSent: false,
+              });
+
+              // Send notification to parent
+              if (violation && !violation.notificationSent) {
+                const parentUser = await db.getParentById(geofence.parentId);
+                if (parentUser) {
+                  await notifyOwner({
+                    title: `Geofence Alert: ${child.name}`,
+                    content: `${child.name} has left the ${geofence.name} zone.`,
+                  });
+                  await db.markViolationNotified(violation.id);
+                }
+              }
+            }
+          }
+        }
+
+        return location;
+      }),
+
+    // Get current location for parent view
+    getChildLocation: protectedProcedure
+      .input(z.object({
+        childId: z.number(),
+      }))
+      .query(async ({ input, ctx }) => {
+        // Only parents can view child location
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can view location' });
+        }
+
+        // Verify parent owns this child
+        const child = await db.getChildById(input.childId);
+        if (!child || child.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'You do not have access to this child' });
+        }
+
+        const location = await db.getLatestChildLocation(input.childId);
+        return location;
+      }),
+
+    // Get location history (daily/weekly view)
+    getLocationHistory: protectedProcedure
+      .input(z.object({
+        childId: z.number(),
+        hoursBack: z.number().default(24),
+      }))
+      .query(async ({ input, ctx }) => {
+        // Only parents can view child location history
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can view location' });
+        }
+
+        // Verify parent owns this child
+        const child = await db.getChildById(input.childId);
+        if (!child || child.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'You do not have access to this child' });
+        }
+
+        const history = await db.getChildLocationHistory(input.childId, input.hoursBack);
+        return history;
+      }),
+
+    // Get geofence violations
+    getViolations: protectedProcedure
+      .input(z.object({
+        childId: z.number(),
+        hoursBack: z.number().default(24),
+      }))
+      .query(async ({ input, ctx }) => {
+        // Only parents can view violations
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can view violations' });
+        }
+
+        // Verify parent owns this child
+        const child = await db.getChildById(input.childId);
+        if (!child || child.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'You do not have access to this child' });
+        }
+
+        const violations = await db.getChildGeofenceViolations(input.childId, input.hoursBack);
+        return violations;
+      }),
+  }),
+
+  // ============= GEOFENCE ROUTES =============
+  geofence: router({
+    // Create safe zone (home, school, etc.)
+    create: protectedProcedure
+      .input(z.object({
+        childId: z.number(),
+        name: z.string().min(1),
+        latitude: z.number(),
+        longitude: z.number(),
+        radiusMeters: z.number().min(10),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        // Only parents can create geofences
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can create geofences' });
+        }
+
+        // Verify parent owns this child
+        const child = await db.getChildById(input.childId);
+        if (!child || child.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'You do not have access to this child' });
+        }
+
+        const geofence = await db.createGeofence({
+          childId: input.childId,
+          parentId: parent.id,
+          name: input.name,
+          latitude: input.latitude.toString(),
+          longitude: input.longitude.toString(),
+          radiusMeters: input.radiusMeters,
+          isActive: true,
+          createdAt: new Date(),
+        });
+
+        if (!geofence) {
+          throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to create geofence' });
+        }
+
+        return geofence;
+      }),
+
+    // Get all geofences for a child
+    getChildGeofences: protectedProcedure
+      .input(z.object({
+        childId: z.number(),
+      }))
+      .query(async ({ input, ctx }) => {
+        // Only parents can view geofences
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can view geofences' });
+        }
+
+        // Verify parent owns this child
+        const child = await db.getChildById(input.childId);
+        if (!child || child.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'You do not have access to this child' });
+        }
+
+        const geofences = await db.getChildGeofences(input.childId);
+        return geofences;
+      }),
+
+    // Update geofence
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().optional(),
+        latitude: z.number().optional(),
+        longitude: z.number().optional(),
+        radiusMeters: z.number().optional(),
+        isActive: z.boolean().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        // Only parents can update geofences
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can update geofences' });
+        }
+
+        const geofence = await db.getGeofenceById(input.id);
+        if (!geofence || geofence.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'You do not have access to this geofence' });
+        }
+
+        const { id, ...updates } = input;
+        // Convert numbers to strings for decimal fields
+        const updateData: any = {};
+        if (updates.name !== undefined) updateData.name = updates.name;
+        if (updates.radiusMeters !== undefined) updateData.radiusMeters = updates.radiusMeters;
+        if (updates.isActive !== undefined) updateData.isActive = updates.isActive;
+        if (updates.latitude !== undefined) updateData.latitude = updates.latitude.toString();
+        if (updates.longitude !== undefined) updateData.longitude = updates.longitude.toString();
+        const updated = await db.updateGeofence(id, updateData);
+
+        if (!updated) {
+          throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to update geofence' });
+        }
+
+        return updated;
+      }),
+
+    // Delete geofence
+    delete: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        // Only parents can delete geofences
+        const parent = await db.getParentByUserId(ctx.user.id);
+        if (!parent) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Only parents can delete geofences' });
+        }
+
+        const geofence = await db.getGeofenceById(input.id);
+        if (!geofence || geofence.parentId !== parent.id) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'You do not have access to this geofence' });
+        }
+
+        const success = await db.deleteGeofence(input.id);
+        if (!success) {
+          throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to delete geofence' });
+        }
+
+        return { success: true };
+      }),
+  }),
 });
+
+// Helper function to calculate distance between two coordinates (Haversine formula)
+function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371000; // Earth's radius in meters
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c; // Distance in meters
+}
+
 export type AppRouter = typeof appRouter;

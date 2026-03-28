@@ -28,7 +28,10 @@ import {
   penaltyHistory, InsertPenaltyHistory, PenaltyHistory,
   segaRoms, InsertSegaRom, SegaRom,
   segaGameSessions, InsertSegaGameSession, SegaGameSession,
-  pushSubscriptions, InsertPushSubscription, PushSubscription
+  pushSubscriptions, InsertPushSubscription, PushSubscription,
+  childLocations, InsertChildLocation, ChildLocation,
+  geofences, InsertGeofence, Geofence,
+  geofenceViolations, InsertGeofenceViolation, GeofenceViolation
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -1888,4 +1891,227 @@ export async function getAllPushSubscriptions(): Promise<PushSubscription[]> {
   if (!db) return [];
   
   return await db.select().from(pushSubscriptions);
+}
+
+
+// ============= LOCATION TRACKING FUNCTIONS =============
+export async function updateChildLocation(location: InsertChildLocation): Promise<ChildLocation | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  try {
+    const result = await db.insert(childLocations).values(location);
+    const id = (result as any).insertId;
+    return getChildLocationById(id);
+  } catch (error) {
+    console.error("[Database] Failed to update child location:", error);
+    return null;
+  }
+}
+
+export async function getChildLocationById(id: number): Promise<ChildLocation | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  try {
+    const result = await db.select().from(childLocations).where(eq(childLocations.id, id)).limit(1);
+    return result[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to get child location:", error);
+    return null;
+  }
+}
+
+export async function getLatestChildLocation(childId: number): Promise<ChildLocation | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  try {
+    const result = await db
+      .select()
+      .from(childLocations)
+      .where(eq(childLocations.childId, childId))
+      .orderBy(desc(childLocations.createdAt))
+      .limit(1);
+    return result[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to get latest child location:", error);
+    return null;
+  }
+}
+
+export async function getChildLocationHistory(childId: number, hoursBack: number = 24): Promise<ChildLocation[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  try {
+    const cutoffTime = new Date(Date.now() - hoursBack * 60 * 60 * 1000);
+    const result = await db
+      .select()
+      .from(childLocations)
+      .where(
+        and(
+          eq(childLocations.childId, childId),
+          gte(childLocations.createdAt, cutoffTime)
+        )
+      )
+      .orderBy(childLocations.createdAt);
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to get child location history:", error);
+    return [];
+  }
+}
+
+// ============= GEOFENCE FUNCTIONS =============
+export async function createGeofence(geofence: InsertGeofence): Promise<Geofence | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  try {
+    const result = await db.insert(geofences).values(geofence);
+    const id = (result as any).insertId;
+    return getGeofenceById(id);
+  } catch (error) {
+    console.error("[Database] Failed to create geofence:", error);
+    return null;
+  }
+}
+
+export async function getGeofenceById(id: number): Promise<Geofence | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  try {
+    const result = await db.select().from(geofences).where(eq(geofences.id, id)).limit(1);
+    return result[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to get geofence:", error);
+    return null;
+  }
+}
+
+export async function getChildGeofences(childId: number): Promise<Geofence[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  try {
+    const result = await db
+      .select()
+      .from(geofences)
+      .where(and(eq(geofences.childId, childId), eq(geofences.isActive, true)));
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to get child geofences:", error);
+    return [];
+  }
+}
+
+export async function getParentGeofences(parentId: number): Promise<Geofence[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  try {
+    const result = await db
+      .select()
+      .from(geofences)
+      .where(eq(geofences.parentId, parentId));
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to get parent geofences:", error);
+    return [];
+  }
+}
+
+export async function updateGeofence(id: number, updates: Partial<Geofence>): Promise<Geofence | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  try {
+    await db.update(geofences).set(updates).where(eq(geofences.id, id));
+    return getGeofenceById(id);
+  } catch (error) {
+    console.error("[Database] Failed to update geofence:", error);
+    return null;
+  }
+}
+
+export async function deleteGeofence(id: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  
+  try {
+    await db.delete(geofences).where(eq(geofences.id, id));
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to delete geofence:", error);
+    return false;
+  }
+}
+
+// ============= GEOFENCE VIOLATION FUNCTIONS =============
+export async function recordGeofenceViolation(violation: InsertGeofenceViolation): Promise<GeofenceViolation | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  try {
+    const result = await db.insert(geofenceViolations).values(violation);
+    const id = (result as any).insertId;
+    return getGeofenceViolationById(id);
+  } catch (error) {
+    console.error("[Database] Failed to record geofence violation:", error);
+    return null;
+  }
+}
+
+export async function getGeofenceViolationById(id: number): Promise<GeofenceViolation | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  try {
+    const result = await db.select().from(geofenceViolations).where(eq(geofenceViolations.id, id)).limit(1);
+    return result[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to get geofence violation:", error);
+    return null;
+  }
+}
+
+export async function getChildGeofenceViolations(childId: number, hoursBack: number = 24): Promise<GeofenceViolation[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  try {
+    const cutoffTime = new Date(Date.now() - hoursBack * 60 * 60 * 1000);
+    const result = await db
+      .select()
+      .from(geofenceViolations)
+      .where(
+        and(
+          eq(geofenceViolations.childId, childId),
+          gte(geofenceViolations.createdAt, cutoffTime)
+        )
+      )
+      .orderBy(desc(geofenceViolations.createdAt));
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to get child geofence violations:", error);
+    return [];
+  }
+}
+
+export async function markViolationNotified(violationId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  
+  try {
+    await db
+      .update(geofenceViolations)
+      .set({ notificationSent: true })
+      .where(eq(geofenceViolations.id, violationId));
+    return true;
+  } catch (error) {
+    console.error("[Database] Failed to mark violation as notified:", error);
+    return false;
+  }
 }

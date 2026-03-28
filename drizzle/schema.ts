@@ -539,3 +539,65 @@ export const pushSubscriptions = mysqlTable("pushSubscriptions", {
 
 export type PushSubscription = typeof pushSubscriptions.$inferSelect;
 export type InsertPushSubscription = typeof pushSubscriptions.$inferInsert;
+
+
+/**
+ * Child Locations - GPS tracking for children
+ * Stores real-time location data sent by child's device
+ */
+export const childLocations = mysqlTable("childLocations", {
+  id: int("id").autoincrement().primaryKey(),
+  childId: int("childId").notNull(),
+  latitude: decimal("latitude", { precision: 10, scale: 8 }).notNull(),
+  longitude: decimal("longitude", { precision: 11, scale: 8 }).notNull(),
+  accuracy: int("accuracy"), // Accuracy in meters
+  altitude: decimal("altitude", { precision: 10, scale: 2 }), // Altitude in meters
+  speed: decimal("speed", { precision: 6, scale: 2 }), // Speed in m/s
+  heading: decimal("heading", { precision: 6, scale: 2 }), // Heading in degrees
+  timestamp: timestamp("timestamp").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ChildLocation = typeof childLocations.$inferSelect;
+export type InsertChildLocation = typeof childLocations.$inferInsert;
+
+/**
+ * Geofences - Safe zones defined by parents
+ * Used to alert parents when child leaves designated areas
+ */
+export const geofences = mysqlTable("geofences", {
+  id: int("id").autoincrement().primaryKey(),
+  parentId: int("parentId").notNull(),
+  childId: int("childId").notNull(),
+  name: varchar("name", { length: 255 }).notNull(), // e.g., "Home", "School"
+  latitude: decimal("latitude", { precision: 10, scale: 8 }).notNull(),
+  longitude: decimal("longitude", { precision: 11, scale: 8 }).notNull(),
+  radiusMeters: int("radiusMeters").notNull(), // Radius in meters
+  isActive: boolean("isActive").default(true).notNull(),
+  alertOnExit: boolean("alertOnExit").default(true).notNull(), // Send notification when child leaves
+  alertOnEnter: boolean("alertOnEnter").default(false).notNull(), // Send notification when child enters
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Geofence = typeof geofences.$inferSelect;
+export type InsertGeofence = typeof geofences.$inferInsert;
+
+/**
+ * Geofence Violations - track when child leaves safe zones
+ */
+export const geofenceViolations = mysqlTable("geofenceViolations", {
+  id: int("id").autoincrement().primaryKey(),
+  geofenceId: int("geofenceId").notNull(),
+  childId: int("childId").notNull(),
+  parentId: int("parentId").notNull(),
+  violationType: mysqlEnum("violationType", ["exit", "enter"]).notNull(),
+  latitude: decimal("latitude", { precision: 10, scale: 8 }).notNull(),
+  longitude: decimal("longitude", { precision: 11, scale: 8 }).notNull(),
+  distanceFromGeofence: int("distanceFromGeofence"), // Distance in meters when violation occurred
+  notificationSent: boolean("notificationSent").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type GeofenceViolation = typeof geofenceViolations.$inferSelect;
+export type InsertGeofenceViolation = typeof geofenceViolations.$inferInsert;

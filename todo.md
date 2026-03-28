@@ -1754,3 +1754,36 @@
 - [x] Fix video not showing in reward card on mobile (iOS Safari)
 - [x] Fix video not showing in confirm claim dialog on mobile
 - [x] Ensure video poster/thumbnail is visible on mobile
+
+## Location Tracking Feature - Backend (COMPLETED)
+- [x] Add childLocations table to database schema
+- [x] Add geofences table to database schema
+- [x] Add geofenceViolations table to database schema
+- [x] Create database migrations for location tables
+- [x] Implement backend procedure to save child location (updateChildLocation)
+- [x] Implement backend procedure to get child location history (getChildLocationHistory)
+- [x] Implement backend procedure to get latest child location (getLatestChildLocation)
+- [x] Implement backend procedure to create geofence (createGeofence)
+- [x] Implement backend procedure to list geofences (getChildGeofences)
+- [x] Implement backend procedure to update geofence (updateGeofence)
+- [x] Implement backend procedure to delete geofence (deleteGeofence)
+- [x] Implement geofence violation detection logic (Haversine formula)
+- [x] Implement violation recording (recordGeofenceViolation)
+- [x] Implement violation notification system
+- [x] Write vitest tests for location tracking procedures (16 tests passing)
+- [x] Create tRPC procedures for location.saveLocation
+- [x] Create tRPC procedures for location.getChildLocation
+- [x] Create tRPC procedures for location.getLocationHistory
+- [x] Create tRPC procedures for location.getViolations
+- [x] Create tRPC procedures for geofence.create
+- [x] Create tRPC procedures for geofence.getChildGeofences
+- [x] Create tRPC procedures for geofence.update
+- [x] Create tRPC procedures for geofence.delete
+
+## Location Tracking Feature - Frontend (TODO)
+- [ ] Create frontend component for location map display (Map.tsx enhancement)
+- [ ] Create frontend component for geofence management
+- [ ] Add location tracking to child app (background GPS updates every 5 minutes)
+- [ ] Add location history view (day/week filter)
+- [ ] Add geofence alerts and notifications
+- [ ] Test location tracking on mobile devices

@@ -1,0 +1,26 @@
+{
+  "query": "SELECT 'parents' as table_name, COUNT(*) as count FROM parents WHERE userId = 2\nUNION ALL\nSELECT 'children', COUNT(*) FROM children WHERE parentId IN (SELECT id FROM parents WHERE userId = 2)\nUNION ALL\nSELECT 'rewards', COUNT(*) FROM rewards WHERE parentId IN (SELECT id FROM parents WHERE userId = 2)\nUNION ALL\nSELECT 'tasks', COUNT(*) FROM tasks WHERE parentId IN (SELECT id FROM parents WHERE userId = 2);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user bBgS5dZbf1oZhuT.root --database aNNEy7Cpv7TV62AxRjNHBb --execute SELECT 'parents' as table_name, COUNT(*) as count FROM parents WHERE userId = 2\nUNION ALL\nSELECT 'children', COUNT(*) FROM children WHERE parentId IN (SELECT id FROM parents WHERE userId = 2)\nUNION ALL\nSELECT 'rewards', COUNT(*) FROM rewards WHERE parentId IN (SELECT id FROM parents WHERE userId = 2)\nUNION ALL\nSELECT 'tasks', COUNT(*) FROM tasks WHERE parentId IN (SELECT id FROM parents WHERE userId = 2);",
+  "rows": [
+    {
+      "table_name": "parents",
+      "count": "1"
+    },
+    {
+      "table_name": "children",
+      "count": "0"
+    },
+    {
+      "table_name": "rewards",
+      "count": "4"
+    },
+    {
+      "table_name": "tasks",
+      "count": "18"
+    }
+  ],
+  "messages": [],
+  "stdout": "table_name\tcount\nparents\t1\nchildren\t0\nrewards\t4\ntasks\t18\n",
+  "stderr": "",
+  "execution_time_ms": 67
+}
