@@ -6,6 +6,7 @@ import { getLoginUrl } from "@/const";
 import { AchievementProgressBar } from "./AchievementProgressBar";
 import { useState, useMemo } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { PWAInstallButton } from "./PWAInstallButton";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated } = useAuth();
@@ -87,6 +88,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <div className="text-xs text-muted-foreground hidden lg:block pixel-border bg-background px-3 py-2">
                   👤 {user.name}
                 </div>
+              )}
+              
+              {isAuthenticated && (
+                <PWAInstallButton />
               )}
               
               {!isAuthenticated && (

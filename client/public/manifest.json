@@ -1,5 +1,5 @@
 {
-  "name": "Система Наград для Детей",
+  "name": "Hangar Drop - Система Наград для Детей",
   "short_name": "Hangar Drop",
   "description": "Система мотивации для детей - зарабатывайте монеты, выполняя задачи, и обменивайте их на награды!",
   "start_url": "/",
@@ -8,6 +8,7 @@
   "orientation": "portrait-primary",
   "theme_color": "#1a1a2e",
   "background_color": "#0f0f1e",
+  "prefer_related_applications": false,
   "categories": ["productivity", "education"],
   "screenshots": [
     {
@@ -67,6 +68,18 @@
       "short_name": "Игры",
       "description": "Играть в классические SEGA игры",
       "url": "/?tab=sega",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Получить награду",
+      "short_name": "Награды",
+      "description": "Обменять монеты на награды",
+      "url": "/?tab=loot",
       "icons": [
         {
           "src": "/icon-192.png",

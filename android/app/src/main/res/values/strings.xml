@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hangar Drop</string>
+    <string name="title_activity_main">Hangar Drop</string>
+    <string name="package_name">com.hangardrop.app</string>
+    <string name="custom_url_scheme">com.hangardrop.app</string>
+</resources>
